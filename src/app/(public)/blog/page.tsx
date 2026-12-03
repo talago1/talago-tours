@@ -91,7 +91,7 @@ export default async function BlogPage() {
 
   const serialized = posts.map((p) => ({
     ...p,
-    createdAt: p.createdAt.toISOString(),
+    createdAt: typeof p.createdAt === 'string' ? p.createdAt : new Date(p.createdAt).toISOString(),
   }));
 
   return <BlogClient initialPosts={serialized} />;

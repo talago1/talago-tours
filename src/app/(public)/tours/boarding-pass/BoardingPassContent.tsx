@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useContactSettings } from '@/hooks/useContactSettings';
-import { MessageSquare, Printer, CheckCircle2, Clock, Copy, Check } from 'lucide-react';
+import { MessageSquare, Printer, CheckCircle2, Clock, Copy, Check, CalendarPlus } from 'lucide-react';
+import { downloadBookingIcs } from '@/utils/calendarExport';
 
 interface BoardingPassContentProps {
   bookingReference: string;
@@ -141,7 +142,7 @@ export default function BoardingPassContent({
         </div>
 
         {/* Boarding Pass Action Strip */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
           <a
             href={whatsappHref}
             target="_blank"
@@ -149,8 +150,27 @@ export default function BoardingPassContent({
             className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition active:scale-[0.98]"
           >
             <MessageSquare className="h-4 w-4" />
-            <span>WhatsApp Concierge</span>
+            <span>WhatsApp</span>
           </a>
+
+          <button
+            type="button"
+            onClick={() =>
+              downloadBookingIcs({
+                bookingReference,
+                tourTitle,
+                travelDate,
+                pickupTime: selectedPickupTime,
+                hotelName,
+                guestCount,
+                boardingPassUrl: typeof window !== 'undefined' ? window.location.href : undefined,
+              })
+            }
+            className="flex items-center justify-center gap-2 rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 px-4 py-3 text-xs font-bold text-[#00E5FF] transition active:scale-[0.98]"
+          >
+            <CalendarPlus className="h-4 w-4" />
+            <span>Add to Calendar</span>
+          </button>
 
           <button
             type="button"

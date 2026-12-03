@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabaseClient } from '@/lib/supabase/client';
-import { ChevronLeft, Ticket, ArrowRight, MessageSquare, Pencil, Check, Copy } from 'lucide-react';
+import { ChevronLeft, Ticket, ArrowRight, MessageSquare, Pencil, Check, Copy, CalendarPlus, Clock } from 'lucide-react';
+import { downloadBookingIcs } from '@/utils/calendarExport';
 import { useLanguage } from '@/context/LanguageContext';
 import CancellationModal from '@/components/modals/CancellationModal';
 import { XCircle } from 'lucide-react';
@@ -204,6 +205,19 @@ export default function BookingConfirmationPage() {
                   {copiedRef ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                   <span>{copiedRef ? 'Copied' : 'Copy'}</span>
                 </button>
+                {booking.status !== 'CANCELLED' && booking.status !== 'COMPLETED' && (() => {
+                  const tripDay = new Date(`${booking.travelDate.slice(0, 10)}T00:00:00Z`).getTime();
+                  const todayDay = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`).getTime();
+                  const diffDays = Math.round((tripDay - todayDay) / 86_400_000);
+                  if (isNaN(diffDays) || diffDays < 0) return null;
+                  const label = diffDays === 0 ? 'Departing Today' : diffDays === 1 ? 'Departing Tomorrow' : `In ${diffDays} Days`;
+                  return (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00E5FF]">
+                      <Clock className="h-3 w-3" />
+                      {label}
+                    </span>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -440,6 +454,26 @@ export default function BookingConfirmationPage() {
                   <span>Request Cancellation</span>
                 </button>
               )
+            )}
+            {booking.status !== 'CANCELLED' && (
+              <button
+                type="button"
+                onClick={() =>
+                  downloadBookingIcs({
+                    bookingReference: booking.bookingReference,
+                    tourTitle: (booking as any).tourTitleSnapshot || 'Talago Tours Experience',
+                    travelDate: booking.travelDate,
+                    pickupTime: booking.selectedPickupTime,
+                    hotelName: booking.hotelName,
+                    guestCount: booking.guestCount,
+                    boardingPassUrl: typeof window !== 'undefined' ? `${window.location.origin}/tours/voucher/${token}` : undefined,
+                  })
+                }
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition-all"
+              >
+                <CalendarPlus className="h-4 w-4 text-[#00E5FF]" />
+                <span>Add to Calendar</span>
+              </button>
             )}
             <Link
               href={isAuthenticated ? '/account?tab=bookings' : '/my-bookings'}
