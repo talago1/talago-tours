@@ -71,6 +71,13 @@ enum TourType {
   PRIVATE
 }
 
+enum ListingVertical {
+  EXPERIENCE
+  STAY
+  TRANSFER
+  SERVICE
+}
+
 model Destination {
   id          String   @id @default(cuid())
   name        String
@@ -79,6 +86,8 @@ model Destination {
   imageUrl    String?
   translations Json    @default("{}")
   countryCode String   @default("EG")
+  continent   String?
+  currency    String?  @default("USD")
   region      String?
   city        String?
   latitude    Float?
@@ -92,6 +101,8 @@ model Destination {
   zones Zone[]
 
   @@index([slug])
+  @@index([countryCode])
+  @@index([continent])
 }
 
 
@@ -115,8 +126,11 @@ model Zone {
 }
 
 model Tour {
-  id           String   @id @default(cuid())
-  slug         String   @unique
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  vertical     ListingVertical @default(EXPERIENCE)
+  verticalSpecs Json?
+  supplierId   String?
   type         TourType
   basePriceUSD Float
   basePrice    Float?
@@ -268,8 +282,9 @@ model Tour {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  zone       Zone?      @relation(fields: [zoneId], references: [id], onDelete: SetNull)
-  destination Destination? @relation(fields: [destinationId], references: [id])
+  zone        Zone?            @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  destination Destination?     @relation(fields: [destinationId], references: [id])
+  supplier    SupplierProfile? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
 
   // Tour Lineage & Predecessors (for retired tour replacement)
   replacedByTourId String?
@@ -286,6 +301,8 @@ model Tour {
 
   @@index([status, isFeatured, isBestSeller, ratingAverage])
   @@index([destinationId, status])
+  @@index([vertical, status])
+  @@index([supplierId])
 }
 
 model Booking {
@@ -343,9 +360,12 @@ model Booking {
   promoCode        PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
 
   // Payment fields
-  paymentScheme    String?
-  amountPaidOnline Float?
+  paymentScheme      String?
+  amountPaidOnline   Float?
   amountDueOnArrival Float?
+  platformFeeUSD     Float?
+  supplierNetUSD     Float?
+  affiliateCode      String?
 
   // Scheduling
   timeSlotId          String?
@@ -386,6 +406,7 @@ model Booking {
   @@index([customerProfileId, travelDate])
   @@index([customerEmail])
   @@index([customerPhoneNormalized])
+  @@index([affiliateCode])
 }
 
 model Review {
@@ -858,6 +879,125 @@ model ExternalReviewProfile {
   @@index([platform])
   @@index([isActive])
   @@map("external_review_profiles")
+}
+
+// ============================================================================
+// Multi-Vendor Marketplace: Suppliers, Affiliates & Payouts
+// ============================================================================
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+enum AffiliateTier {
+  STANDARD
+  PRO
+  AGENCY
+}
+
+enum ReferralStatus {
+  PENDING
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PROCESSING
+  PAID
+  REJECTED
+}
+
+model SupplierProfile {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  companyName          String
+  businessType         String             @default("TOUR_OPERATOR") // HOTEL, HOST, TOUR_OPERATOR, TRANSFER_FLEET, SERVICE_PROVIDER
+  countryCode          String             @default("EG")
+  city                 String?
+  contactEmail         String
+  contactPhone         String?
+  website              String?
+  verificationStatus   VerificationStatus @default(PENDING)
+  commissionRate       Float?             // Overrides global default platform fee %
+  payoutMethod         String?            // BANK_TRANSFER, PAYPAL, WISE, PAYONEER
+  payoutDetails        Json?
+  bio                  String?            @db.Text
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  tours   Tour[]
+  payouts PayoutRequest[]
+
+  @@index([verificationStatus])
+  @@index([countryCode])
+  @@map("supplier_profiles")
+}
+
+model AffiliateProfile {
+  id             String             @id @default(cuid())
+  userId         String             @unique
+  agencyName     String
+  referralCode   String             @unique
+  tier           AffiliateTier      @default(STANDARD)
+  status         VerificationStatus @default(PENDING)
+  commissionRate Float?             // Overrides global default affiliate %
+  totalClicks    Int                @default(0)
+  payoutMethod   String?
+  payoutDetails  Json?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  referrals AffiliateReferral[]
+  payouts   PayoutRequest[]
+
+  @@index([referralCode])
+  @@index([status])
+  @@map("affiliate_profiles")
+}
+
+model AffiliateReferral {
+  id                  String         @id @default(cuid())
+  affiliateId         String
+  bookingId           String?        @unique
+  bookingReference    String?
+  clickSource         String?
+  commissionAmountUSD Float          @default(0)
+  status              ReferralStatus @default(PENDING)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+
+  @@index([affiliateId, status])
+  @@index([createdAt])
+  @@map("affiliate_referrals")
+}
+
+model PayoutRequest {
+  id            String       @id @default(cuid())
+  recipientType String       // "SUPPLIER" | "AFFILIATE"
+  supplierId    String?
+  affiliateId   String?
+  amountUSD     Float
+  currency      String       @default("USD")
+  method        String       @default("BANK_TRANSFER")
+  status        PayoutStatus @default(REQUESTED)
+  notes         String?
+  processedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  supplier  SupplierProfile?  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  affiliate AffiliateProfile? @relation(fields: [affiliateId], references: [id], onDelete: SetNull)
+
+  @@index([status, recipientType])
+  @@index([supplierId])
+  @@index([affiliateId])
+  @@map("payout_requests")
 }
 
 

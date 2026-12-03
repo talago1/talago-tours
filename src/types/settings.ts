@@ -114,6 +114,14 @@ export interface SystemSettings {
     stickyMobileBookingBar?: boolean;
     activityAtAGlance?: boolean;
     facetedFilters?: boolean;
+    verticalExperiences?: boolean;
+    verticalStays?: boolean;
+    verticalTransfers?: boolean;
+    verticalServices?: boolean;
+    defaultPlatformFeePercent?: number;
+    defaultAffiliateCommissionPercent?: number;
+    payoutHoldDays?: number;
+    requireSupplierApproval?: boolean;
   };
   /** SEO & Open Graph — all values stored as absolute URLs for WhatsApp/Telegram/Facebook previews */
   seo?: {

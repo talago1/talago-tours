@@ -384,6 +384,133 @@ export default function MarketplaceModulesDashboard({
           </div>
         </div>
 
+        {/* Global Verticals & Commission Governance */}
+        <div className="mt-8 rounded-2xl border border-white/10 bg-[#070F1E] p-5 sm:p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 className="text-base font-black text-white">Global Verticals &amp; Commission Governance</h3>
+              <p className="text-xs text-slate-400">
+                Enable or disable marketplace verticals and set default platform &amp; affiliate commission rates.
+              </p>
+            </div>
+          </div>
+
+          {/* 4 Vertical Toggles */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { key: 'verticalExperiences' as const, label: 'Experiences & Tours', defaultVal: true },
+              { key: 'verticalStays' as const, label: 'Stays & Villas', defaultVal: true },
+              { key: 'verticalTransfers' as const, label: 'Transfers & Rides', defaultVal: true },
+              { key: 'verticalServices' as const, label: 'Local Services', defaultVal: true },
+            ].map((v) => {
+              const checked = settings.modules?.[v.key] ?? v.defaultVal;
+              return (
+                <label
+                  key={v.key}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0B1528] px-4 py-3 cursor-pointer hover:border-[#00E5FF]/30 transition"
+                >
+                  <span className="text-xs font-bold text-white">{v.label}</span>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        modules: { ...prev.modules, [v.key]: e.target.checked },
+                      }))
+                    }
+                    className="h-4 w-4 accent-[#00E5FF]"
+                  />
+                </label>
+              );
+            })}
+          </div>
+
+          {/* Commission & Payout Controls */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 border-t border-white/5 pt-5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                Platform Fee (%)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={60}
+                value={settings.modules?.defaultPlatformFeePercent ?? 15}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    modules: {
+                      ...prev.modules,
+                      defaultPlatformFeePercent: Math.max(0, Math.min(60, Number(e.target.value) || 0)),
+                    },
+                  }))
+                }
+                className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#00E5FF]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                Affiliate Commission (%)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={40}
+                value={settings.modules?.defaultAffiliateCommissionPercent ?? 8}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    modules: {
+                      ...prev.modules,
+                      defaultAffiliateCommissionPercent: Math.max(0, Math.min(40, Number(e.target.value) || 0)),
+                    },
+                  }))
+                }
+                className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#00E5FF]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                Payout Hold (Days)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={45}
+                value={settings.modules?.payoutHoldDays ?? 7}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    modules: {
+                      ...prev.modules,
+                      payoutHoldDays: Math.max(0, Math.min(45, Number(e.target.value) || 0)),
+                    },
+                  }))
+                }
+                className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#00E5FF]"
+              />
+            </div>
+
+            <label className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0B1528] px-4 py-3 cursor-pointer self-end">
+              <span className="text-xs font-bold text-slate-200">Require Supplier Approval</span>
+              <input
+                type="checkbox"
+                checked={settings.modules?.requireSupplierApproval ?? true}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    modules: { ...prev.modules, requireSupplierApproval: e.target.checked },
+                  }))
+                }
+                className="h-4 w-4 accent-[#00E5FF]"
+              />
+            </label>
+          </div>
+        </div>
+
         {/* Informative Roadmap Notice */}
         <div className="mt-6 rounded-2xl border border-violet-500/20 bg-violet-500/10 p-4 text-xs text-violet-200">
           <div className="flex items-center gap-2 font-bold text-violet-300">

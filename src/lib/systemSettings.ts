@@ -125,6 +125,14 @@ export const DEFAULT_SETTINGS = {
     stickyMobileBookingBar: true,
     activityAtAGlance: true,
     facetedFilters: true,
+    verticalExperiences: true,
+    verticalStays: true,
+    verticalTransfers: true,
+    verticalServices: true,
+    defaultPlatformFeePercent: 15,
+    defaultAffiliateCommissionPercent: 8,
+    payoutHoldDays: 7,
+    requireSupplierApproval: true,
   },
   notifications: {
     telegram: {

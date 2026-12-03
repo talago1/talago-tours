@@ -45,7 +45,7 @@ export default function FooterContent() {
       icon: Compass,
       links: [
         { label: dict.navbar?.tours || 'All Tours', href: '/tours' },
-        { label: dict.navbar?.destinations || 'Destinations', href: '/tours' },
+        { label: dict.navbar?.destinations || 'Destinations', href: '/destinations' },
         { label: dict.catalog?.bestSeller || 'Top Rated', href: '/tours?sort=rating_desc' },
         { label: dict.navbar?.blog || 'Travel Journal', href: '/blog' },
         { label: dict.navbar?.faq || 'FAQ', href: '/faq' },
