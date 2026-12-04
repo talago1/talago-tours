@@ -203,6 +203,13 @@ export default function SupplierPortalPage() {
                 {profile.verificationStatus}
               </span>
               <Link
+                href="/supplier/calendar"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:border-[#00E5FF]/40"
+              >
+                <Clock className="h-3.5 w-3.5 text-[#00E5FF]" />
+                Availability Calendar
+              </Link>
+              <Link
                 href="/supplier/listings/new"
                 className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-4 py-2 text-xs font-bold text-[#00E5FF] hover:bg-[#00E5FF]/20"
               >

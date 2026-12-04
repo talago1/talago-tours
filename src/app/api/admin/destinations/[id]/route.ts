@@ -24,6 +24,8 @@ export async function PUT(
         ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
         ...(body.translations !== undefined && { translations: body.translations }),
         ...(body.countryCode !== undefined && { countryCode: body.countryCode }),
+        ...(body.continent !== undefined && { continent: body.continent || null }),
+        ...(body.currency !== undefined && { currency: body.currency || 'USD' }),
         ...(body.region !== undefined && { region: body.region || null }),
         ...(body.city !== undefined && { city: body.city || null }),
         ...(body.latitude !== undefined && { latitude: typeof body.latitude === 'number' ? body.latitude : null }),

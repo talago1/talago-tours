@@ -24,7 +24,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, slug, description, imageUrl, translations, countryCode, region, city, latitude, longitude, timezone, isVisible } = body;
+    const { name, slug, description, imageUrl, translations, countryCode, continent, currency, region, city, latitude, longitude, timezone, isVisible } = body;
 
     if (!name) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
@@ -40,6 +40,8 @@ export async function POST(request: NextRequest) {
         imageUrl: imageUrl || null,
         translations: translations || '{}',
         countryCode: countryCode || 'EG',
+        continent: continent || null,
+        currency: currency || 'USD',
         region: region || null,
         city: city || null,
         latitude: typeof latitude === 'number' ? latitude : null,
