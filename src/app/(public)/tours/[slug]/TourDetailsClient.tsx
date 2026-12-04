@@ -28,6 +28,7 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  ShoppingBag,
   MessageSquare,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
@@ -56,6 +57,7 @@ const ListingQASection = dynamic(() => import('@/components/tours/ListingQASecti
   ssr: false,
 });
 import type { PublicTour } from '@/types/publicTour';
+import { useTripCart } from '@/context/TripCartContext';
 import { useRouter } from 'next/navigation';
 
 const GUIDE_LANGUAGE_NAMES: Record<string, Record<string, string>> = {
@@ -708,6 +710,7 @@ function InPageBookingSection({
   selectedAddons,
   toggleAddon,
   onBook,
+  onAddToCart,
   onAsk,
   pricePerAdult,
   effectiveChildPrice,
@@ -737,6 +740,7 @@ function InPageBookingSection({
   selectedAddons: Record<string, boolean>;
   toggleAddon: (id: string) => void;
   onBook: () => void;
+  onAddToCart: () => void;
   onAsk: () => void;
   pricePerAdult: number;
   effectiveChildPrice: number | null;
@@ -798,6 +802,7 @@ function InPageBookingSection({
   const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   const [dateError, setDateError] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
 
   const handleBookClick = () => {
     if (!selectedDate) {
@@ -807,6 +812,18 @@ function InPageBookingSection({
     }
     setDateError(false);
     onBook();
+  };
+
+  const handleAddToCartClick = () => {
+    if (!selectedDate) {
+      setDateError(true);
+      document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    setDateError(false);
+    onAddToCart();
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 3000);
   };
 
   return (
@@ -1138,6 +1155,15 @@ function InPageBookingSection({
         </button>
         <button
           type="button"
+          onClick={handleAddToCartClick}
+          disabled={!pricePerAdult || pricePerAdult <= 0}
+          className="flex items-center justify-center gap-2 rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/10 px-4 py-4 text-xs font-black uppercase tracking-wider text-[#00E5FF] transition hover:bg-[#00E5FF]/20 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          <span>{addedToCart ? 'Added ✓' : 'Add to Cart'}</span>
+        </button>
+        <button
+          type="button"
           onClick={onAsk}
           className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-4 text-xs font-bold text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-[#00E5FF] sm:w-auto"
         >
@@ -1156,6 +1182,7 @@ function InPageBookingSection({
 
 export default function TourDetailsClient({ tour, reviews, relatedTours = [], modules }: Props) {
   const router = useRouter();
+  const { addToCart, openCart } = useTripCart();
   const { dict, language } = useLanguage();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [adultsCount, setAdultsCount] = useState(1);
@@ -2088,6 +2115,29 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
               selectedAddons={selectedAddons}
               toggleAddon={toggleAddon}
               onBook={() => void startReservation('IN_PAGE_BOOKING_SECTION')}
+              onAddToCart={() => {
+                addToCart({
+                  tourId: tour.id,
+                  slug: tour.slug,
+                  title: localizedTitle,
+                  coverImage: tour.images?.[0] || '',
+                  vertical: (tour.vertical as any) || 'EXPERIENCE',
+                  departureDate: selectedDate,
+                  selectedTime: selectedTime || undefined,
+                  adultsCount,
+                  childrenCount,
+                  infantsCount,
+                  selectedAddonIds: Object.keys(selectedAddons).filter((k) => selectedAddons[k]),
+                  estimatedTotalUSD: totalPrice,
+                  allowPayAtLocation: tour.allowPayAtLocation,
+                  allowFullOnline: tour.allowFullOnline ?? true,
+                  allowDeposit: tour.allowDeposit,
+                  depositPercentage: tour.depositPercentage,
+                  hotelPickupIncluded: tour.hotelPickupIncluded ?? false,
+                  pickupType: tour.pickupType ?? undefined,
+                });
+                openCart();
+              }}
               onAsk={() => setQuestionModalOpen(true)}
               pricePerAdult={pricePerAdult}
               effectiveChildPrice={effectiveChildPrice}

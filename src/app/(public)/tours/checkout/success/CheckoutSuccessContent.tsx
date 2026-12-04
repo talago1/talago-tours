@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useTripCart } from '@/context/TripCartContext';
 import { supabaseClient } from '@/lib/supabase/client';
-import { UserPlus, Mail, Loader2, CheckCircle2, ChevronRight, AlertCircle, ShieldCheck } from 'lucide-react';
+import { UserPlus, Mail, Loader2, CheckCircle2, ChevronRight, AlertCircle, ShieldCheck, ShoppingBag } from 'lucide-react';
 
 export default function CheckoutSuccessContent({ token }: { token: string }) {
   const { dict } = useLanguage();
+  const { items: cartItems, pendingOnlinePayment, removeFromCart, setPendingOnlinePayment, openCart } = useTripCart();
   const [bookingReference, setBookingReference] = useState('');
   const [bookingPhone, setBookingPhone] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -35,6 +37,13 @@ export default function CheckoutSuccessContent({ token }: { token: string }) {
         }).catch(() => {});
       });
   }, []);
+
+  useEffect(() => {
+    if (pendingOnlinePayment?.accessToken && pendingOnlinePayment.accessToken === token) {
+      removeFromCart(pendingOnlinePayment.cartItemId);
+      setPendingOnlinePayment(null);
+    }
+  }, [pendingOnlinePayment, token, removeFromCart, setPendingOnlinePayment]);
 
   useEffect(() => {
     if (!token) return;
@@ -155,6 +164,26 @@ export default function CheckoutSuccessContent({ token }: { token: string }) {
             {dict.checkoutSuccessPage.whatsappMsg}
           </p>
         </div>
+
+        {cartItems.length > 0 && (
+          <div className="rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 p-4 mb-6 text-left flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                Trip Cart ({cartItems.length} remaining)
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Continue paying or confirming the remaining items in your itinerary.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openCart}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#00E5FF] px-3.5 py-2 text-xs font-black text-[#070F1E]"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" /> Open Cart
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <a

@@ -3,10 +3,11 @@
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, User, Globe, LayoutDashboard, LogOut, ChevronDown, UserPlus, LogIn } from 'lucide-react';
+import { Menu, X, User, Globe, LayoutDashboard, LogOut, ChevronDown, UserPlus, LogIn, ShoppingBag } from 'lucide-react';
 import { useLanguage, type LanguageCode, languageLabels } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useAuth } from '@/context/AuthContext';
+import { useTripCart } from '@/context/TripCartContext';
 import NavLinks from './NavLinks';
 import NavActions from './NavActions';
 import GlobalSearch from './GlobalSearch';
@@ -29,6 +30,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated, signOut } = useAuth();
+  const { count: cartCount, openCart } = useTripCart();
   const [mobileLangOpen, setMobileLangOpen] = useState(false);
   const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
 
@@ -75,6 +77,19 @@ export default function Navbar() {
 
         {/* Mobile Header Actions */}
         <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label="Open Trip Cart"
+            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:bg-white/10 hover:text-[#00E5FF]"
+          >
+            <ShoppingBag className={`h-4 w-4 ${cartCount > 0 ? 'text-[#00E5FF]' : ''}`} />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#00E5FF] px-1 text-[10px] font-black text-[#070F1E]">
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
+          </button>
           <CustomerNotificationCenter />
           {/* Mobile Menu Button */}
           <button
