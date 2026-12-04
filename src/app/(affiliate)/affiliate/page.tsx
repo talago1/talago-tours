@@ -28,6 +28,9 @@ export default function AffiliatePortalPage() {
 
   const [profile, setProfile] = useState<any>(null);
   const [summary, setSummary] = useState<any>(null);
+  const [quoteClient, setQuoteClient] = useState('');
+  const [quotePath, setQuotePath] = useState('/tours?vertical=EXPERIENCE');
+  const [quoteNote, setQuoteNote] = useState('Curated experiences & private stays with instant confirmation on Talago.');
   const [form, setForm] = useState({
     agencyName: '',
     referralCode: '',
@@ -291,6 +294,80 @@ export default function AffiliatePortalPage() {
                 ))}
               </div>
             </div>
+
+            {/* Client Quote Builder & QR Studio */}
+            {(() => {
+              const origin = typeof window !== 'undefined' ? window.location.origin : 'https://talago-tours.com';
+              const cleanPath = quotePath.startsWith('/') ? quotePath : `/${quotePath}`;
+              const trackedUrl = `${origin}${cleanPath}${cleanPath.includes('?') ? '&' : '?'}ref=${profile.referralCode}`;
+              const quoteText = `Hi${quoteClient.trim() ? ` ${quoteClient.trim()}` : ''}, here is your curated Talago travel link: ${trackedUrl}${quoteNote.trim() ? `\n\n${quoteNote.trim()}` : ''}`;
+              const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trackedUrl)}`;
+              return (
+                <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 items-center">
+                  <div className="space-y-4">
+                    <h2 className="text-base font-black text-white flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-amber-400" />
+                      Client Quote Builder &amp; QR Studio
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={quoteClient}
+                        onChange={(e) => setQuoteClient(e.target.value)}
+                        placeholder="Client name (optional)"
+                        className="rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2 text-xs text-white outline-none focus:border-amber-400"
+                      />
+                      <select
+                        value={quotePath}
+                        onChange={(e) => setQuotePath(e.target.value)}
+                        className="rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2 text-xs text-white outline-none focus:border-amber-400"
+                      >
+                        <option value="/tours?vertical=EXPERIENCE">Experiences &amp; Tours</option>
+                        <option value="/tours?vertical=STAY">Stays &amp; Villas</option>
+                        <option value="/tours?vertical=TRANSFER">Transfers &amp; Pickups</option>
+                        <option value="/tours?vertical=SERVICE">Local Services</option>
+                        <option value="/destinations">Destinations Hub</option>
+                      </select>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={quoteNote}
+                      onChange={(e) => setQuoteNote(e.target.value)}
+                      placeholder="Personal recommendation note..."
+                      className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2 text-xs text-white outline-none focus:border-amber-400 resize-none"
+                    />
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(quoteText);
+                          setCopiedKey('quote');
+                          setTimeout(() => setCopiedKey(null), 2000);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-[#070F1E]"
+                      >
+                        {copiedKey === 'quote' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copiedKey === 'quote' ? 'Quote Copied' : 'Copy Client Quote'}
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(quoteText)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20"
+                      >
+                        Share via WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-white p-3">
+                    <img src={qrSrc} alt="Agent Referral QR" className="h-32 w-32" />
+                    <span className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-slate-800">
+                      REF: {profile.referralCode}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Referral Ledger */}
             <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6">

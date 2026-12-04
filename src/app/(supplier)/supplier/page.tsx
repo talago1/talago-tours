@@ -322,6 +322,70 @@ export default function SupplierPortalPage() {
           </form>
         ) : (
           <>
+            {/* Adaptive Host / Operator Mode Banner */}
+            {(() => {
+              const modeMap: Record<string, { badge: string; title: string; subtitle: string; listingsLabel: string; bookingsLabel: string; ctaLabel: string }> = {
+                HOTEL: {
+                  badge: 'Property Host OS',
+                  title: 'Stays, Villas & Nightly Occupancy Workspace',
+                  subtitle: 'Manage nightly rates, check-in/check-out windows, house rules, and guest reservations.',
+                  listingsLabel: 'Properties & Units',
+                  bookingsLabel: 'Guest Reservations',
+                  ctaLabel: 'Add Property / Villa',
+                },
+                TRANSFER_FLEET: {
+                  badge: 'Fleet & Transfer OS',
+                  title: 'Airport Pickups, Routes & Fleet Dispatch',
+                  subtitle: 'Manage vehicle pricing, route coverage, and scheduled airport/hotel pickups.',
+                  listingsLabel: 'Routes & Vehicles',
+                  bookingsLabel: 'Pickup Schedule',
+                  ctaLabel: 'Add Transfer Route',
+                },
+                SERVICE_PROVIDER: {
+                  badge: 'Service Concierge OS',
+                  title: 'Private Guides, Photographers & Local Services',
+                  subtitle: 'Manage service packages, availability slots, and client requests.',
+                  listingsLabel: 'Service Packages',
+                  bookingsLabel: 'Client Orders',
+                  ctaLabel: 'Add Service',
+                },
+                TOUR_OPERATOR: {
+                  badge: 'Tour Operator OS',
+                  title: 'Experiences, Excursions & Departure Manifests',
+                  subtitle: 'Manage daily departures, guide capacity, pickup zones, and traveler bookings.',
+                  listingsLabel: 'Experiences',
+                  bookingsLabel: 'Departure Manifests',
+                  ctaLabel: 'Create Experience',
+                },
+              };
+              const mode = modeMap[profile.businessType] || modeMap.TOUR_OPERATOR;
+              return (
+                <div className="rounded-3xl border border-[#00E5FF]/20 bg-gradient-to-r from-[#00E5FF]/10 via-[#0B1528] to-[#0B1528] p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00E5FF]/15 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#00E5FF]">
+                      <Sparkles className="h-3 w-3" /> {mode.badge}
+                    </span>
+                    <h2 className="mt-2 text-lg font-black text-white">{mode.title}</h2>
+                    <p className="text-xs text-slate-400">{mode.subtitle}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href="/supplier/calendar"
+                      className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:border-[#00E5FF]/40"
+                    >
+                      Rates &amp; Availability
+                    </Link>
+                    <Link
+                      href="/supplier/listings/new"
+                      className="rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#070F1E]"
+                    >
+                      {mode.ctaLabel}
+                    </Link>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* KPI Summary */}
             {summary && (
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -347,18 +411,39 @@ export default function SupplierPortalPage() {
 
             {/* Tabs */}
             <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
-              {(['overview', 'listings', 'bookings', 'payouts'] as const).map((t) => (
+              {([
+                { id: 'overview', label: 'Overview' },
+                {
+                  id: 'listings',
+                  label:
+                    profile.businessType === 'HOTEL'
+                      ? 'Properties & Units'
+                      : profile.businessType === 'TRANSFER_FLEET'
+                      ? 'Routes & Fleet'
+                      : 'Listings',
+                },
+                {
+                  id: 'bookings',
+                  label:
+                    profile.businessType === 'HOTEL'
+                      ? 'Guest Reservations'
+                      : profile.businessType === 'TOUR_OPERATOR'
+                      ? 'Manifests & Bookings'
+                      : 'Bookings',
+                },
+                { id: 'payouts', label: 'Payouts' },
+              ] as const).map((t) => (
                 <button
-                  key={t}
+                  key={t.id}
                   type="button"
-                  onClick={() => setActiveTab(t)}
+                  onClick={() => setActiveTab(t.id)}
                   className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
-                    activeTab === t
+                    activeTab === t.id
                       ? 'bg-[#00E5FF] text-[#070F1E]'
                       : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:text-white'
                   }`}
                 >
-                  {t}
+                  {t.label}
                 </button>
               ))}
             </div>
