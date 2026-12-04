@@ -307,6 +307,7 @@ export default function AdminToursClient({ initialTours, destinations }: AdminTo
   const [search, setSearch] = useState('');
   const [selectedDestination, setSelectedDestination] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
+  const [selectedVertical, setSelectedVertical] = useState<string>('ALL');
   const [previewTour, setPreviewTour] = useState<Tour | null>(null);
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [togglingStatusId, setTogglingStatusId] = useState<string | null>(null);
@@ -415,7 +416,9 @@ export default function AdminToursClient({ initialTours, destinations }: AdminTo
       t.slug.toLowerCase().includes(search.toLowerCase());
     const matchesDest = selectedDestination === 'All' || t.destination.name === selectedDestination;
     const matchesStatus = selectedStatus === 'ALL' || t.status === selectedStatus;
-    return matchesSearch && matchesDest && matchesStatus;
+    const matchesVertical =
+      selectedVertical === 'ALL' || ((t as any).vertical || 'EXPERIENCE') === selectedVertical;
+    return matchesSearch && matchesDest && matchesStatus && matchesVertical;
   });
 
   return (
@@ -443,6 +446,29 @@ export default function AdminToursClient({ initialTours, destinations }: AdminTo
 
         {/* Filters */}
         <section className="mb-6 space-y-4 rounded-3xl border border-white/10 bg-white/[0.04] p-5">
+          {/* Vertical Tabs */}
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+            {[
+              { id: 'ALL', label: 'All Inventory' },
+              { id: 'EXPERIENCE', label: 'Experiences & Tours' },
+              { id: 'STAY', label: 'Stays & Villas' },
+              { id: 'TRANSFER', label: 'Transfers & Rides' },
+              { id: 'SERVICE', label: 'Local Services' },
+            ].map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedVertical(v.id)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  selectedVertical === v.id
+                    ? 'bg-[#00E5FF] text-[#070F1E]'
+                    : 'border border-white/10 bg-[#070F1E]/70 text-slate-300 hover:text-white'
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px_200px]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
