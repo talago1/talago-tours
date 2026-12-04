@@ -86,10 +86,19 @@ test.describe('Public Experience Marketplace Smoke Tests', () => {
     await expect(page.locator('text=/Know Before You Go|What to bring/i').first()).toBeVisible();
   });
 
-  test('Legal and compliance pages (/terms, /privacy, /cancellation, /payments-and-pricing) render cleanly', async ({ page }) => {
-    for (const path of ['/terms', '/booking-terms', '/cancellation', '/privacy', '/payments-and-pricing', '/about', '/faq']) {
+  test('Legal and compliance pages (/terms, /privacy, /cancellation, /payments-and-pricing, /partner-terms, /affiliate-terms) render cleanly', async ({ page }) => {
+    for (const path of ['/terms', '/booking-terms', '/cancellation', '/privacy', '/payments-and-pricing', '/about', '/faq', '/partner-terms', '/affiliate-terms']) {
       await page.goto(path);
       await expect(page.locator('h1').first()).toBeVisible();
+      await expect(page.locator('text=Internal Server Error')).not.toBeVisible();
+    }
+  });
+
+  test('Global Destinations hub, Blog, Supplier, and Affiliate portals render cleanly', async ({ page }) => {
+    for (const path of ['/destinations', '/blog', '/supplier', '/affiliate']) {
+      const res = await page.goto(path);
+      expect(res?.status()).toBeLessThan(500);
+      await expect(page.locator('h1').first()).toBeVisible({ timeout: 10000 });
       await expect(page.locator('text=Internal Server Error')).not.toBeVisible();
     }
   });

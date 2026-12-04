@@ -56,40 +56,36 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
   page(
     'terms',
     'Terms of Service',
-    'Platform Terms of Service & Website Conditions',
-    'Please read these Terms of Service carefully before browsing or using the TALAGO website, mobile web application, or booking marketplace services.',
+    'Global Platform Terms of Service',
+    'Please read these Terms of Service carefully before browsing or booking Experiences, Stays, Transfers, or Local Services on the TALAGO global marketplace.',
     [
       [
-        '1. Acceptance of Terms & Platform Role',
-        'TALAGO operates as an online intermediary marketplace enabling travellers to discover, compare, and reserve excursion and transfer services offered by vetted third-party operators. By accessing or using TALAGO, you acknowledge and agree to be bound by these Terms of Service.',
+        '1. Acceptance of Terms & Global Marketplace Role',
+        'TALAGO operates as a global online marketplace connecting travelers with vetted third-party tour operators, accommodation hosts, transfer fleets, and local service providers worldwide. By accessing or booking through TALAGO, you agree to these Terms of Service.',
       ],
       [
-        '2. Platform Intermediary Disclaimer',
-        'TALAGO is an intermediary marketplace platform. Unless explicitly stated otherwise on a listing, excursions, transportation, diving, and safari activities are operated and delivered by independent licensed service providers. TALAGO does not own, control, or operate third-party excursion fleets, and acts as an agent of discovery, reservation processing, and customer support.',
+        '2. Marketplace Intermediary & Fulfillment',
+        'Unless explicitly marked as TALAGO-operated, experiences, accommodations, private transfers, and concierge services are fulfilled by independent verified suppliers. TALAGO provides discovery, secure checkout, digital vouchers, customer support, and dispute mediation.',
       ],
       [
-        '3. Accuracy of Content & Listings',
-        'While TALAGO works closely with local partners to verify all itineraries, inclusions, durations, and safety guidelines, operational adjustments may occur due to maritime authorities, coast guard orders, local weather conditions, or monument opening hours.',
+        '3. Accuracy of Listings & Operational Adjustments',
+        'Suppliers are responsible for maintaining accurate availability, pricing, amenities, and requirements. Minor schedule adjustments may occur due to local weather, aviation delays, or municipal regulations, in which case free rescheduling or a full refund is offered.',
       ],
       [
         '4. Intellectual Property & Acceptable Use',
-        'All content, branding, trademarks, software, UI design, imagery, and text on TALAGO are the intellectual property of TALAGO or licensed from its partners. You agree not to scrape, copy, reverse engineer, or exploit the platform for unauthorized commercial purposes.',
+        'All branding, software, UI design, photography, and editorial content on TALAGO are protected by intellectual property laws. Automated scraping, unauthorized framing, or commercial exploitation without written consent is prohibited.',
       ],
       [
-        '5. User Accounts & Reviews',
-        'Guests creating an account or submitting reviews warrant that all information provided is accurate and genuine. TALAGO reserves the right to remove fraudulent, abusive, or defamatory content.',
+        '5. User Accounts, Reviews & Conduct',
+        'Travelers, suppliers, and affiliate partners warrant that account details and reviews are accurate and genuine. TALAGO may suspend accounts or remove fraudulent, abusive, or misleading content.',
       ],
       [
         '6. Limitation of Liability',
-        'To the maximum extent permitted by applicable law, TALAGO shall not be liable for direct, indirect, or incidental injuries, property loss, or itinerary disruptions caused by third-party operator defaults, severe weather, or acts of nature, provided TALAGO has fulfilled its obligations with reasonable care.',
+        'To the maximum extent permitted by applicable law, TALAGO is not liable for indirect or incidental damages arising from third-party supplier defaults, severe weather, or force majeure events, provided TALAGO has acted with reasonable care.',
       ],
       [
-        '7. Governing Law & Dispute Resolution',
-        'These Terms of Service are governed by the laws of the Arab Republic of Egypt. In the event of an unresolved dispute, the parties submit to the exclusive jurisdiction of the competent courts of Cairo or the Red Sea Governorate.',
-      ],
-      [
-        '8. Corporate Entity Information',
-        '[Pending Owner Input: Official Legal Company Name, Commercial Registration (CR) Number, Tax Card (TIN), Registered Office Address]. For inquiries, contact: tala.tour@outlook.com.',
+        '7. Governing Law & Contact',
+        'These Terms are governed by applicable international commercial principles and local consumer protection laws where services are rendered. For legal inquiries, contact support@talago-tours.com.',
       ],
     ]
   ),
@@ -97,32 +93,32 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
   page(
     'booking-terms',
     'Booking Terms',
-    'Booking Terms & Conditions',
-    'These Booking Terms govern every reservation made on the TALAGO marketplace, defining the contractual relationship between travellers, TALAGO, and local tour operators.',
+    'Global Booking Terms & Conditions',
+    'These Booking Terms govern every reservation across Experiences, Stays, Transfers, and Local Services on the TALAGO marketplace.',
     [
       [
         '1. Forming the Booking Contract',
-        'When you place a booking on TALAGO, your reservation is confirmed once the checkout transaction is completed and a digital booking confirmation / voucher is issued. This forms a binding contract for the requested date and services.',
+        'Your reservation is confirmed once checkout is completed and a digital booking confirmation and QR boarding pass or voucher is issued.',
       ],
       [
-        '2. Pricing, Inclusions & Extras',
-        'The total price displayed at checkout includes all items explicitly listed under Inclusions on the tour page. Optional extras (such as photo packages, quad goggles, or specialized rental gear) and hotel pickup zone surcharges for out-of-town resorts are itemized before you pay.',
+        '2. Pricing, Inclusions & Local Taxes',
+        'The total price displayed at checkout includes all explicitly listed inclusions. Optional add-ons, zone transfer fees, or local municipal/tourism taxes are itemized transparently before confirmation.',
       ],
       [
-        '3. Hotel Pickups & Meeting Logistics',
-        'For tours with hotel pickup included, exact pickup time windows will be re-confirmed via WhatsApp or email the evening before your departure. Guests must be present at the hotel lobby or designated security gate at the confirmed time. Delays exceeding 15 minutes without contacting support may result in forfeiture as a no-show.',
+        '3. Pickups, Check-In & Meeting Logistics',
+        'For experiences and transfers with pickup included, exact pickup windows are confirmed via WhatsApp, in-app chat, or email prior to departure. For stays, check-in/check-out times are specified on the property listing.',
       ],
       [
         '4. Guest Requirements & Participant Declarations',
-        'It is the guest’s responsibility to review age limits, medical restrictions (such as pregnancy, spinal injuries, or heart conditions), and required attire before booking. Operators reserve the right to decline participation without refund if safety guidelines are breached.',
+        'Travelers are responsible for reviewing age limits, passport/visa requirements, luggage allowances, and health advisories before booking.',
       ],
       [
         '5. Weather & Force Majeure Cancellations',
-        'If an activity is cancelled due to adverse weather conditions, coast guard harbor closures, or military/governmental restrictions, guests are offered a free reschedule to another date or an immediate 100% full refund.',
+        'If an activity or transfer is cancelled due to severe weather, airspace/harbor closures, or official restrictions, travelers are offered a free reschedule or a 100% refund.',
       ],
       [
-        '6. Vouchers & Digital Boarding Passes',
-        'No paper printouts are required. Present your digital voucher or mobile boarding pass on your smartphone to your guide or driver upon pickup.',
+        '6. Digital Boarding Passes & Vouchers',
+        'No paper printouts are required. Present your mobile QR boarding pass or booking reference to your host, guide, or driver.',
       ],
     ]
   ),
@@ -259,41 +255,36 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
     'faq',
     'FAQ',
     'Frequently Asked Questions',
-    'Find clear answers to common questions about booking, hotel pickups, cancellations, payments, and tour safety.',
+    'Clear answers about booking Experiences, Stays, Transfers, and Local Services worldwide on TALAGO.',
     [
       [
-        'How do hotel pickups work?',
-        'For tours with hotel pickup included, the operator arranges an air-conditioned vehicle to pick you up directly from your hotel lobby or main gate. Exact pickup time is confirmed the evening before departure via WhatsApp or email.',
+        'How do pickups and transfers work?',
+        'For experiences and airport transfers with pickup included, your driver or guide meets you at your hotel lobby, airport arrivals hall, or designated meeting point. Exact pickup details are confirmed via WhatsApp, in-app chat, and email.',
         'FAQ',
       ],
       [
-        'Do I need to print my ticket or voucher?',
-        'No printing is necessary! TALAGO is 100% digital. Simply show your smartphone voucher or mobile boarding pass to your guide or driver upon pickup.',
+        'Do I need to print my ticket or boarding pass?',
+        'No printing is necessary. TALAGO is 100% digital — simply present your mobile QR boarding pass or add your booking directly to Apple/Google Calendar.',
         'FAQ',
       ],
       [
         'Can I cancel or reschedule if my plans change?',
-        'Yes. Most tours feature free cancellation up to 24 hours before departure with a full refund. You can also reschedule dates free of charge subject to availability by contacting concierge support.',
+        'Yes. Most listings feature free cancellation up to 24 hours before departure or check-in. You can manage your booking, update hotel pickup details, or request cancellation from your booking page.',
         'FAQ',
       ],
       [
-        'What happens if the tour is cancelled due to bad weather?',
-        'If the Egyptian coast guard closes sea navigation or weather renders desert safaris unsafe, you will be notified immediately. You can choose a full 100% refund or reschedule to another day without penalty.',
+        'What currencies and payment methods are supported?',
+        'You can browse in multiple global currencies (USD, EUR, GBP, EGP, PLN, RUB, and more) and pay online by card, reserve with a deposit, or choose Pay on Arrival where supported.',
         'FAQ',
       ],
       [
-        'Is it safe to pay online with credit card?',
-        'Yes. All payments on TALAGO are processed through Paymob, Egypt’s leading PCI-DSS Level 1 certified payment gateway, utilizing 3D-Secure 2.0 bank authentication.',
+        'How can hotels, tour operators, and drivers list on TALAGO?',
+        'Visit our Supplier & Host Portal (/supplier) to create a business profile, undergo verification, and publish Experiences, Stays, Transfers, or Local Services globally.',
         'FAQ',
       ],
       [
-        'Can I book for a large group or arrange a private tour?',
-        'Yes! Many of our listings have private tour options. For custom itineraries, private yacht charters, or group events, message our travel concierge on live chat or WhatsApp.',
-        'FAQ',
-      ],
-      [
-        'What should I bring on desert and boat excursions?',
-        'Each tour listing has an explicit What to Bring section. Standard essentials include sunscreen, sunglasses, comfortable footwear, beach towels for boat trips, and passport / ID copies.',
+        'Does TALAGO offer a Travel Agent & Affiliate Program?',
+        'Yes! Travel agents, concierges, and creators can register in our Affiliate Hub (/affiliate) to get unique referral links and earn commissions on every confirmed booking.',
         'FAQ',
       ],
     ]
@@ -302,24 +293,24 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
   page(
     'safety-policies',
     'Safety Policies',
-    'Safety & Operational Standards',
-    'Your safety and wellbeing are paramount. Here are the safety protocols and equipment standards mandated across the TALAGO marketplace.',
+    'Global Safety & Quality Standards',
+    'Traveler safety and service reliability are core requirements for every supplier operating on TALAGO worldwide.',
     [
       [
-        '1. Maritime & Snorkeling Safety Standards',
-        'All boat trips operate under official Red Sea Coast Guard permits. Vessels are equipped with life jackets for all passengers (including child sizes), life rafts, emergency VHF radio, and first aid kits. Snorkeling and diving excursions are guided by certified dive masters.',
+        '1. Supplier Verification & Licensing',
+        'All tour operators, accommodation hosts, transfer fleets, and service providers must hold valid local operating permits, commercial registrations, and passenger or guest liability coverage.',
       ],
       [
-        '2. Desert Safari & ATV Safety',
-        'Before any quad bike or buggy ride, guides conduct a mandatory safety briefing and helmet fitting, followed by a controlled test drive. Guests must follow the convoy line and guide instructions at all times.',
+        '2. Marine, Adventure & Fleet Standards',
+        'Vessels, off-road vehicles, and transfer fleets must carry certified safety gear, life jackets, first-aid kits, and maintain regular mechanical inspections.',
       ],
       [
-        '3. Health, Age & Mobility Advisory',
-        'Certain activities are not recommended for pregnant women, individuals with back/neck conditions, or guests with severe cardiac issues. Age minimums are strictly enforced for solo ATV drivers (typically 16+).',
+        '3. Stay & Accommodation Hygiene Standards',
+        'Partner hotels, villas, and apartments commit to verified cleanliness, accurate amenity disclosures, secure check-in procedures, and 24/7 emergency contact availability.',
       ],
       [
-        '4. Passenger Insurance Coverage',
-        'Marketplace operators carry licensed passenger liability insurance covering transit vehicles and marine craft in accordance with Egyptian Ministry of Tourism regulations.',
+        '4. Health, Age & Accessibility Transparency',
+        'Every listing clearly discloses fitness requirements, age minimums, and accessibility details before checkout so travelers can book with confidence.',
       ],
     ]
   ),
@@ -327,20 +318,20 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
   page(
     'concierge-help',
     'Concierge Help',
-    'Concierge & Custom Trip Planning',
-    'Looking for personalized recommendations, private yacht charters, or special celebrations? Our local Egyptian concierge team is here to assist.',
+    '24/7 Global Concierge & Trip Planning',
+    'Need help coordinating multi-city itineraries, group transfers, private charters, or custom stays? Our multilingual concierge team is ready to assist.',
     [
       [
-        'Personalized Excursion Recommendations',
-        'Whether you are a solo traveler seeking certified diving, a couple looking for a private sunset cruise, or a family seeking child-friendly desert safaris, our concierge can curate the ideal itinerary.',
+        'Tailored Multi-Vertical Itineraries',
+        'Combine stays, airport transfers, guided tours, and VIP local services into one seamless trip across any destination on TALAGO.',
       ],
       [
-        'Private Group Bookings & Events',
-        'Planning a birthday, anniversary, corporate retreat, or wedding excursion? We coordinate customized yacht charters, private desert dinners, and dedicated transport.',
+        'Private Groups & Corporate Retreats',
+        'Planning a family reunion, VIP celebration, or corporate retreat? Our team coordinates private yachts, boutique villa buyouts, and dedicated fleet logistics.',
       ],
       [
-        'How to Reach the Concierge',
-        'Reach out via our Support page, live chat, or WhatsApp for quick, multilingual assistance.',
+        'Direct Concierge Channels',
+        'Reach us anytime via Live Chat, WhatsApp, or the Support page in 8 languages.',
       ],
     ]
   ),
@@ -348,28 +339,49 @@ export const DEFAULT_CONTENT_PAGES: ManagedContentPage[] = [
   page(
     'partner-terms',
     'Partner Terms',
-    'Operator Marketplace Agreement (Draft)',
-    '[DRAFT FOR OPERATOR ONBOARDING - SUBJECT TO LEGAL COUNSEL] Terms and standards governing excursion operators, fleet owners, and activity providers listed on the TALAGO marketplace.',
+    'Global Supplier & Host Agreement',
+    'Terms and operational standards governing tour operators, accommodation hosts, transfer fleets, and service providers on the TALAGO marketplace.',
     [
       [
-        '1. Operator Onboarding & Licensing Requirements',
-        'To be listed on TALAGO, tour providers must hold valid commercial registrations, appropriate Ministry of Tourism or local authority operating licenses, and maintain passenger liability insurance for all vessels, vehicles, and equipment.',
+        '1. Supplier Onboarding & Verification',
+        'Suppliers must provide accurate business details, hold all required local licenses and insurance, and complete TALAGO verification before publishing live inventory.',
       ],
       [
-        '2. Quality & Fulfillment Commitments',
-        'Operators agree to deliver tours matching the advertised itineraries, inclusions, durations, and safety equipment. In the event of an operational failure, the operator must notify TALAGO immediately.',
+        '2. Fulfillment & Accuracy Commitments',
+        'Suppliers agree to honor confirmed bookings, maintain accurate calendars and pricing, and deliver services matching the published listing description and inclusions.',
       ],
       [
-        '3. Commission & Settlement Payouts',
-        'TALAGO collects customer payments or deposits securely online and remits operator payouts according to agreed settlement schedules (weekly/bi-weekly) minus agreed marketplace commission.',
+        '3. Platform Commission & Payout Schedule',
+        'TALAGO processes customer payments and remits supplier net earnings after deducting the agreed platform fee, subject to the configured payout hold window following service completion.',
       ],
       [
-        '4. Safety Compliance & Marine Protection',
-        'Operators must adhere strictly to environmental regulations, including Red Sea marine protectorate rules (no reef touching, no single-use plastics) and desert safari safety guidelines.',
+        '4. Guest Safety & Environmental Compliance',
+        'Suppliers must comply with all local safety regulations, fair labor standards, and environmental conservation rules in their operating destination.',
+      ],
+    ]
+  ),
+
+  page(
+    'affiliate-terms',
+    'Affiliate Terms',
+    'Travel Agent & Affiliate Program Terms',
+    'Rules and commission structure governing travel agents, content creators, and referral partners promoting TALAGO worldwide.',
+    [
+      [
+        '1. Enrollment & Referral Attribution',
+        'Approved affiliates receive a unique referral code (?ref=CODE) with a 30-day attribution window. Confirmed, non-cancelled bookings attributed to your link earn the configured commission rate.',
       ],
       [
-        '5. Legal Disclaimer & Pending Approvals',
-        '[Pending Owner Input: Standard commercial contract terms, commission percentages, dispute resolution clauses, and official legal entity sign-off].',
+        '2. Eligible Verticals & Commission Calculation',
+        'Commissions apply across Experiences, Stays, Transfers, and Local Services based on net booking value (excluding taxes or refunded amounts).',
+      ],
+      [
+        '3. Payouts & Thresholds',
+        'Approved commissions become eligible for withdrawal after trip completion and the standard verification hold window via Bank Transfer, Wise, or PayPal.',
+      ],
+      [
+        '4. Brand & Advertising Guidelines',
+        'Affiliates may not bid on TALAGO brand keywords in paid search or misrepresent themselves as official TALAGO employees without prior written approval.',
       ],
     ]
   ),

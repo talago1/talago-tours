@@ -70,6 +70,8 @@ export default function FooterContent() {
         { label: dict.footer?.contactUs || 'Contact Concierge', href: '/support' },
         { label: dict.navbar?.myBookings || 'My Bookings & Tickets', href: '/account?tab=bookings' },
         { label: 'Terms of Service', href: '/terms' },
+        { label: 'Supplier Terms', href: '/partner-terms' },
+        { label: 'Affiliate Terms', href: '/affiliate-terms' },
         { label: dict.footer?.bookingTerms || 'Booking Terms', href: '/booking-terms' },
         { label: dict.footer?.cancellationPolicy || dict.cancellationPage?.badge || 'Cancellation Policy', href: '/cancellation' },
         { label: dict.footer?.privacyPolicy || dict.privacyPage?.title || 'Privacy Policy', href: '/privacy' },
