@@ -159,8 +159,10 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
         allowPayAtLocation: true,
         freeCancellationHours: true,
         instantConfirmation: true,
+        latitude: true,
+        longitude: true,
         destination: {
-          select: { name: true, slug: true },
+          select: { name: true, slug: true, latitude: true, longitude: true },
         },
       },
     }),

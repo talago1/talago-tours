@@ -1,16 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { ArrowRight, LayoutGrid, Map as MapIcon } from 'lucide-react';
 import PublicTourCard, { type PublicTourCardData } from '@/components/tours/PublicTourCard';
+import type { MappableTour } from '@/components/tours/CatalogMapView';
 import { useLanguage } from '@/context/LanguageContext';
 import ToursEmptyState from './ToursEmptyState';
 
+const CatalogMapView = dynamic(() => import('@/components/tours/CatalogMapView'), { ssr: false });
+
 const PAGE_SIZE = 12;
 
-export default function ToursGrid({ tours }: { tours: PublicTourCardData[] }) {
+export default function ToursGrid({ tours }: { tours: MappableTour[] }) {
   const { dict } = useLanguage();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
   // A new filter result set should start from the top again.
   useEffect(() => {
@@ -30,11 +35,42 @@ export default function ToursGrid({ tours }: { tours: PublicTourCardData[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-        {visible.map((tour, index) => (
-          <PublicTourCard key={tour.id} tour={tour} priority={index === 0} />
-        ))}
+      <div className="mb-5 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setViewMode('grid')}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            viewMode === 'grid'
+              ? 'bg-[#00E5FF] text-[#070F1E]'
+              : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:text-white'
+          }`}
+        >
+          <LayoutGrid className="h-3.5 w-3.5" />
+          Grid
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('map')}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            viewMode === 'map'
+              ? 'bg-[#00E5FF] text-[#070F1E]'
+              : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:text-white'
+          }`}
+        >
+          <MapIcon className="h-3.5 w-3.5" />
+          Map View
+        </button>
       </div>
+
+      {viewMode === 'map' ? (
+        <CatalogMapView tours={tours} />
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          {visible.map((tour, index) => (
+            <PublicTourCard key={tour.id} tour={tour as PublicTourCardData} priority={index === 0} />
+          ))}
+        </div>
+      )}
 
       {remaining > 0 && (
         <div className="mt-12 flex flex-col items-center gap-3">

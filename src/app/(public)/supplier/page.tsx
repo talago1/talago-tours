@@ -414,9 +414,17 @@ export default function SupplierPortalPage() {
                             {t.vertical} · {t.destination?.name || 'Global'} · ${t.adultPrice ?? t.basePriceUSD}
                           </p>
                         </div>
-                        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-[#00E5FF]">
-                          {t.status || 'ACTIVE'}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/supplier/listings/${t.id}/edit`}
+                            className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold text-white hover:border-[#00E5FF]/40"
+                          >
+                            Edit
+                          </Link>
+                          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-[#00E5FF]">
+                            {t.status || 'ACTIVE'}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>
