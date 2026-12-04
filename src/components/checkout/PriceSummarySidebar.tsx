@@ -7,7 +7,7 @@ import type { PromoDiscount } from '@/utils/promo';
 import { Ticket, Percent, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
-import { calculateEarnedPoints } from '@/lib/loyalty';
+import { calculateEarnedPoints, calculatePointsRedemption } from '@/lib/loyalty';
 
 interface PriceSummarySidebarProps {
   tourTitle: string;
@@ -33,6 +33,9 @@ interface PriceSummarySidebarProps {
   roundTrip?: boolean;
   roundTripPrice?: number;
   serviceUnits?: number;
+  availableLoyaltyPoints?: number;
+  redeemLoyalty?: boolean;
+  onToggleRedeemLoyalty?: (redeem: boolean) => void;
 }
 
 export default function PriceSummarySidebar({
@@ -59,6 +62,9 @@ export default function PriceSummarySidebar({
   roundTrip = false,
   roundTripPrice,
   serviceUnits = 1,
+  availableLoyaltyPoints = 0,
+  redeemLoyalty = false,
+  onToggleRedeemLoyalty,
 }: PriceSummarySidebarProps) {
   const { dict } = useLanguage();
   const { formatPrice } = useCurrency();
@@ -262,12 +268,39 @@ export default function PriceSummarySidebar({
               <p className="text-3xl font-black text-white">{formatPrice(grandTotal)}</p>
             </div>
           </div>
-          {grandTotal > 0 && (
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/10 px-3 py-2 text-xs">
-              <span className="font-semibold text-[#00E5FF]">Talago Loyalty Reward</span>
-              <span className="font-black text-white">+{calculateEarnedPoints(grandTotal).toLocaleString()} pts</span>
-            </div>
-          )}
+          {grandTotal > 0 && (() => {
+            const possibleRedemption = calculatePointsRedemption(availableLoyaltyPoints, grandTotal);
+            const activeDiscount = redeemLoyalty ? possibleRedemption.discountUSD : 0;
+            const effectiveTotal = Math.max(1, grandTotal - activeDiscount);
+            return (
+              <>
+                {possibleRedemption.discountUSD > 0 && onToggleRedeemLoyalty && (
+                  <label className="mt-3 flex cursor-pointer items-center justify-between rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2.5 text-xs">
+                    <span className="flex items-center gap-2 font-bold text-amber-200">
+                      <input
+                        type="checkbox"
+                        checked={redeemLoyalty}
+                        onChange={(e) => onToggleRedeemLoyalty(e.target.checked)}
+                        className="h-4 w-4 accent-amber-400"
+                      />
+                      <span>Redeem {possibleRedemption.pointsToUse.toLocaleString()} pts</span>
+                    </span>
+                    <span className="font-black text-emerald-400">-{formatPrice(possibleRedemption.discountUSD)}</span>
+                  </label>
+                )}
+                {activeDiscount > 0 && (
+                  <div className="mt-2 flex items-center justify-between text-xs font-bold text-emerald-400">
+                    <span>After Loyalty Discount</span>
+                    <span>{formatPrice(effectiveTotal)}</span>
+                  </div>
+                )}
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/10 px-3 py-2 text-xs">
+                  <span className="font-semibold text-[#00E5FF]">Talago Loyalty Reward</span>
+                  <span className="font-black text-white">+{calculateEarnedPoints(effectiveTotal).toLocaleString()} pts</span>
+                </div>
+              </>
+            );
+          })()}
         </div>
 
         {/* Selected Payment Scheme in Summary */}

@@ -11,6 +11,7 @@ import { adoptOwnedBookings, findProfileByContact } from '@/server/customerBooki
 import { enforceCapacity, CapacityExceededError } from '@/utils/capacityEngine';
 import { initiatePaymobSession } from '@/utils/paymob';
 import { validatePromoCode } from '@/utils/promo';
+import { calculatePointsRedemption, computeLoyaltyTier } from '@/lib/loyalty';
 import { computePriceBreakdown } from '@/utils/priceCalculator';
 import { PaymentScheme, type InitializeResponse } from '@/types/checkout';
 import { BookingStatus, Prisma } from '@prisma/client';
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
       roundTrip,
       returnDate,
       serviceUnits,
+      redeemLoyaltyPoints,
     } = body;
     const requestedReservationId = typeof body.reservationId === 'string'
       ? sanitizePlain(body.reservationId, 50)
@@ -616,6 +618,28 @@ export async function POST(request: NextRequest) {
             });
       }
 
+      let effectiveFinalTotal = finalTotal;
+      let effectiveAmountPaidOnline = amountPaidOnline;
+      let effectiveAmountDueOnArrival = amountDueOnArrival;
+
+      if (redeemLoyaltyPoints === true && authenticatedCustomerId && profile && !profile.isShadow && (profile.loyaltyPoints ?? 0) >= 100) {
+        const redemption = calculatePointsRedemption(profile.loyaltyPoints, finalTotal);
+        if (redemption.pointsToUse > 0 && redemption.discountUSD > 0) {
+          const remainingPoints = Math.max(0, profile.loyaltyPoints - redemption.pointsToUse);
+          await tx.customerProfile.update({
+            where: { id: profile.id },
+            data: {
+              loyaltyPoints: remainingPoints,
+              loyaltyTier: computeLoyaltyTier(remainingPoints),
+            },
+          });
+          effectiveFinalTotal = Math.max(1, Math.round((finalTotal - redemption.discountUSD) * 100) / 100);
+          const ratio = finalTotal > 0 ? effectiveFinalTotal / finalTotal : 1;
+          effectiveAmountPaidOnline = Math.round(amountPaidOnline * ratio * 100) / 100;
+          effectiveAmountDueOnArrival = Math.max(0, Math.round((effectiveFinalTotal - effectiveAmountPaidOnline) * 100) / 100);
+        }
+      }
+
       const bookingPayload = {
         tourId,
         zoneId: tour.zoneId,
@@ -628,7 +652,7 @@ export async function POST(request: NextRequest) {
         adultsCount: finalAdultsCount,
         childrenCount: finalChildrenCount,
         infantsCount: finalInfantsCount,
-        totalPriceUSD: finalTotal,
+        totalPriceUSD: effectiveFinalTotal,
         customerName: leadName.trim(),
         customerEmail: email.trim(),
         customerPhone: phone.trim(),
@@ -643,13 +667,13 @@ export async function POST(request: NextRequest) {
         selectedAddons: validatedSelectedAddons.length > 0 ? validatedSelectedAddons : undefined,
         bookingAnswers: normalizedBookingAnswers && typeof normalizedBookingAnswers === 'object' && Object.keys(normalizedBookingAnswers).length > 0 ? normalizedBookingAnswers : undefined,
         paymentScheme,
-        amountPaidOnline,
-        amountDueOnArrival,
+        amountPaidOnline: effectiveAmountPaidOnline,
+        amountDueOnArrival: effectiveAmountDueOnArrival,
         platformFeeUSD: tour.supplierId
-          ? Math.round(finalTotal * ((tour.supplier?.commissionRate ?? 15) / 100) * 100) / 100
+          ? Math.round(effectiveFinalTotal * ((tour.supplier?.commissionRate ?? 15) / 100) * 100) / 100
           : null,
         supplierNetUSD: tour.supplierId
-          ? Math.round((finalTotal - finalTotal * ((tour.supplier?.commissionRate ?? 15) / 100)) * 100) / 100
+          ? Math.round((effectiveFinalTotal - effectiveFinalTotal * ((tour.supplier?.commissionRate ?? 15) / 100)) * 100) / 100
           : null,
         promoCodeId: promoCodeId || null,
         affiliateCode: request.cookies.get('talago_ref')?.value?.trim().toUpperCase().slice(0, 16) || null,

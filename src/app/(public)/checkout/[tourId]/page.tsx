@@ -329,6 +329,20 @@ export default function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [resumeAccessToken, setResumeBookingId] = useState<string | null>(null);
   const [promoDiscount, setPromoDiscount] = useState<PromoDiscount | null>(null);
+  const [availableLoyaltyPoints, setAvailableLoyaltyPoints] = useState<number>(0);
+  const [redeemLoyalty, setRedeemLoyalty] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetch('/api/public/my-bookings?limit=1', { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.loyalty && typeof d.loyalty.points === 'number') {
+          setAvailableLoyaltyPoints(d.loyalty.points);
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
 
   const [availableZones, setAvailableZones] = useState<ZoneOption[]>([]);
   const [selectedZoneId, setSelectedZoneId] = useState<string>('');
@@ -766,6 +780,7 @@ export default function CheckoutPage() {
           selectedAddons: selectedAddonsList,
           bookingAnswers,
           promoCode: promoDiscount?.code ?? null,
+          redeemLoyaltyPoints: redeemLoyalty,
         }),
       });
 
@@ -1897,6 +1912,9 @@ export default function CheckoutPage() {
               allowDeposit={tour.allowDeposit}
               allowPayAtLocation={tour.allowPayAtLocation}
               allowFullOnline={tour.allowFullOnline}
+              availableLoyaltyPoints={availableLoyaltyPoints}
+              redeemLoyalty={redeemLoyalty}
+              onToggleRedeemLoyalty={setRedeemLoyalty}
             />
           </div>
         </div>
