@@ -6,6 +6,7 @@ import { TourTranslationsRecordSchema, ItineraryStepSchema, SeededReviewSchema, 
 
 const SLUG_REGEX = /^[a-z0-9-]+$/;
 const ALLOWED_TYPES = ['SHARED', 'PRIVATE'];
+const ALLOWED_VERTICALS = ['EXPERIENCE', 'STAY', 'TRANSFER', 'SERVICE'] as const;
 const REQUIRED_LANGUAGES = ['en', 'de', 'ru', 'fr', 'it', 'pl', 'es', 'uk'];
 
 export async function POST(request: NextRequest) {
@@ -14,6 +15,8 @@ export async function POST(request: NextRequest) {
 
     const {
       slug,
+      vertical,
+      verticalSpecs,
       type,
       basePriceUSD,
       durationHours,
@@ -350,9 +353,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const resolvedVertical = ALLOWED_VERTICALS.includes(vertical) ? vertical : 'EXPERIENCE';
+
     const tour = await prisma.tour.create({
       data: {
         slug: resolvedSlug,
+        vertical: resolvedVertical,
+        verticalSpecs: verticalSpecs && typeof verticalSpecs === 'object' ? verticalSpecs : undefined,
         type: resolvedType,
         basePriceUSD: resolvedBasePrice,
         durationHours: resolvedDuration,

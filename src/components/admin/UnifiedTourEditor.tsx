@@ -661,6 +661,8 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
       const payload = {
         id: data.id,
         slug: resolvedSlug,
+        vertical: data.vertical || 'EXPERIENCE',
+        verticalSpecs: data.verticalSpecs || {},
         type: data.type,
         status: targetStatus,
         category: data.category,
@@ -1196,6 +1198,124 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       <option value="PRIVATE">Private VIP Experience</option>
                     </select>
                   </div>
+
+                  {/* Listing Vertical Selector */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
+                      Marketplace Vertical
+                    </label>
+                    <select
+                      value={data.vertical || 'EXPERIENCE'}
+                      onChange={(e) =>
+                        updateData({
+                          vertical: e.target.value as 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE',
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#00E5FF]/30 bg-[#070F1E] px-4 py-3 text-sm font-bold text-[#00E5FF] focus:border-[#00E5FF] outline-none"
+                    >
+                      <option value="EXPERIENCE">Experience / Tour / Activity</option>
+                      <option value="STAY">Stay / Hotel / Villa / Apartment</option>
+                      <option value="TRANSFER">Transfer / Airport &amp; Private Ride</option>
+                      <option value="SERVICE">Local Service / VIP Concierge</option>
+                    </select>
+                  </div>
+
+                  {data.vertical === 'STAY' && (
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Property Type</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.propertyType || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), propertyType: e.target.value } })}
+                          placeholder="e.g. Boutique Villa, Resort"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Bedrooms</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={data.verticalSpecs?.bedrooms ?? ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), bedrooms: Number(e.target.value) || 0 } })}
+                          placeholder="e.g. 3"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Check-in / Check-out</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.checkInOut || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), checkInOut: e.target.value } })}
+                          placeholder="15:00 / 11:00"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {data.vertical === 'TRANSFER' && (
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route From</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.routeFrom || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeFrom: e.target.value } })}
+                          placeholder="e.g. Hurghada Airport (HRG)"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route To</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.routeTo || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeTo: e.target.value } })}
+                          placeholder="e.g. El Gouna / Makadi Bay"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Max Luggage Bags</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={data.verticalSpecs?.maxLuggage ?? ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), maxLuggage: Number(e.target.value) || 0 } })}
+                          placeholder="e.g. 4"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {data.vertical === 'SERVICE' && (
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Service Type</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.serviceType || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), serviceType: e.target.value } })}
+                          placeholder="e.g. Private Photographer, VIP Concierge"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Billing Basis</label>
+                        <input
+                          type="text"
+                          value={data.verticalSpecs?.billingBasis || ''}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), billingBasis: e.target.value } })}
+                          placeholder="e.g. Per Session / Per Hour"
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-300 mb-1">

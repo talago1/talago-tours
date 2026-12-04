@@ -27,6 +27,7 @@ import { getLocalizedDestinationName, getLocalizedCategoryName } from '@/utils/d
 export interface PublicTourCardData {
   id: string;
   slug: string;
+  vertical?: 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE' | string | null;
   coverImage: string | null;
   galleryImages?: string[] | null;
   thumbnailUrl: string | null;

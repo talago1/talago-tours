@@ -299,10 +299,14 @@ export const PRIMARY_TOUR_STEPS: PrimaryTourStep[] = [
   },
 ];
 
+export type ListingVertical = 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+
 export interface TourEditorData {
   // Identity
   id?: string;
   slug: string;
+  vertical?: ListingVertical;
+  verticalSpecs?: Record<string, any>;
   type: 'SHARED' | 'PRIVATE';
   status: 'DRAFT' | 'ACTIVE' | 'HIDDEN' | 'ARCHIVED' | 'COMING_SOON';
   replacedByTourId?: string | null;
@@ -446,6 +450,8 @@ export interface TourEditorData {
 export function createDefaultTourEditorData(): TourEditorData {
   return {
     slug: '',
+    vertical: 'EXPERIENCE',
+    verticalSpecs: {},
     type: 'SHARED',
     status: 'DRAFT',
     replacedByTourId: null,

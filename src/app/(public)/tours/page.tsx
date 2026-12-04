@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
@@ -56,6 +57,7 @@ function buildSort(orderBy: string | undefined): Record<string, 'asc' | 'desc'> 
 interface CatalogPageProps {
   searchParams: {
     destination?: string;
+    vertical?: string;
     type?: string;
     /** Legacy alias — the homepage hero and quick pills used to emit this. */
     category?: string;
@@ -73,6 +75,10 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
 
   if (filters.destination) {
     where.destination = { slug: filters.destination };
+  }
+
+  if (filters.vertical && ['EXPERIENCE', 'STAY', 'TRANSFER', 'SERVICE'].includes(filters.vertical.toUpperCase())) {
+    where.vertical = filters.vertical.toUpperCase();
   }
 
   // `type` is canonical; `category` is accepted so older shared links keep working.
@@ -128,6 +134,7 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
       select: {
         id: true,
         slug: true,
+        vertical: true,
         coverImage: true,
         galleryImages: true,
         thumbnailUrl: true,
@@ -177,8 +184,35 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
 
   const filteredCount = tours.length;
 
+  const activeVertical = filters.vertical?.toUpperCase() || 'ALL';
+  const verticalPills = [
+    { key: 'ALL', label: 'All Listings', href: '/tours' },
+    { key: 'EXPERIENCE', label: 'Experiences & Tours', href: '/tours?vertical=EXPERIENCE' },
+    { key: 'STAY', label: 'Stays & Villas', href: '/tours?vertical=STAY' },
+    { key: 'TRANSFER', label: 'Transfers & Rides', href: '/tours?vertical=TRANSFER' },
+    { key: 'SERVICE', label: 'Local Services', href: '/tours?vertical=SERVICE' },
+  ];
+
   return (
     <div id="catalog" className="scroll-mt-8">
+      <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory">
+        {verticalPills.map((pill) => {
+          const isActive = activeVertical === pill.key;
+          return (
+            <Link
+              key={pill.key}
+              href={pill.href}
+              className={`snap-start shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                isActive
+                  ? 'bg-[#00E5FF] text-[#070F1E] shadow-md shadow-[#00E5FF]/20'
+                  : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:border-[#00E5FF]/40 hover:text-white'
+              }`}
+            >
+              {pill.label}
+            </Link>
+          );
+        })}
+      </div>
       <TourSearchHeaderWrapper
         destinations={destinations}
         totalCount={totalCount}

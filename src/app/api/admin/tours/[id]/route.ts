@@ -43,6 +43,8 @@ export async function PUT(
 
     const {
       slug,
+      vertical,
+      verticalSpecs,
       type,
       basePriceUSD,
       durationHours,
@@ -171,6 +173,13 @@ export async function PUT(
         return NextResponse.json({ error: 'Tour type must be SHARED or PRIVATE' }, { status: 400 });
       }
       updateData.type = type;
+    }
+
+    if (vertical !== undefined && ['EXPERIENCE', 'STAY', 'TRANSFER', 'SERVICE'].includes(vertical)) {
+      updateData.vertical = vertical;
+    }
+    if (verticalSpecs !== undefined && typeof verticalSpecs === 'object') {
+      updateData.verticalSpecs = verticalSpecs;
     }
 
     if (basePriceUSD !== undefined) {
