@@ -99,6 +99,13 @@ export function validateReviewSubmissionPayload(body: unknown): ValidationResult
     return { error: 'comment must be between 10 and 1000 characters.' };
   }
 
+  const photos: string[] = Array.isArray(payload.photos)
+    ? payload.photos
+        .filter((u): u is string => typeof u === 'string' && /^https:\/\/.+/.test(u.trim()))
+        .map((u) => u.trim().slice(0, 500))
+        .slice(0, 4)
+    : [];
+
   return {
     data: {
       bookingId: payload.bookingId,
@@ -108,6 +115,7 @@ export function validateReviewSubmissionPayload(body: unknown): ValidationResult
       customerName,
       rating,
       comment,
+      ...(photos.length > 0 ? { photos } : {}),
     },
   };
 }

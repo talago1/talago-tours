@@ -21,6 +21,7 @@ export interface ReviewSubmissionPayload {
   customerName: string;
   rating: number;
   comment: string;
+  photos?: string[];
 }
 
 export interface ModerationPayload {

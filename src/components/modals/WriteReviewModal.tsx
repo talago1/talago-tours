@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, X, CheckCircle2, AlertCircle, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
+import { Star, X, CheckCircle2, AlertCircle, Loader2, Sparkles, ShieldCheck, Camera } from 'lucide-react';
 
 interface WriteReviewModalProps {
   isOpen: boolean;
@@ -28,11 +28,51 @@ export default function WriteReviewModal({
   const [hoverRating, setHoverRating] = useState(0);
   const [customerName, setCustomerName] = useState(initialCustomerName);
   const [comment, setComment] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (!isOpen) return null;
+
+  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const remainingSlots = Math.max(0, 4 - photos.length);
+    const selected = files.slice(0, remainingSlots);
+    if (selected.length === 0) return;
+
+    setUploadingPhoto(true);
+    setError(null);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of selected) {
+        const signRes = await fetch('/api/media/sign-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, contentType: file.type || 'image/jpeg' }),
+        });
+        if (!signRes.ok) continue;
+        const { signedUrl, publicUrl } = await signRes.json();
+        if (!signedUrl || !publicUrl) continue;
+        const putRes = await fetch(signedUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'image/jpeg' },
+          body: file,
+        });
+        if (putRes.ok) uploadedUrls.push(publicUrl);
+      }
+      if (uploadedUrls.length > 0) {
+        setPhotos((prev) => [...prev, ...uploadedUrls].slice(0, 4));
+      }
+    } catch {
+      setError('Could not upload one or more photos.');
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,6 +106,7 @@ export default function WriteReviewModal({
           customerName: customerName.trim(),
           rating,
           comment: comment.trim(),
+          ...(photos.length > 0 ? { photos } : {}),
         }),
       });
 
@@ -88,6 +129,7 @@ export default function WriteReviewModal({
     setIsSuccess(false);
     setError(null);
     setComment('');
+    setPhotos([]);
     onClose();
   }
 
@@ -215,6 +257,51 @@ export default function WriteReviewModal({
                   placeholder="What did you love most about the experience? Tips for other travelers?"
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#00E5FF] resize-none"
                 />
+              </div>
+
+              {/* Optional Review Photos (up to 4) */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Add Photos (Optional, max 4)
+                  </label>
+                  <span className="text-[11px] text-slate-500">{photos.length}/4</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {photos.map((url, idx) => (
+                    <div key={idx} className="relative h-16 w-16 rounded-xl overflow-hidden border border-white/15">
+                      <img src={url} alt={`Upload ${idx + 1}`} className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-rose-500"
+                        aria-label="Remove photo"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {photos.length < 4 && (
+                    <label className="flex h-16 w-16 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/[0.02] text-slate-400 hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition">
+                      {uploadingPhoto ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <>
+                          <Camera className="h-4 w-4" />
+                          <span className="mt-1 text-[10px] font-bold">Add</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        disabled={uploadingPhoto}
+                        onChange={handlePhotoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
 
               {/* Submit CTA */}
