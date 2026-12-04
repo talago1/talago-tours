@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Save } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Save, RefreshCw, Copy, Check } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+
+type CanonicalStatus = 'AVAILABLE' | 'BLACKOUT' | 'CLOSED' | 'SOLD_OUT' | 'PRIVATE_EVENT';
 
 export default function SupplierCalendarPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -15,9 +17,14 @@ export default function SupplierCalendarPage() {
   const [rulesMap, setRulesMap] = useState<Record<string, any>>({});
 
   const [selectedDate, setSelectedDate] = useState<string>('');
-  const [editStatus, setEditStatus] = useState<'AVAILABLE' | 'BLOCKED' | 'LIMITED'>('AVAILABLE');
+  const [editStatus, setEditStatus] = useState<CanonicalStatus>('AVAILABLE');
   const [editPrice, setEditPrice] = useState('');
   const [editCapacity, setEditCapacity] = useState('');
+
+  const [icalUrlInput, setIcalUrlInput] = useState('');
+  const [syncingIcal, setSyncingIcal] = useState(false);
+  const [icalMessage, setIcalMessage] = useState<string | null>(null);
+  const [copiedIcal, setCopiedIcal] = useState(false);
 
   const loadCalendar = useCallback(async (tourIdToLoad?: string, targetMonth?: string) => {
     setLoading(true);
@@ -32,6 +39,10 @@ export default function SupplierCalendarPage() {
         const activeId = tourIdToLoad || data.tours?.[0]?.id || '';
         if (!tourIdToLoad && activeId) {
           setSelectedTourId(activeId);
+        }
+        const activeTour = (data.tours || []).find((t: any) => t.id === activeId);
+        if (activeTour) {
+          setIcalUrlInput(activeTour.externalIcalUrl || '');
         }
         const map: Record<string, any> = {};
         (data.rules || []).forEach((r: any) => {
@@ -156,8 +167,9 @@ export default function SupplierCalendarPage() {
                   const day = idx + 1;
                   const dateStr = `${month}-${String(day).padStart(2, '0')}`;
                   const rule = rulesMap[dateStr];
-                  const isBlocked = rule?.status === 'BLOCKED';
-                  const isLimited = rule?.status === 'LIMITED';
+                  const isBlocked = rule && rule.status !== 'AVAILABLE';
+                  const isIcal = rule?.source === 'ICAL';
+                  const isLimited = rule?.status === 'AVAILABLE' && rule?.capacityOverride != null;
                   const isSelected = selectedDate === dateStr;
                   return (
                     <button
@@ -178,7 +190,11 @@ export default function SupplierCalendarPage() {
                       {rule?.adultPriceOverride != null && (
                         <span className="mt-0.5 text-[10px] font-bold text-[#00E5FF]">${rule.adultPriceOverride}</span>
                       )}
-                      {isBlocked && <span className="mt-0.5 text-[9px] font-bold uppercase">Blocked</span>}
+                      {isBlocked && (
+                        <span className="mt-0.5 text-[9px] font-bold uppercase">
+                          {isIcal ? 'iCal' : rule.status}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -202,8 +218,10 @@ export default function SupplierCalendarPage() {
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2.5 text-sm text-white"
                     >
                       <option value="AVAILABLE">Available</option>
-                      <option value="LIMITED">Limited Spots</option>
-                      <option value="BLOCKED">Blocked / Sold Out</option>
+                      <option value="BLACKOUT">Blackout / Blocked</option>
+                      <option value="SOLD_OUT">Sold Out</option>
+                      <option value="CLOSED">Closed</option>
+                      <option value="PRIVATE_EVENT">Private Event</option>
                     </select>
                   </div>
                   <div>
@@ -239,6 +257,112 @@ export default function SupplierCalendarPage() {
                   </button>
                 </form>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* iCal Calendar Sync (Airbnb / Booking.com Two-Way Sync) */}
+        {selectedTourId && (
+          <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-black text-white">External Calendar Sync (iCal .ics)</h3>
+                <p className="text-xs text-slate-400">
+                  Prevent double bookings by syncing calendars with Airbnb, Booking.com, or Viator.
+                </p>
+              </div>
+              {(() => {
+                const activeTour = tours.find((t) => t.id === selectedTourId);
+                return activeTour?.icalLastSyncedAt ? (
+                  <span className="text-[11px] font-semibold text-emerald-400">
+                    Last synced: {new Date(activeTour.icalLastSyncedAt).toLocaleString()}
+                  </span>
+                ) : null;
+              })()}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-4 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#00E5FF]">
+                  1. Export TALAGO Calendar URL
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  Paste this link into Airbnb / Booking.com &ldquo;Import Calendar&rdquo;:
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={
+                      typeof window !== 'undefined'
+                        ? `${window.location.origin}/api/public/tours/${selectedTourId}/ical`
+                        : `/api/public/tours/${selectedTourId}/ical`
+                    }
+                    className="flex-1 rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 font-mono text-[11px] text-slate-300"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/api/public/tours/${selectedTourId}/ical`;
+                      navigator.clipboard?.writeText(url);
+                      setCopiedIcal(true);
+                      setTimeout(() => setCopiedIcal(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"
+                  >
+                    {copiedIcal ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copiedIcal ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-4 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  2. Import External iCal Feed
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={icalUrlInput}
+                    onChange={(e) => setIcalUrlInput(e.target.value)}
+                    placeholder="https://www.airbnb.com/calendar/ical/..."
+                    className="flex-1 rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                  />
+                  <button
+                    type="button"
+                    disabled={syncingIcal}
+                    onClick={async () => {
+                      setSyncingIcal(true);
+                      setIcalMessage(null);
+                      try {
+                        const res = await fetch('/api/supplier/calendar/sync-ical', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            tourId: selectedTourId,
+                            externalIcalUrl: icalUrlInput,
+                          }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                          setIcalMessage(data.error || 'Sync failed.');
+                        } else {
+                          setIcalMessage(`Synced ${data.syncedCount} blocked dates from external calendar.`);
+                          loadCalendar(selectedTourId, month);
+                        }
+                      } catch {
+                        setIcalMessage('Network error during iCal sync.');
+                      } finally {
+                        setSyncingIcal(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#070F1E] disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${syncingIcal ? 'animate-spin' : ''}`} />
+                    <span>{syncingIcal ? 'Syncing...' : 'Sync Now'}</span>
+                  </button>
+                </div>
+                {icalMessage && <p className="text-[11px] font-semibold text-emerald-300">{icalMessage}</p>}
+              </div>
             </div>
           </div>
         )}

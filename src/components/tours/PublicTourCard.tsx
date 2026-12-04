@@ -23,6 +23,7 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { getCategoryGradient, normalizeCategory } from '@/utils/tourCategory';
 import { getLocalizedDestinationName, getLocalizedCategoryName } from '@/utils/destinationTranslations';
+import { getSupplierTrustBadge } from '@/lib/supplierBadges';
 
 export interface PublicTourCardData {
   id: string;
@@ -53,6 +54,11 @@ export interface PublicTourCardData {
   freeCancellationHours?: number | null;
   instantConfirmation?: boolean | null;
   destination: { name: string; slug: string } | null;
+  supplier?: {
+    companyName?: string | null;
+    verificationStatus?: string | null;
+    isSuperhost?: boolean | null;
+  } | null;
 }
 
 function getCategoryIcon(category: ReturnType<typeof normalizeCategory>) {
@@ -468,6 +474,21 @@ export default function PublicTourCard({
                 <Clock className="h-2.5 w-2.5 text-[#FFD700]" />
                 {duration}
               </span>
+              {(() => {
+                const trust = getSupplierTrustBadge(tour.supplier, tour.vertical);
+                if (!trust.badgeLabel) return null;
+                return (
+                  <span
+                    className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
+                      trust.isSuperhost
+                        ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
+                        : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                    }`}
+                  >
+                    {trust.badgeLabel}
+                  </span>
+                );
+              })()}
               {Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0) && (
                 <span className="rounded-md border border-teal-500/25 bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-400">
                   Free cancel ({tour.freeCancellationHours}h)

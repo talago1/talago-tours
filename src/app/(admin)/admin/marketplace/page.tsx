@@ -43,13 +43,18 @@ export default function AdminMarketplacePage() {
     loadData();
   }, [loadData]);
 
-  const updateEntity = async (entityType: 'LISTING' | 'SUPPLIER' | 'AFFILIATE' | 'PAYOUT', id: string, status: string) => {
+  const updateEntity = async (
+    entityType: 'LISTING' | 'SUPPLIER' | 'AFFILIATE' | 'PAYOUT',
+    id: string,
+    status?: string,
+    extra?: Record<string, unknown>,
+  ) => {
     setBusyId(id);
     try {
       const res = await fetch('/api/admin/marketplace', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ entityType, id, status }),
+        body: JSON.stringify({ entityType, id, ...(status ? { status } : {}), ...(extra || {}) }),
       });
       if (res.ok) {
         await loadData();
@@ -199,6 +204,20 @@ export default function AdminMarketplacePage() {
                         <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-bold text-[#00E5FF]">
                           {s.verificationStatus}
                         </span>
+                        {s.verificationStatus === 'VERIFIED' && (
+                          <button
+                            type="button"
+                            disabled={busyId === s.id}
+                            onClick={() => updateEntity('SUPPLIER', s.id, undefined, { isSuperhost: !s.isSuperhost })}
+                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold ${
+                              s.isSuperhost
+                                ? 'bg-amber-400 text-[#070F1E]'
+                                : 'border border-amber-400/30 bg-amber-500/10 text-amber-300'
+                            }`}
+                          >
+                            {s.isSuperhost ? 'Superhost ★' : 'Grant Superhost'}
+                          </button>
+                        )}
                         {s.verificationStatus !== 'VERIFIED' && (
                           <button
                             type="button"

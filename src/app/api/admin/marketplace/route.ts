@@ -51,7 +51,7 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { entityType, id, status, commissionRate, tier } = body;
+    const { entityType, id, status, commissionRate, tier, isSuperhost } = body;
 
     if (!id || !entityType) {
       return NextResponse.json({ error: 'Missing entityType or id' }, { status: 400 });
@@ -59,9 +59,15 @@ export async function PATCH(request: NextRequest) {
 
     if (entityType === 'SUPPLIER') {
       const data: Record<string, unknown> = {};
-      if (status && ['PENDING', 'VERIFIED', 'SUSPENDED'].includes(status)) data.verificationStatus = status;
+      if (status && ['PENDING', 'VERIFIED', 'SUSPENDED'].includes(status)) {
+        data.verificationStatus = status;
+        if (status === 'SUSPENDED') data.isSuperhost = false;
+      }
+      if (typeof isSuperhost === 'boolean') data.isSuperhost = isSuperhost;
       if (commissionRate !== undefined) data.commissionRate = Number(commissionRate);
       const updated = await prisma.supplierProfile.update({ where: { id }, data });
+      revalidateTag('tours');
+      revalidateTag('homepage');
       return NextResponse.json({ updated });
     }
 

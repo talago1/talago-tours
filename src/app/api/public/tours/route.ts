@@ -58,6 +58,9 @@ const selectFieldsFull = {
   destination: {
     select: { id: true, name: true, slug: true },
   },
+  supplier: {
+    select: { companyName: true, verificationStatus: true, isSuperhost: true },
+  },
   zone: {
     select: { id: true, name: true, transferFee: true, pickupWindow: true, instructions: true, location: true },
   },

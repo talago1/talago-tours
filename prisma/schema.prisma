@@ -278,9 +278,11 @@ model Tour {
   pickupAreas Json?
 
   // Legacy
-  images    String[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  images          String[]
+  externalIcalUrl String?
+  icalLastSyncedAt DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   zone        Zone?            @relation(fields: [zoneId], references: [id], onDelete: SetNull)
   destination Destination?     @relation(fields: [destinationId], references: [id])
@@ -786,6 +788,11 @@ enum AvailabilityStatus {
   BLACKOUT
 }
 
+enum AvailabilitySource {
+  MANUAL
+  ICAL
+}
+
 /// Date-specific availability override for a tour.
 /// One row per (tourId, date). Falls back to tour.maxCapacity when absent.
 model TourAvailability {
@@ -794,6 +801,8 @@ model TourAvailability {
   /// Calendar date (UTC midnight) this rule applies to
   date          DateTime           @db.Date
   status        AvailabilityStatus @default(AVAILABLE)
+  source        AvailabilitySource @default(MANUAL)
+  externalEventUid String?
   /// Override capacity for this date (null = use tour.maxCapacity)
   capacityOverride Int?
   /// Override adult price for this date (null = use tour.adultPrice)
@@ -810,6 +819,7 @@ model TourAvailability {
   @@unique([tourId, date])
   @@index([tourId, date])
   @@index([tourId, status])
+  @@index([tourId, source])
   @@map("tour_availability")
 }
 
@@ -926,6 +936,7 @@ model SupplierProfile {
   contactPhone         String?
   website              String?
   verificationStatus   VerificationStatus @default(PENDING)
+  isSuperhost          Boolean            @default(false)
   commissionRate       Float?             // Overrides global default platform fee %
   payoutMethod         String?            // BANK_TRANSFER, PAYPAL, WISE, PAYONEER
   payoutDetails        Json?

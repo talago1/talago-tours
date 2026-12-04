@@ -140,7 +140,7 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
       where.availability = {
         none: {
           date: targetDate,
-          status: { in: ['SOLD_OUT', 'CLOSED'] },
+          status: { in: ['SOLD_OUT', 'CLOSED', 'BLACKOUT', 'WEATHER_CANCELLED', 'PRIVATE_EVENT'] },
         },
       };
     }
@@ -188,6 +188,9 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
         longitude: true,
         destination: {
           select: { name: true, slug: true, latitude: true, longitude: true },
+        },
+        supplier: {
+          select: { companyName: true, verificationStatus: true, isSuperhost: true },
         },
       },
     }),
