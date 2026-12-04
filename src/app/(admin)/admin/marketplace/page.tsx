@@ -1,9 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import {
   Building2,
   CheckCircle2,
+  ExternalLink,
+  Layers,
   Loader2,
   ShieldCheck,
   TrendingUp,
@@ -13,7 +16,8 @@ import {
 
 export default function AdminMarketplacePage() {
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'suppliers' | 'affiliates' | 'payouts'>('suppliers');
+  const [tab, setTab] = useState<'listings' | 'suppliers' | 'affiliates' | 'payouts'>('listings');
+  const [supplierListings, setSupplierListings] = useState<any[]>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [affiliates, setAffiliates] = useState<any[]>([]);
   const [payouts, setPayouts] = useState<any[]>([]);
@@ -25,6 +29,7 @@ export default function AdminMarketplacePage() {
       const res = await fetch('/api/admin/marketplace', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
+        setSupplierListings(data.supplierListings || []);
         setSuppliers(data.suppliers || []);
         setAffiliates(data.affiliates || []);
         setPayouts(data.payouts || []);
@@ -38,7 +43,7 @@ export default function AdminMarketplacePage() {
     loadData();
   }, [loadData]);
 
-  const updateEntity = async (entityType: 'SUPPLIER' | 'AFFILIATE' | 'PAYOUT', id: string, status: string) => {
+  const updateEntity = async (entityType: 'LISTING' | 'SUPPLIER' | 'AFFILIATE' | 'PAYOUT', id: string, status: string) => {
     setBusyId(id);
     try {
       const res = await fetch('/api/admin/marketplace', {
@@ -71,6 +76,16 @@ export default function AdminMarketplacePage() {
 
         {/* Summary Pills */}
         <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setTab('listings')}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+              tab === 'listings' ? 'bg-[#00E5FF] text-[#070F1E]' : 'border border-white/10 bg-[#0B1528] text-slate-300'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Supplier Listings ({supplierListings.length})
+          </button>
           <button
             type="button"
             onClick={() => setTab('suppliers')}
@@ -109,6 +124,64 @@ export default function AdminMarketplacePage() {
           </div>
         ) : (
           <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6">
+            {tab === 'listings' && (
+              supplierListings.length === 0 ? (
+                <p className="py-10 text-center text-sm text-slate-400">No supplier listings submitted yet.</p>
+              ) : (
+                <div className="divide-y divide-white/10">
+                  {supplierListings.map((item) => (
+                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4 text-xs">
+                      <div>
+                        <p className="text-sm font-black text-white">
+                          {item.translations?.en?.title || item.slug}
+                        </p>
+                        <p className="text-slate-400">
+                          {item.vertical} · {item.destination?.name || 'Global'} · ${item.basePriceUSD} · By {item.supplier?.companyName || 'Supplier'}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full border px-3 py-1 font-bold ${
+                          item.status === 'ACTIVE'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            : item.status === 'PENDING_REVIEW'
+                            ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                            : 'border-white/10 bg-white/5 text-slate-300'
+                        }`}>
+                          {item.status}
+                        </span>
+                        <Link
+                          href={`/admin/tours/${item.id}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-bold text-white hover:border-[#00E5FF]/40"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" /> Full Editor
+                        </Link>
+                        {item.status !== 'ACTIVE' && (
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() => updateEntity('LISTING', item.id, 'ACTIVE')}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 font-bold text-[#070F1E]"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" /> Approve &amp; Publish
+                          </button>
+                        )}
+                        {item.status !== 'HIDDEN' && (
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() => updateEntity('LISTING', item.id, 'HIDDEN')}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 font-bold text-red-300"
+                          >
+                            <XCircle className="h-3.5 w-3.5" /> Reject
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+
             {tab === 'suppliers' && (
               suppliers.length === 0 ? (
                 <p className="py-10 text-center text-sm text-slate-400">No supplier accounts registered yet.</p>

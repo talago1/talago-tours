@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const [suppliers, affiliates, payouts] = await Promise.all([
+    const [suppliers, affiliates, payouts, supplierListings] = await Promise.all([
       prisma.supplierProfile.findMany({
         orderBy: { createdAt: 'desc' },
         include: { _count: { select: { tours: true } } },
@@ -22,9 +23,25 @@ export async function GET() {
           affiliate: { select: { agencyName: true, referralCode: true } },
         },
       }),
+      prisma.tour.findMany({
+        where: { supplierId: { not: null } },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: {
+          id: true,
+          slug: true,
+          vertical: true,
+          status: true,
+          basePriceUSD: true,
+          translations: true,
+          createdAt: true,
+          supplier: { select: { companyName: true, verificationStatus: true } },
+          destination: { select: { name: true } },
+        },
+      }),
     ]);
 
-    return NextResponse.json({ suppliers, affiliates, payouts });
+    return NextResponse.json({ suppliers, affiliates, payouts, supplierListings });
   } catch (err) {
     console.error('[GET /api/admin/marketplace] Error:', err);
     return NextResponse.json({ error: 'Failed to load marketplace data' }, { status: 500 });
@@ -64,6 +81,20 @@ export async function PATCH(request: NextRequest) {
         if (status === 'PAID') data.processedAt = new Date();
       }
       const updated = await prisma.payoutRequest.update({ where: { id }, data });
+      return NextResponse.json({ updated });
+    }
+
+    if (entityType === 'LISTING') {
+      if (!status || !['ACTIVE', 'PENDING_REVIEW', 'HIDDEN', 'DRAFT'].includes(status)) {
+        return NextResponse.json({ error: 'Invalid listing status' }, { status: 400 });
+      }
+      const updated = await prisma.tour.update({
+        where: { id },
+        data: { status },
+        select: { id: true, slug: true, status: true },
+      });
+      revalidateTag('tours');
+      revalidateTag('destinations');
       return NextResponse.json({ updated });
     }
 
