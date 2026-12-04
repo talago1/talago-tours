@@ -31,7 +31,7 @@ export async function generateMetadata({
 
 const getCachedHomepageData = unstable_cache(
   async () => {
-    const [tours, destinations, bannerSetting, activeTourCount, reviews, collections, homepageSections] = await Promise.all([
+    const [tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections] = await Promise.all([
       prisma.tour.findMany({
         where: { status: 'ACTIVE' },
         orderBy: [
@@ -96,6 +96,7 @@ const getCachedHomepageData = unstable_cache(
         },
       }),
       prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
+      prisma.systemSetting.findUnique({ where: { key: 'modules' } }),
       prisma.tour.count({ where: { status: 'ACTIVE' } }),
       prisma.review.findMany({
         where: {
@@ -119,10 +120,10 @@ const getCachedHomepageData = unstable_cache(
       getHomepageCollections(),
       getHomepageSections(),
     ]);
-    return { tours, destinations, bannerSetting, activeTourCount, reviews, collections, homepageSections };
+    return { tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections };
   },
-  ['homepage-data-v1'],
-  { revalidate: 60, tags: ['tours', 'destinations', 'homepage'] }
+  ['homepage-data-v2'],
+  { revalidate: 60, tags: ['tours', 'destinations', 'homepage', 'settings'] }
 );
 
 export default async function HomePage({
@@ -130,12 +131,23 @@ export default async function HomePage({
 }: {
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
-  const { tours, destinations, bannerSetting, activeTourCount, reviews, collections, homepageSections } =
+  const { tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections } =
     await getCachedHomepageData();
 
   const bannerData = bannerSetting
     ? parseSettingValue<SystemSettings['banners']>(bannerSetting.value, DEFAULT_SYSTEM_SETTINGS.banners)
     : DEFAULT_SYSTEM_SETTINGS.banners;
+
+  const modulesData = modulesSetting
+    ? parseSettingValue<SystemSettings['modules']>(modulesSetting.value, DEFAULT_SYSTEM_SETTINGS.modules)
+    : DEFAULT_SYSTEM_SETTINGS.modules;
+
+  const enabledVerticals = {
+    EXPERIENCE: modulesData.verticalExperiences !== false,
+    STAY: modulesData.verticalStays !== false,
+    TRANSFER: modulesData.verticalTransfers !== false,
+    SERVICE: modulesData.verticalServices !== false,
+  };
 
   const landingReviews: LandingReview[] = (reviews || [])
     .filter((r) => r.comment && r.comment.trim().length > 0)
@@ -228,6 +240,7 @@ export default async function HomePage({
         heroMetric3Value={bannerData.heroMetric3Value}
         heroMetric3Label={bannerData.heroMetric3Label}
         showcaseDestinations={showcaseDestinations}
+        enabledVerticals={enabledVerticals}
         searchDestinations={searchDestinations}
         popularTours={popularTours}
         activeTourCount={activeTourCount}

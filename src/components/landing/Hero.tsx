@@ -88,7 +88,12 @@ export interface HeroProps {
   popularTours?: HeroPopularTour[];
   /** Live count of bookable tours, rendered in the card footer. */
   activeTourCount?: number;
-
+  enabledVerticals?: {
+    EXPERIENCE: boolean;
+    STAY: boolean;
+    TRANSFER: boolean;
+    SERVICE: boolean;
+  };
   heroTranslations?: Record<string, any>;
 }
 
@@ -132,12 +137,14 @@ export default function Hero({
   searchDestinations = [],
   popularTours = [],
   activeTourCount,
+  enabledVerticals = { EXPERIENCE: true, STAY: true, TRANSFER: true, SERVICE: true },
   heroTranslations,
 }: HeroProps) {
   const { dict, language } = useLanguage();
   const router = useRouter();
   const [heroError, setHeroError] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeVertical, setActiveVertical] = useState<'ALL' | 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE'>('ALL');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
@@ -154,9 +161,12 @@ export default function Hero({
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSearchFocused(false);
+    const params = new URLSearchParams();
+    if (activeVertical !== 'ALL') params.set('vertical', activeVertical);
     const q = searchQuery.trim();
-    if (q) router.push(`/tours?search=${encodeURIComponent(q)}`);
-    else router.push('/tours');
+    if (q) params.set('search', q);
+    const qs = params.toString();
+    router.push(qs ? `/tours?${qs}` : '/tours');
   };
 
   const EXPERIENCE_CATEGORIES = [
@@ -438,9 +448,34 @@ export default function Hero({
               </div>
             )}
 
-            {/* ── Hero Unified Search Bar with Autocomplete ── */}
+            {/* ── Hero Unified Multi-Vertical Search Bar with Autocomplete ── */}
             {showHeroSearch !== false && (
-            <div ref={searchContainerRef} className={`relative mt-7 w-full max-w-xl z-50 ${hasFeaturedCard ? '' : 'mx-auto'}`}>
+            <div ref={searchContainerRef} className={`relative mt-7 w-full max-w-2xl z-50 ${hasFeaturedCard ? '' : 'mx-auto'}`}>
+              {/* Vertical Switcher Tabs */}
+              <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+                {[
+                  { key: 'ALL' as const, label: 'All', show: true },
+                  { key: 'EXPERIENCE' as const, label: 'Experiences', show: enabledVerticals.EXPERIENCE },
+                  { key: 'STAY' as const, label: 'Stays', show: enabledVerticals.STAY },
+                  { key: 'TRANSFER' as const, label: 'Transfers', show: enabledVerticals.TRANSFER },
+                  { key: 'SERVICE' as const, label: 'Services', show: enabledVerticals.SERVICE },
+                ]
+                  .filter((t) => t.show)
+                  .map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveVertical(tab.key)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-black uppercase tracking-wider transition ${
+                        activeVertical === tab.key
+                          ? 'bg-[#00E5FF] text-[#070F1E] shadow-md shadow-[#00E5FF]/25'
+                          : 'border border-white/15 bg-white/[0.06] text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+              </div>
               <form
                 onSubmit={handleSearch}
                 className="flex w-full items-center gap-0 rounded-2xl border border-white/15 bg-white/[0.08] shadow-2xl shadow-black/40 backdrop-blur-md focus-within:border-[#00E5FF]/60 focus-within:bg-white/[0.12] transition-all duration-300"
@@ -463,8 +498,13 @@ export default function Hero({
                     if (e.key === 'Escape') setIsSearchFocused(false);
                   }}
                   placeholder={
-                    (dict?.hero as any)?.searchPlaceholder ||
-                    'Search tours, destinations, activities…'
+                    activeVertical === 'STAY'
+                      ? 'Search villas, hotels, destinations...'
+                      : activeVertical === 'TRANSFER'
+                      ? 'Search airport pickups, routes, cities...'
+                      : activeVertical === 'SERVICE'
+                      ? 'Search photographers, concierge, services...'
+                      : (dict?.hero as any)?.searchPlaceholder || 'Search tours, stays, transfers, destinations…'
                   }
                   className="flex-1 bg-transparent py-3.5 pl-3 pr-2 text-sm text-white placeholder-slate-400 outline-none"
                 />

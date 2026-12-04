@@ -645,6 +645,12 @@ export async function POST(request: NextRequest) {
         paymentScheme,
         amountPaidOnline,
         amountDueOnArrival,
+        platformFeeUSD: tour.supplierId
+          ? Math.round(finalTotal * ((tour.supplier?.commissionRate ?? 15) / 100) * 100) / 100
+          : null,
+        supplierNetUSD: tour.supplierId
+          ? Math.round((finalTotal - finalTotal * ((tour.supplier?.commissionRate ?? 15) / 100)) * 100) / 100
+          : null,
         promoCodeId: promoCodeId || null,
         affiliateCode: request.cookies.get('talago_ref')?.value?.trim().toUpperCase().slice(0, 16) || null,
         customerProfileId: profile.id,
@@ -680,6 +686,31 @@ export async function POST(request: NextRequest) {
           status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'SUCCESS' : 'PENDING',
         },
       });
+
+      // Create AffiliateReferral if a verified affiliateCode is attributed
+      if (bookingPayload.affiliateCode) {
+        const aff = await tx.affiliateProfile.findFirst({
+          where: { referralCode: bookingPayload.affiliateCode, status: 'VERIFIED' },
+          select: { id: true, commissionRate: true },
+        });
+        if (aff) {
+          const affRate = aff.commissionRate ?? 8;
+          const commissionAmountUSD = Math.round(finalTotal * (affRate / 100) * 100) / 100;
+          await tx.affiliateReferral.upsert({
+            where: { bookingId: booking.id },
+            create: {
+              affiliateId: aff.id,
+              bookingId: booking.id,
+              bookingReference: booking.bookingReference,
+              commissionAmountUSD,
+              status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'APPROVED' : 'PENDING',
+            },
+            update: {
+              commissionAmountUSD,
+            },
+          });
+        }
+      }
 
       return {
         booking,

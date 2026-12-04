@@ -19,6 +19,15 @@ export default function AffiliateTracker() {
     try {
       document.cookie = `talago_ref=${encodeURIComponent(cleaned)}; path=/; max-age=${30 * 24 * 60 * 60}; SameSite=Lax`;
       window.localStorage.setItem('talago_ref', cleaned);
+      const sessionKey = `talago_ref_tracked:${cleaned}`;
+      if (!window.sessionStorage.getItem(sessionKey)) {
+        window.sessionStorage.setItem(sessionKey, '1');
+        fetch('/api/affiliate/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: cleaned }),
+        }).catch(() => {});
+      }
     } catch {
       // ignore storage errors
     }
