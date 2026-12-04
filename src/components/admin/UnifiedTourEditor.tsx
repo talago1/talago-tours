@@ -69,6 +69,15 @@ import {
   calculateTourCompleteness
 } from '@/types/tourEditor';
 import { createEmptyMilestone } from '@/types/itinerary';
+import {
+  getVerticalSteps,
+  getVerticalLabels,
+  STAY_AMENITY_GROUPS,
+  TRANSFER_PERKS,
+  STAY_PROPERTY_TYPES,
+  TRANSFER_VEHICLE_CLASSES,
+  SERVICE_CATEGORIES,
+} from '@/lib/verticalConfig';
 import { TOUR_TEMPLATES, applyTemplateToTourData } from '@/lib/tourTemplates';
 import { parseTourText, type TourTextParseResult } from '@/utils/tourTextParser';
 
@@ -554,10 +563,15 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
   // Completeness score
   const completeness = useMemo(() => calculateTourCompleteness(data), [data]);
 
+  // Dynamic Vertical Steps & Labels
+  const activeVertical = data.vertical || 'EXPERIENCE';
+  const activeSteps = useMemo(() => getVerticalSteps(activeVertical), [activeVertical]);
+  const verticalLabels = useMemo(() => getVerticalLabels(activeVertical), [activeVertical]);
+
   // Current Active 8-Step Wizard Meta
   const currentStep = useMemo(() => {
-    return PRIMARY_TOUR_STEPS[activeStep - 1] || PRIMARY_TOUR_STEPS[0];
-  }, [activeStep]);
+    return activeSteps[activeStep - 1] || activeSteps[0];
+  }, [activeStep, activeSteps]);
 
   const stepSections = useMemo(() => {
     return TOUR_EDITOR_SECTIONS.filter((s) => currentStep.sectionIds.includes(s.id));
@@ -1000,7 +1014,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
       {/* ── 8-Step Wizard Stepper (Priority 2) ── */}
       <div className="mx-auto max-w-[1700px] w-full px-4 md:px-6 mt-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 bg-[#0B1528] border border-white/10 rounded-2xl p-2 shadow-lg">
-          {PRIMARY_TOUR_STEPS.map((step) => {
+          {activeSteps.map((step) => {
             const isCurrent = activeStep === step.stepNumber;
             const isPast = activeStep > step.stepNumber;
             return (
@@ -1054,7 +1068,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             </div>
 
             <nav className="space-y-1">
-              {PRIMARY_TOUR_STEPS.map((step) => {
+              {activeSteps.map((step) => {
                 const isCurrent = activeStep === step.stepNumber;
                 const isPast = activeStep > step.stepNumber;
                 return (
@@ -1221,98 +1235,232 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                   </div>
 
                   {data.vertical === 'STAY' && (
-                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Property Type</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.propertyType || ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), propertyType: e.target.value } })}
-                          placeholder="e.g. Boutique Villa, Resort"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                    <div className="sm:col-span-2 space-y-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
+                      <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                        Stay / Accommodation Configuration
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Property Type</label>
+                          <select
+                            value={data.verticalSpecs?.propertyType || 'Villa'}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), propertyType: e.target.value } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          >
+                            {STAY_PROPERTY_TYPES.map((pt) => (
+                              <option key={pt} value={pt}>{pt}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Bedrooms</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={data.verticalSpecs?.bedrooms ?? 1}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), bedrooms: Number(e.target.value) || 0 } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Beds</label>
+                          <input
+                            type="number"
+                            min={1}
+                            value={data.verticalSpecs?.beds ?? 1}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), beds: Number(e.target.value) || 1 } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Bathrooms</label>
+                          <input
+                            type="number"
+                            min={1}
+                            step={0.5}
+                            value={data.verticalSpecs?.bathrooms ?? 1}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), bathrooms: Number(e.target.value) || 1 } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Size (m²)</label>
+                          <input
+                            type="number"
+                            min={10}
+                            value={data.verticalSpecs?.sizeSqm ?? ''}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), sizeSqm: Number(e.target.value) || 0 } })}
+                            placeholder="e.g. 140"
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Check-in / Check-out</label>
+                          <input
+                            type="text"
+                            value={data.verticalSpecs?.checkInOut || '15:00 / 11:00'}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), checkInOut: e.target.value } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Bedrooms</label>
-                        <input
-                          type="number"
-                          min={0}
-                          value={data.verticalSpecs?.bedrooms ?? ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), bedrooms: Number(e.target.value) || 0 } })}
-                          placeholder="e.g. 3"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Check-in / Check-out</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.checkInOut || ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), checkInOut: e.target.value } })}
-                          placeholder="15:00 / 11:00"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                      <div className="space-y-3 border-t border-white/10 pt-3">
+                        <p className="text-[11px] font-bold uppercase text-slate-300">Property Amenities</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {STAY_AMENITY_GROUPS.flatMap((g) => g.items).map((item) => {
+                            const selected = Array.isArray(data.verticalSpecs?.amenities) && data.verticalSpecs.amenities.includes(item.id);
+                            return (
+                              <label key={item.id} className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#070F1E] px-2.5 py-1.5 text-[11px] text-slate-200 cursor-pointer hover:border-[#00E5FF]/40">
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={(e) => {
+                                    const current: string[] = Array.isArray(data.verticalSpecs?.amenities) ? data.verticalSpecs.amenities : [];
+                                    const next = e.target.checked ? [...current, item.id] : current.filter((x) => x !== item.id);
+                                    updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), amenities: next } });
+                                  }}
+                                  className="h-3.5 w-3.5 accent-[#00E5FF]"
+                                />
+                                <span className="truncate">{item.label}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {data.vertical === 'TRANSFER' && (
-                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route From</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.routeFrom || ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeFrom: e.target.value } })}
-                          placeholder="e.g. Hurghada Airport (HRG)"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                    <div className="sm:col-span-2 space-y-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
+                      <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                        Transfer Route &amp; Fleet Specifications
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Vehicle Class</label>
+                          <select
+                            value={data.verticalSpecs?.vehicleClass || TRANSFER_VEHICLE_CLASSES[0]}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), vehicleClass: e.target.value } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          >
+                            {TRANSFER_VEHICLE_CLASSES.map((vc) => (
+                              <option key={vc} value={vc}>{vc}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route From</label>
+                          <input
+                            type="text"
+                            value={data.verticalSpecs?.routeFrom || ''}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeFrom: e.target.value } })}
+                            placeholder="e.g. Hurghada Airport (HRG)"
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route To</label>
+                          <input
+                            type="text"
+                            value={data.verticalSpecs?.routeTo || ''}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeTo: e.target.value } })}
+                            placeholder="e.g. El Gouna / Makadi Bay"
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Max Luggage Bags</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={data.verticalSpecs?.maxLuggage ?? 3}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), maxLuggage: Number(e.target.value) || 0 } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Free Wait Time (Mins)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={data.verticalSpecs?.freeWaitMinutes ?? 60}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), freeWaitMinutes: Number(e.target.value) || 0 } })}
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Round-Trip Price (USD)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={data.verticalSpecs?.roundTripPrice ?? ''}
+                            onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), roundTripPrice: Number(e.target.value) || 0 } })}
+                            placeholder="Optional"
+                            className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Route To</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.routeTo || ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeTo: e.target.value } })}
-                          placeholder="e.g. El Gouna / Makadi Bay"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Max Luggage Bags</label>
-                        <input
-                          type="number"
-                          min={0}
-                          value={data.verticalSpecs?.maxLuggage ?? ''}
-                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), maxLuggage: Number(e.target.value) || 0 } })}
-                          placeholder="e.g. 4"
-                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-white/10 pt-3">
+                        {TRANSFER_PERKS.map((perk) => {
+                          const selected = Array.isArray(data.verticalSpecs?.perks) && data.verticalSpecs.perks.includes(perk.id);
+                          return (
+                            <label key={perk.id} className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#070F1E] px-2.5 py-1.5 text-[11px] text-slate-200 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={selected}
+                                onChange={(e) => {
+                                  const current: string[] = Array.isArray(data.verticalSpecs?.perks) ? data.verticalSpecs.perks : [];
+                                  const next = e.target.checked ? [...current, perk.id] : current.filter((x) => x !== perk.id);
+                                  updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), perks: next } });
+                                }}
+                                className="h-3.5 w-3.5 accent-[#00E5FF]"
+                              />
+                              <span className="truncate">{perk.label}</span>
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
                   {data.vertical === 'SERVICE' && (
-                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
                       <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Service Type</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.serviceType || ''}
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Service Category</label>
+                        <select
+                          value={data.verticalSpecs?.serviceType || SERVICE_CATEGORIES[0]}
                           onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), serviceType: e.target.value } })}
-                          placeholder="e.g. Private Photographer, VIP Concierge"
                           className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                        >
+                          {SERVICE_CATEGORIES.map((sc) => (
+                            <option key={sc} value={sc}>{sc}</option>
+                          ))}
+                        </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Billing Basis</label>
-                        <input
-                          type="text"
-                          value={data.verticalSpecs?.billingBasis || ''}
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Billing Unit</label>
+                        <select
+                          value={data.verticalSpecs?.billingBasis || 'Per Session'}
                           onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), billingBasis: e.target.value } })}
-                          placeholder="e.g. Per Session / Per Hour"
                           className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-                        />
+                        >
+                          <option value="Per Hour">Per Hour</option>
+                          <option value="Per Session">Per Session</option>
+                          <option value="Per Day">Per Day</option>
+                          <option value="Flat Package">Flat Package</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">Delivery Mode</label>
+                        <select
+                          value={data.verticalSpecs?.deliveryMode || 'At Traveler Hotel / Stay'}
+                          onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), deliveryMode: e.target.value } })}
+                          className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                        >
+                          <option value="At Traveler Hotel / Stay">At Traveler Hotel / Stay</option>
+                          <option value="On-Location">On-Location</option>
+                          <option value="Remote + Digital Delivery">Remote + Digital Delivery</option>
+                        </select>
                       </div>
                     </div>
                   )}
@@ -1880,7 +2028,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                      Adult Price (USD) *
+                      {verticalLabels.priceLabel}
                     </label>
                     <input
                       type="number"
@@ -3830,7 +3978,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                   className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Back: {PRIMARY_TOUR_STEPS[activeStep - 2]?.shortLabel}
+                  Back: {activeSteps[activeStep - 2]?.shortLabel}
                 </button>
               ) : <div />}
             </div>

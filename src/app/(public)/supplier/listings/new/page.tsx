@@ -8,11 +8,19 @@ import {
   ChevronLeft,
   Image as ImageIcon,
   Loader2,
-  Plus,
   Send,
   Trash2,
+  UploadCloud,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import {
+  getVerticalLabels,
+  STAY_AMENITY_GROUPS,
+  STAY_PROPERTY_TYPES,
+  TRANSFER_VEHICLE_CLASSES,
+  TRANSFER_PERKS,
+  SERVICE_CATEGORIES,
+} from '@/lib/verticalConfig';
 
 interface DestinationOption {
   id: string;
@@ -25,6 +33,7 @@ export default function NewSupplierListingPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
   const [destinations, setDestinations] = useState<DestinationOption[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +48,6 @@ export default function NewSupplierListingPage() {
   const [durationHours, setDurationHours] = useState('4');
   const [maxCapacity, setMaxCapacity] = useState('12');
   const [coverImage, setCoverImage] = useState('');
-  const [galleryInput, setGalleryInput] = useState('');
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [highlightsText, setHighlightsText] = useState('');
   const [inclusionsText, setInclusionsText] = useState('');
@@ -47,6 +55,8 @@ export default function NewSupplierListingPage() {
   const [hotelPickupIncluded, setHotelPickupIncluded] = useState(true);
   const [allowPayAtLocation, setAllowPayAtLocation] = useState(true);
   const [verticalSpecs, setVerticalSpecs] = useState<Record<string, any>>({});
+
+  const labels = getVerticalLabels(vertical);
 
   useEffect(() => {
     if (authLoading) return;
@@ -71,11 +81,32 @@ export default function NewSupplierListingPage() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-  const handleAddGalleryUrl = () => {
-    const trimmed = galleryInput.trim();
-    if (!trimmed) return;
-    setGalleryImages((prev) => [...prev, trimmed]);
-    setGalleryInput('');
+  const handleFileUpload = async (files: FileList | null, target: 'cover' | 'gallery') => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach((f) => formData.append('files', f));
+      const res = await fetch('/api/supplier/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Upload failed.');
+      } else if (Array.isArray(data.urls) && data.urls.length > 0) {
+        if (target === 'cover') {
+          setCoverImage(data.urls[0]);
+          if (data.urls.length > 1) {
+            setGalleryImages((prev) => [...prev, ...data.urls.slice(1)]);
+          }
+        } else {
+          setGalleryImages((prev) => [...prev, ...data.urls]);
+        }
+      }
+    } catch {
+      setError('Image upload network error.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -161,9 +192,9 @@ export default function NewSupplierListingPage() {
           <p className="text-xs font-black uppercase tracking-[0.24em] text-[#00E5FF]">
             Supplier Creation Studio (English)
           </p>
-          <h1 className="mt-2 text-3xl font-black text-white">Submit New Listing for Review</h1>
+          <h1 className="mt-2 text-3xl font-black text-white">Submit {labels.entityNoun} for Review</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Create an Experience, Stay, Transfer, or Local Service in English. Our Admin team reviews and publishes approved listings globally.
+            The form adapts automatically to your chosen vertical. Submissions enter Admin Review before publishing.
           </p>
         </div>
 
@@ -175,25 +206,35 @@ export default function NewSupplierListingPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6 rounded-3xl border border-white/10 bg-[#0B1528] p-6 sm:p-8 shadow-2xl">
-          {/* Vertical & Basic Info */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Marketplace Vertical *</label>
-              <select
-                value={vertical}
-                onChange={(e) => {
-                  setVertical(e.target.value as any);
+          {/* Vertical Switcher */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(
+              [
+                { key: 'EXPERIENCE', label: 'Experience / Tour' },
+                { key: 'STAY', label: 'Stay / Villa / Hotel' },
+                { key: 'TRANSFER', label: 'Transfer / Ride' },
+                { key: 'SERVICE', label: 'Local Service' },
+              ] as const
+            ).map((v) => (
+              <button
+                key={v.key}
+                type="button"
+                onClick={() => {
+                  setVertical(v.key);
                   setVerticalSpecs({});
                 }}
-                className="w-full rounded-xl border border-[#00E5FF]/30 bg-[#070F1E] px-4 py-3 text-sm font-bold text-[#00E5FF] outline-none focus:border-[#00E5FF]"
+                className={`rounded-xl border px-3 py-3 text-xs font-black transition ${
+                  vertical === v.key
+                    ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]'
+                    : 'border-white/10 bg-[#070F1E] text-slate-400 hover:text-white'
+                }`}
               >
-                <option value="EXPERIENCE">Experience / Tour / Activity</option>
-                <option value="STAY">Stay / Hotel / Villa / Apartment</option>
-                <option value="TRANSFER">Transfer / Airport &amp; Private Ride</option>
-                <option value="SERVICE">Local Service / VIP Concierge</option>
-              </select>
-            </div>
+                {v.label}
+              </button>
+            ))}
+          </div>
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Destination *</label>
               <select
@@ -211,18 +252,6 @@ export default function NewSupplierListingPage() {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">English Title *</label>
-              <input
-                required
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Private Sunset Yacht Charter with Snorkeling"
-                className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none focus:border-[#00E5FF]"
-              />
-            </div>
-
             <div>
               <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Booking Mode</label>
               <select
@@ -230,92 +259,152 @@ export default function NewSupplierListingPage() {
                 onChange={(e) => setType(e.target.value as 'SHARED' | 'PRIVATE')}
                 className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none focus:border-[#00E5FF]"
               >
-                <option value="SHARED">Shared Group</option>
-                <option value="PRIVATE">Private / Exclusive</option>
+                <option value="SHARED">{vertical === 'STAY' ? 'Entire Place / Standard' : 'Shared Group'}</option>
+                <option value="PRIVATE">{vertical === 'STAY' ? 'Exclusive VIP Villa' : 'Private / Exclusive'}</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Category</label>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">English Title *</label>
               <input
+                required
                 type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g. Boat Trip, Villa, Airport Transfer"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={
+                  vertical === 'STAY'
+                    ? 'e.g. Beachfront 3BR Pool Villa in El Gouna'
+                    : vertical === 'TRANSFER'
+                    ? 'e.g. Private VIP Van: Hurghada Airport (HRG) to Soma Bay'
+                    : vertical === 'SERVICE'
+                    ? 'e.g. Private Vacation Photographer (2-Hour Sunset Shoot)'
+                    : 'e.g. Private Sunset Yacht Charter with Snorkeling'
+                }
                 className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none focus:border-[#00E5FF]"
               />
             </div>
           </div>
 
-          {/* Adaptive Vertical Specs */}
+          {/* STAY-SPECIFIC STUDIO */}
           {vertical === 'STAY' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
-              <input
-                type="text"
-                value={verticalSpecs.propertyType || ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, propertyType: e.target.value })}
-                placeholder="Property Type (Villa, Hotel)"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="number"
-                min={0}
-                value={verticalSpecs.bedrooms ?? ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, bedrooms: Number(e.target.value) || 0 })}
-                placeholder="Bedrooms"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="text"
-                value={verticalSpecs.checkInOut || ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, checkInOut: e.target.value })}
-                placeholder="Check-in / Check-out (15:00 / 11:00)"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
+            <div className="space-y-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
+              <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                Stay Rooms, Fees &amp; Amenities
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Property Type</label>
+                  <select
+                    value={verticalSpecs.propertyType || 'Villa'}
+                    onChange={(e) => setVerticalSpecs({ ...verticalSpecs, propertyType: e.target.value })}
+                    className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
+                  >
+                    {STAY_PROPERTY_TYPES.map((pt) => <option key={pt} value={pt}>{pt}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Bedrooms</label>
+                  <input type="number" min={0} value={verticalSpecs.bedrooms ?? 1} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, bedrooms: Number(e.target.value) || 0 })} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Bathrooms</label>
+                  <input type="number" min={1} step={0.5} value={verticalSpecs.bathrooms ?? 1} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, bathrooms: Number(e.target.value) || 1 })} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Cleaning Fee (USD)</label>
+                  <input type="number" min={0} value={verticalSpecs.cleaningFee ?? 0} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, cleaningFee: Number(e.target.value) || 0 })} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                {STAY_AMENITY_GROUPS.flatMap((g) => g.items).map((item) => {
+                  const checked = Array.isArray(verticalSpecs.amenities) && verticalSpecs.amenities.includes(item.id);
+                  return (
+                    <label key={item.id} className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#070F1E] px-2.5 py-1.5 text-[11px] text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          const cur: string[] = Array.isArray(verticalSpecs.amenities) ? verticalSpecs.amenities : [];
+                          const next = e.target.checked ? [...cur, item.id] : cur.filter((x) => x !== item.id);
+                          setVerticalSpecs({ ...verticalSpecs, amenities: next });
+                        }}
+                        className="h-3.5 w-3.5 accent-[#00E5FF]"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           )}
 
+          {/* TRANSFER-SPECIFIC STUDIO */}
           {vertical === 'TRANSFER' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
-              <input
-                type="text"
-                value={verticalSpecs.routeFrom || ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeFrom: e.target.value })}
-                placeholder="Pickup Airport / Area"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="text"
-                value={verticalSpecs.routeTo || ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeTo: e.target.value })}
-                placeholder="Drop-off Zone / City"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="number"
-                min={0}
-                value={verticalSpecs.maxLuggage ?? ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, maxLuggage: Number(e.target.value) || 0 })}
-                placeholder="Max Luggage Bags"
-                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
+            <div className="space-y-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
+              <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                Transfer Vehicle, Route &amp; Perks
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <select
+                  value={verticalSpecs.vehicleClass || TRANSFER_VEHICLE_CLASSES[0]}
+                  onChange={(e) => setVerticalSpecs({ ...verticalSpecs, vehicleClass: e.target.value })}
+                  className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
+                >
+                  {TRANSFER_VEHICLE_CLASSES.map((vc) => <option key={vc} value={vc}>{vc}</option>)}
+                </select>
+                <input type="text" value={verticalSpecs.routeFrom || ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeFrom: e.target.value })} placeholder="Route From (e.g. HRG Airport)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                <input type="text" value={verticalSpecs.routeTo || ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeTo: e.target.value })} placeholder="Route To (e.g. El Gouna)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                <input type="number" min={0} value={verticalSpecs.maxLuggage ?? 3} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, maxLuggage: Number(e.target.value) || 0 })} placeholder="Max Luggage Bags" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                <input type="number" min={0} value={verticalSpecs.roundTripPrice ?? ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, roundTripPrice: Number(e.target.value) || 0 })} placeholder="Round-Trip Price (USD)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {TRANSFER_PERKS.map((perk) => {
+                  const checked = Array.isArray(verticalSpecs.perks) && verticalSpecs.perks.includes(perk.id);
+                  return (
+                    <label key={perk.id} className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#070F1E] px-2.5 py-1.5 text-[11px] text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          const cur: string[] = Array.isArray(verticalSpecs.perks) ? verticalSpecs.perks : [];
+                          const next = e.target.checked ? [...cur, perk.id] : cur.filter((x) => x !== perk.id);
+                          setVerticalSpecs({ ...verticalSpecs, perks: next });
+                        }}
+                        className="h-3.5 w-3.5 accent-[#00E5FF]"
+                      />
+                      <span className="truncate">{perk.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           )}
 
+          {/* SERVICE-SPECIFIC STUDIO */}
           {vertical === 'SERVICE' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#00E5FF]/20 bg-[#00E5FF]/5 p-4">
-              <input
-                type="text"
-                value={verticalSpecs.serviceType || ''}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-5">
+              <select
+                value={verticalSpecs.serviceType || SERVICE_CATEGORIES[0]}
                 onChange={(e) => setVerticalSpecs({ ...verticalSpecs, serviceType: e.target.value })}
-                placeholder="Service Type (e.g. Photographer, VIP Concierge)"
                 className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
-              />
+              >
+                {SERVICE_CATEGORIES.map((sc) => <option key={sc} value={sc}>{sc}</option>)}
+              </select>
+              <select
+                value={verticalSpecs.billingBasis || 'Per Session'}
+                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, billingBasis: e.target.value })}
+                className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
+              >
+                <option value="Per Hour">Per Hour</option>
+                <option value="Per Session">Per Session</option>
+                <option value="Per Day">Per Day</option>
+                <option value="Flat Package">Flat Package</option>
+              </select>
               <input
                 type="text"
-                value={verticalSpecs.billingBasis || ''}
-                onChange={(e) => setVerticalSpecs({ ...verticalSpecs, billingBasis: e.target.value })}
-                placeholder="Billing Basis (Per Session / Per Hour)"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="Custom Tag (optional)"
                 className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white"
               />
             </div>
@@ -329,7 +418,7 @@ export default function NewSupplierListingPage() {
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the full experience, stay amenities, or transfer service..."
+              placeholder="Describe the experience, property, transfer service, or deliverables..."
               className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none focus:border-[#00E5FF]"
             />
           </div>
@@ -337,7 +426,7 @@ export default function NewSupplierListingPage() {
           {/* Pricing & Capacity */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Price (USD) *</label>
+              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">{labels.priceLabel}</label>
               <input
                 required
                 type="number"
@@ -350,7 +439,7 @@ export default function NewSupplierListingPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Duration (Hours)</label>
+              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">{labels.durationLabel}</label>
               <input
                 type="number"
                 min={1}
@@ -360,7 +449,7 @@ export default function NewSupplierListingPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">Max Capacity</label>
+              <label className="block text-xs font-bold uppercase text-slate-300 mb-1.5">{labels.capacityLabel}</label>
               <input
                 type="number"
                 min={1}
@@ -371,128 +460,105 @@ export default function NewSupplierListingPage() {
             </div>
           </div>
 
-          {/* Photos */}
-          <div className="space-y-3 border-t border-white/10 pt-5">
-            <h2 className="text-sm font-black text-white flex items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-[#00E5FF]" />
-              Photos &amp; Media
-            </h2>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Cover Image URL</label>
-              <input
-                type="url"
-                value={coverImage}
-                onChange={(e) => setCoverImage(e.target.value)}
-                placeholder="https://..."
-                className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
-              />
+          {/* Direct File Upload Photos */}
+          <div className="space-y-4 border-t border-white/10 pt-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-black text-white flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-[#00E5FF]" />
+                Direct Photo Upload (Supabase Storage)
+              </h2>
+              {uploading && <span className="text-xs font-bold text-[#00E5FF]">Uploading...</span>}
             </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Gallery Image URLs</label>
-              <div className="flex gap-2">
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#00E5FF]/40 bg-[#070F1E] p-5 text-center cursor-pointer hover:bg-[#00E5FF]/5 transition">
+                <UploadCloud className="h-6 w-6 text-[#00E5FF]" />
+                <span className="text-xs font-bold text-white">Upload Cover Photo</span>
+                <span className="text-[11px] text-slate-400">JPEG, PNG, WebP up to 8MB</span>
                 <input
-                  type="url"
-                  value={galleryInput}
-                  onChange={(e) => setGalleryInput(e.target.value)}
-                  placeholder="https://... (add additional photos)"
-                  className="flex-1 rounded-xl border border-white/10 bg-[#070F1E] px-4 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={(e) => handleFileUpload(e.target.files, 'cover')}
+                  className="hidden"
                 />
-                <button
-                  type="button"
-                  onClick={handleAddGalleryUrl}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-4 py-2 text-xs font-bold text-[#00E5FF]"
-                >
-                  <Plus className="h-4 w-4" /> Add
-                </button>
-              </div>
-              {galleryImages.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {galleryImages.map((url, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#070F1E] px-2.5 py-1 text-xs text-slate-300"
-                    >
-                      <span className="max-w-[180px] truncate">{url}</span>
-                      <button
-                        type="button"
-                        onClick={() => setGalleryImages((prev) => prev.filter((_, i) => i !== idx))}
-                        className="text-red-400 hover:text-red-300"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
+              </label>
+
+              <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/20 bg-[#070F1E] p-5 text-center cursor-pointer hover:border-[#00E5FF]/40 transition">
+                <UploadCloud className="h-6 w-6 text-slate-300" />
+                <span className="text-xs font-bold text-white">Upload Gallery Photos</span>
+                <span className="text-[11px] text-slate-400">Select multiple images</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={(e) => handleFileUpload(e.target.files, 'gallery')}
+                  className="hidden"
+                />
+              </label>
             </div>
+
+            {coverImage && (
+              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#070F1E] p-2.5 text-xs">
+                <img src={coverImage} alt="Cover" className="h-12 w-16 rounded-lg object-cover" />
+                <span className="flex-1 truncate text-slate-300">Cover: {coverImage}</span>
+                <button type="button" onClick={() => setCoverImage('')} className="text-red-400 p-1"><Trash2 className="h-4 w-4" /></button>
+              </div>
+            )}
+
+            {galleryImages.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {galleryImages.map((url, idx) => (
+                  <div key={idx} className="relative group">
+                    <img src={url} alt="" className="h-16 w-20 rounded-xl object-cover border border-white/10" />
+                    <button
+                      type="button"
+                      onClick={() => setGalleryImages((prev) => prev.filter((_, i) => i !== idx))}
+                      className="absolute -top-1.5 -right-1.5 rounded-full bg-red-600 p-1 text-white"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Highlights / Inclusions / Exclusions */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-white/10 pt-5">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Highlights (one per line)</label>
-              <textarea
-                rows={3}
-                value={highlightsText}
-                onChange={(e) => setHighlightsText(e.target.value)}
-                placeholder="Sunset views&#10;Small group"
-                className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-              />
+              <textarea rows={3} value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Included (one per line)</label>
-              <textarea
-                rows={3}
-                value={inclusionsText}
-                onChange={(e) => setInclusionsText(e.target.value)}
-                placeholder="Hotel pickup&#10;Lunch & drinks"
-                className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-              />
+              <textarea rows={3} value={inclusionsText} onChange={(e) => setInclusionsText(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Excluded (one per line)</label>
-              <textarea
-                rows={3}
-                value={exclusionsText}
-                onChange={(e) => setExclusionsText(e.target.value)}
-                placeholder="Personal expenses&#10;Gratuities"
-                className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
-              />
+              <textarea rows={3} value={exclusionsText} onChange={(e) => setExclusionsText(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
             </div>
           </div>
 
-          {/* Logistics Toggles */}
           <div className="flex flex-wrap gap-6 border-t border-white/10 pt-5 text-xs font-bold text-slate-300">
+            {vertical !== 'STAY' && (
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={hotelPickupIncluded} onChange={(e) => setHotelPickupIncluded(e.target.checked)} className="h-4 w-4 accent-[#00E5FF]" />
+                Hotel / Doorstep Pickup Included
+              </label>
+            )}
             <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hotelPickupIncluded}
-                onChange={(e) => setHotelPickupIncluded(e.target.checked)}
-                className="h-4 w-4 accent-[#00E5FF]"
-              />
-              Hotel / Doorstep Pickup Included
-            </label>
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={allowPayAtLocation}
-                onChange={(e) => setAllowPayAtLocation(e.target.checked)}
-                className="h-4 w-4 accent-[#00E5FF]"
-              />
+              <input type="checkbox" checked={allowPayAtLocation} onChange={(e) => setAllowPayAtLocation(e.target.checked)} className="h-4 w-4 accent-[#00E5FF]" />
               Allow Pay on Arrival
             </label>
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-white/10 pt-5">
-            <Link
-              href="/supplier"
-              className="rounded-full border border-white/15 px-5 py-2.5 text-xs font-bold text-slate-300 hover:text-white"
-            >
+            <Link href="/supplier" className="rounded-full border border-white/15 px-5 py-2.5 text-xs font-bold text-slate-300 hover:text-white">
               Cancel
             </Link>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || uploading}
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5B00] to-[#E65200] px-7 py-3 text-xs font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-[#FF5B00]/25 disabled:opacity-50"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
