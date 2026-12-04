@@ -241,6 +241,33 @@ export default function AnalyticsDashboard() {
                 />
               ))}
             </div>
+
+            {data.verticalBreakdown && data.verticalBreakdown.length > 0 && (
+              <div className="mt-8 border-t border-gray-100 pt-6">
+                <h3 className="mb-4 text-xs font-bold uppercase tracking-wide text-gray-500">
+                  Revenue by Vertical
+                </h3>
+                <div className="space-y-3.5">
+                  {data.verticalBreakdown.map((v) => {
+                    const labels: Record<string, string> = {
+                      EXPERIENCE: 'Experiences & Tours',
+                      STAY: 'Stays & Villas',
+                      TRANSFER: 'Transfers & Rides',
+                      SERVICE: 'Local Services',
+                    };
+                    return (
+                      <ChannelBar
+                        key={v.vertical}
+                        label={labels[v.vertical] || v.vertical}
+                        count={v.bookingsCount}
+                        revenue={`$${v.totalRevenueUSD.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
+                        percentage={v.sharePercent}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="lg:col-span-2 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">

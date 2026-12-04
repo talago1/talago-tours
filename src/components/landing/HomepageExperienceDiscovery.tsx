@@ -9,11 +9,17 @@ import ExperienceCarousel from './ExperienceCarousel';
 interface HomepageExperienceDiscoveryProps {
   tours: PublicTourCardData[];
   collections: HomepageCollectionConfig[];
+  verticalShelves?: {
+    stays: PublicTourCardData[];
+    experiences: PublicTourCardData[];
+    transfers: PublicTourCardData[];
+  };
 }
 
 export default function HomepageExperienceDiscovery({
   tours,
   collections,
+  verticalShelves,
 }: HomepageExperienceDiscoveryProps) {
   const { language } = useLanguage();
 
@@ -73,10 +79,47 @@ export default function HomepageExperienceDiscovery({
     });
   }, [activeTours, collections, language]);
 
-  // If no tours exist or all collections are empty, return null gracefully (per visibility rules)
-  if (activeTours.length === 0) {
+  // If no tours exist and no vertical shelves, return null gracefully
+  const hasShelves = Boolean(
+    verticalShelves &&
+      (verticalShelves.stays.length > 0 ||
+        verticalShelves.experiences.length > 0 ||
+        verticalShelves.transfers.length > 0)
+  );
+  if (activeTours.length === 0 && !hasShelves) {
     return null;
   }
 
-  return <div className="space-y-4 my-6">{collectionElements}</div>;
+  return (
+    <div className="space-y-4 my-6">
+      {verticalShelves && verticalShelves.stays.length > 0 && (
+        <ExperienceCarousel
+          id="vertical-stays"
+          title="Stays, Villas & Boutique Resorts"
+          subtitle="Handpicked private villas, beachfront apartments & stays booked per night"
+          tours={verticalShelves.stays}
+          viewAllLink="/tours?vertical=STAY"
+        />
+      )}
+      {verticalShelves && verticalShelves.experiences.length > 0 && (
+        <ExperienceCarousel
+          id="vertical-experiences"
+          title="Top Rated Tours & Experiences"
+          subtitle="Instant confirmation excursions, sea cruises & guided adventures"
+          tours={verticalShelves.experiences}
+          viewAllLink="/tours?vertical=EXPERIENCE"
+        />
+      )}
+      {verticalShelves && verticalShelves.transfers.length > 0 && (
+        <ExperienceCarousel
+          id="vertical-transfers"
+          title="Private Transfers & Local Services"
+          subtitle="Direct airport pickups, private drivers & vetted destination concierge"
+          tours={verticalShelves.transfers}
+          viewAllLink="/tours?vertical=TRANSFER"
+        />
+      )}
+      {collectionElements}
+    </div>
+  );
 }

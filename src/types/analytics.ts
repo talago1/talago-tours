@@ -25,6 +25,16 @@ export interface BookingFunnel {
   recoveredCheckouts: number;   // isRecovered=true
 }
 
+export type ListingVerticalKey = 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+
+export interface VerticalSummary {
+  vertical: ListingVerticalKey;
+  bookingsCount: number;
+  passengerCount: number;
+  totalRevenueUSD: number;
+  sharePercent: number;
+}
+
 export interface ExecutiveDashboardStats {
   grossRevenueUSD: number;
   grossRevenueEGP: number;
@@ -33,6 +43,7 @@ export interface ExecutiveDashboardStats {
   passengerCount: number;
   topTourTitle: string;
   channelBreakdown: ChannelSummary[];
+  verticalBreakdown?: VerticalSummary[];
   onlineCapturedRevenueUSD?: number;
   funnel?: BookingFunnel;
 }

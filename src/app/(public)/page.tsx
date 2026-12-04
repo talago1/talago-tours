@@ -29,50 +29,79 @@ export async function generateMetadata({
   return getHomeMetadata(lang);
 }
 
+const HOMEPAGE_TOUR_SELECT = {
+  id: true,
+  slug: true,
+  vertical: true,
+  coverImage: true,
+  galleryImages: true,
+  thumbnailUrl: true,
+  basePriceUSD: true,
+  basePrice: true,
+  duration: true,
+  durationHours: true,
+  translations: true,
+  displayExcerpt: true,
+  cardExcerpt: true,
+  category: true,
+  ratingAverage: true,
+  ratingCount: true,
+  priceAdult: true,
+  adultPrice: true,
+  originalPrice: true,
+  isBestSeller: true,
+  isFeatured: true,
+  isRecommended: true,
+  isVip: true,
+  isNew: true,
+  customBadge: true,
+  hotelPickupIncluded: true,
+  allowPayAtLocation: true,
+  freeCancellationHours: true,
+  instantConfirmation: true,
+  destinationId: true,
+  destination: {
+    select: { id: true, name: true, slug: true },
+  },
+  supplier: {
+    select: { companyName: true, verificationStatus: true, isSuperhost: true },
+  },
+} as const;
+
+const HOMEPAGE_ORDER_BY = [
+  { isFeatured: 'desc' as const },
+  { isBestSeller: 'desc' as const },
+  { ratingAverage: 'desc' as const },
+  { ratingCount: 'desc' as const },
+  { createdAt: 'desc' as const },
+];
+
 const getCachedHomepageData = unstable_cache(
   async () => {
-    const [tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections] = await Promise.all([
+    const [tours, stayTours, experienceTours, transferServiceTours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections] = await Promise.all([
       prisma.tour.findMany({
         where: { status: 'ACTIVE' },
-        orderBy: [
-          { isFeatured: 'desc' },
-          { isBestSeller: 'desc' },
-          { ratingAverage: 'desc' },
-          { ratingCount: 'desc' },
-          { createdAt: 'desc' },
-        ],
+        orderBy: HOMEPAGE_ORDER_BY,
         take: 24,
-        select: {
-          id: true,
-          slug: true,
-          coverImage: true,
-          galleryImages: true,
-          thumbnailUrl: true,
-          basePriceUSD: true,
-          basePrice: true,
-          duration: true,
-          durationHours: true,
-          translations: true,
-          displayExcerpt: true,
-          cardExcerpt: true,
-          category: true,
-          ratingAverage: true,
-          ratingCount: true,
-          priceAdult: true,
-          adultPrice: true,
-          originalPrice: true,
-          isBestSeller: true,
-          isFeatured: true,
-          isRecommended: true,
-          isVip: true,
-          isNew: true,
-          customBadge: true,
-          hotelPickupIncluded: true,
-          destinationId: true,
-          destination: {
-            select: { id: true, name: true, slug: true },
-          },
-        },
+        select: HOMEPAGE_TOUR_SELECT,
+      }),
+      prisma.tour.findMany({
+        where: { status: 'ACTIVE', vertical: 'STAY' },
+        orderBy: HOMEPAGE_ORDER_BY,
+        take: 8,
+        select: HOMEPAGE_TOUR_SELECT,
+      }),
+      prisma.tour.findMany({
+        where: { status: 'ACTIVE', vertical: 'EXPERIENCE' },
+        orderBy: HOMEPAGE_ORDER_BY,
+        take: 8,
+        select: HOMEPAGE_TOUR_SELECT,
+      }),
+      prisma.tour.findMany({
+        where: { status: 'ACTIVE', vertical: { in: ['TRANSFER', 'SERVICE'] } },
+        orderBy: HOMEPAGE_ORDER_BY,
+        take: 8,
+        select: HOMEPAGE_TOUR_SELECT,
       }),
       prisma.destination.findMany({
         where: {
@@ -120,9 +149,9 @@ const getCachedHomepageData = unstable_cache(
       getHomepageCollections(),
       getHomepageSections(),
     ]);
-    return { tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections };
+    return { tours, stayTours, experienceTours, transferServiceTours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections };
   },
-  ['homepage-data-v2'],
+  ['homepage-data-v3'],
   { revalidate: 60, tags: ['tours', 'destinations', 'homepage', 'settings'] }
 );
 
@@ -131,7 +160,7 @@ export default async function HomePage({
 }: {
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
-  const { tours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections } =
+  const { tours, stayTours, experienceTours, transferServiceTours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections } =
     await getCachedHomepageData();
 
   const bannerData = bannerSetting
@@ -273,6 +302,11 @@ export default async function HomePage({
                       key="collections"
                       tours={tours as any}
                       collections={collections}
+                      verticalShelves={{
+                        stays: enabledVerticals.STAY ? (stayTours as any) : [],
+                        experiences: enabledVerticals.EXPERIENCE ? (experienceTours as any) : [],
+                        transfers: (enabledVerticals.TRANSFER || enabledVerticals.SERVICE) ? (transferServiceTours as any) : [],
+                      }}
                     />
                   );
                 case 'why-talago':

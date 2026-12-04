@@ -5,7 +5,7 @@ import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue } from '@/lib/systemSettings';
 import { getTourTitle, getDateRange } from '@/utils/analyticsHelpers';
-import type { ExecutiveDashboardStats, ChannelSummary } from '@/types/analytics';
+import type { ExecutiveDashboardStats, ChannelSummary, VerticalSummary, ListingVerticalKey } from '@/types/analytics';
 
 const getCachedSummaryQueries = unstable_cache(
   async (startIso: string, endIso: string) => {
@@ -32,6 +32,7 @@ const getCachedSummaryQueries = unstable_cache(
         by: ['tourId'],
         where,
         _sum: { totalPriceUSD: true, guestCount: true },
+        _count: true,
       }),
       prisma.transaction.aggregate({
         where: {
@@ -47,7 +48,7 @@ const getCachedSummaryQueries = unstable_cache(
       ]),
     ]);
   },
-  ['admin-analytics-summary-v1'],
+  ['admin-analytics-summary-v2'],
   { revalidate: 60, tags: ['analytics', 'bookings'] }
 );
 
@@ -108,9 +109,40 @@ export async function GET(request: NextRequest) {
     const tourIds = tourGroups.map((g) => g.tourId).filter((id): id is string => Boolean(id));
     const tours = await prisma.tour.findMany({
       where: { id: { in: tourIds } },
-      select: { id: true, costPerPerson: true },
+      select: { id: true, costPerPerson: true, vertical: true },
     });
     const costMap = new Map(tours.map((t) => [t.id, t.costPerPerson]));
+    const verticalMap = new Map<string, ListingVerticalKey>(
+      tours.map((t) => [t.id, ((t.vertical as ListingVerticalKey) || 'EXPERIENCE')])
+    );
+
+    const verticalAgg: Record<ListingVerticalKey, { bookingsCount: number; passengerCount: number; totalRevenueUSD: number }> = {
+      EXPERIENCE: { bookingsCount: 0, passengerCount: 0, totalRevenueUSD: 0 },
+      STAY: { bookingsCount: 0, passengerCount: 0, totalRevenueUSD: 0 },
+      TRANSFER: { bookingsCount: 0, passengerCount: 0, totalRevenueUSD: 0 },
+      SERVICE: { bookingsCount: 0, passengerCount: 0, totalRevenueUSD: 0 },
+    };
+
+    for (const g of tourGroups) {
+      const v: ListingVerticalKey = (g.tourId && verticalMap.get(g.tourId)) || 'EXPERIENCE';
+      const bucket = verticalAgg[v] || verticalAgg.EXPERIENCE;
+      bucket.bookingsCount += typeof g._count === 'number' ? g._count : 0;
+      bucket.passengerCount += g._sum.guestCount ?? 0;
+      bucket.totalRevenueUSD += g._sum.totalPriceUSD ?? 0;
+    }
+
+    const verticalBreakdown: VerticalSummary[] = (['EXPERIENCE', 'STAY', 'TRANSFER', 'SERVICE'] as ListingVerticalKey[]).map((v) => {
+      const bucket = verticalAgg[v];
+      const sharePercent =
+        grossRevenueUSD > 0 ? Math.round((bucket.totalRevenueUSD / grossRevenueUSD) * 1000) / 10 : 0;
+      return {
+        vertical: v,
+        bookingsCount: bucket.bookingsCount,
+        passengerCount: bucket.passengerCount,
+        totalRevenueUSD: Math.round(bucket.totalRevenueUSD * 100) / 100,
+        sharePercent,
+      };
+    });
 
     const totalCost = tourGroups.reduce((sum, g) => {
       const costPerPerson = g.tourId ? costMap.get(g.tourId) : null;
@@ -172,6 +204,7 @@ export async function GET(request: NextRequest) {
       passengerCount,
       topTourTitle,
       channelBreakdown,
+      verticalBreakdown,
       onlineCapturedRevenueUSD,
       funnel: {
         checkoutStarts,

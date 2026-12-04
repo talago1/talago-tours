@@ -60,7 +60,7 @@ export async function POST(
 Your partnership application for *${targetApp.companyName}* has been officially APPROVED by TALAGO Tours. 🌊
 
 You can now access the Partner Portal to publish and manage your travel experiences:
-👉 ${baseUrl}/partner/dashboard
+👉 ${baseUrl}/supplier
 
 Welcome to the TALAGO Travel Supplier Network!
 — TALAGO Tours Operations`;

@@ -28,8 +28,14 @@ import type { WishlistItem } from '@/types/wishlist';
 
 type SortOption = 'recent' | 'price_asc' | 'price_desc' | 'rating';
 
-export default function WishlistClient() {
-  const { wishlist, count, isLoaded, removeFromWishlist, clearWishlist } = useWishlist();
+export default function WishlistClient({
+  sharedItems = [],
+  isSharedView = false,
+}: {
+  sharedItems?: WishlistItem[];
+  isSharedView?: boolean;
+}) {
+  const { wishlist, count, isLoaded, isWishlisted, toggleWishlist, removeFromWishlist, clearWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
   const { dict } = useLanguage();
   const { normalizedWhatsAppNumber } = useContactSettings();
@@ -38,10 +44,13 @@ export default function WishlistClient() {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedShare, setCopiedShare] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [savedAllShared, setSavedAllShared] = useState(false);
+
+  const activeSourceItems = isSharedView ? sharedItems : wishlist;
 
   // Filter & sort
   const filteredItems = useMemo(() => {
-    let items = [...wishlist];
+    let items = [...activeSourceItems];
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -70,18 +79,21 @@ export default function WishlistClient() {
     }
 
     return items;
-  }, [wishlist, searchQuery, sort]);
+  }, [activeSourceItems, searchQuery, sort]);
 
   // Aggregate trip summary
   const totalEstimatedCostUSD = useMemo(() => {
-    return wishlist.reduce((acc, curr) => acc + (curr.priceUSD || 0), 0);
-  }, [wishlist]);
+    return activeSourceItems.reduce((acc, curr) => acc + (curr.priceUSD || 0), 0);
+  }, [activeSourceItems]);
 
   // Share Wishlist handler
   const handleShare = () => {
     if (typeof window === 'undefined') return;
-    const url = window.location.href;
-    const shareText = `Explore my saved experiences on TALAGO (${wishlist.length} tours): ${url}`;
+    const idsParam = activeSourceItems.slice(0, 30).map((i) => i.id).join(',');
+    const url = idsParam
+      ? `${window.location.origin}/wishlist?ids=${encodeURIComponent(idsParam)}`
+      : window.location.href;
+    const shareText = `Explore my saved experiences on TALAGO (${activeSourceItems.length} items): ${url}`;
 
     if (navigator.share) {
       navigator
@@ -227,8 +239,44 @@ export default function WishlistClient() {
           </div>
         )}
 
+        {/* Shared Trip Inspiration Banner */}
+        {isSharedView && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#00E5FF]/30 bg-[#00E5FF]/10 p-4">
+            <div>
+              <p className="text-xs font-black uppercase tracking-wider text-[#00E5FF]">
+                Shared Trip Inspiration ({sharedItems.length} items)
+              </p>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Viewing a shared bucket list. Your own saved items remain untouched.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {sharedItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sharedItems.forEach((item) => {
+                      if (!isWishlisted(item.id)) toggleWishlist(item);
+                    });
+                    setSavedAllShared(true);
+                  }}
+                  className="rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#070F1E]"
+                >
+                  {savedAllShared ? 'Saved to My Wishlist ✓' : 'Save All to My Wishlist'}
+                </button>
+              )}
+              <Link
+                href="/wishlist"
+                className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-white"
+              >
+                My Saved List ({count})
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* ── Content States ── */}
-        {!isLoaded ? (
+        {!isLoaded && !isSharedView ? (
           // Loading Skeleton
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
@@ -238,7 +286,7 @@ export default function WishlistClient() {
               />
             ))}
           </div>
-        ) : count === 0 ? (
+        ) : activeSourceItems.length === 0 ? (
           // Empty State
           <div className="mt-16 rounded-[2.5rem] border border-dashed border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent p-8 text-center sm:p-16">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-rose-500/10 text-rose-400 ring-8 ring-rose-500/5">
