@@ -60,6 +60,13 @@ export interface PriceBreakdownInput {
   depositAmount?: number | null;
   /** Optional sum of selected tour add-ons */
   addonsTotal?: number;
+  /** Multi-vertical pricing mode */
+  vertical?: 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+  nightsCount?: number;
+  cleaningFee?: number;
+  roundTrip?: boolean;
+  roundTripPrice?: number;
+  serviceUnits?: number;
   scheme: PaymentScheme;
   promo: PromoInput | null;
 }
@@ -79,13 +86,31 @@ export function computePriceBreakdown(input: PriceBreakdownInput): PriceBreakdow
     adultsCount, childrenCount, infantsCount,
     adultPrice, childPrice, infantPrice,
     zoneTransferFee, depositPercentage, scheme, promo,
+    vertical = 'EXPERIENCE',
+    nightsCount = 1,
+    cleaningFee = 0,
+    roundTrip = false,
+    roundTripPrice,
+    serviceUnits = 1,
   } = input;
 
-  // Base subtotal
-  const adultTotal = adultPrice * adultsCount;
-  const childTotal = childPrice * childrenCount;
-  const infantTotal = infantPrice * infantsCount;
-  const baseSubtotal = adultTotal + childTotal + infantTotal;
+  // Base subtotal (vertical-aware)
+  let baseSubtotal: number;
+  if (vertical === 'STAY') {
+    const nights = Math.max(1, nightsCount || 1);
+    baseSubtotal = (adultPrice * nights) + Math.max(0, cleaningFee || 0);
+  } else if (vertical === 'TRANSFER') {
+    baseSubtotal = roundTrip
+      ? (roundTripPrice && roundTripPrice > 0 ? roundTripPrice : adultPrice * 2)
+      : adultPrice;
+  } else if (vertical === 'SERVICE') {
+    baseSubtotal = adultPrice * Math.max(1, serviceUnits || 1);
+  } else {
+    const adultTotal = adultPrice * adultsCount;
+    const childTotal = childPrice * childrenCount;
+    const infantTotal = infantPrice * infantsCount;
+    baseSubtotal = adultTotal + childTotal + infantTotal;
+  }
 
   // Promo discount
   let discountAmount = 0;

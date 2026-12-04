@@ -7,6 +7,8 @@ export const dynamic = 'force-dynamic';
 const selectFieldsFull = {
   id: true,
   slug: true,
+  vertical: true,
+  verticalSpecs: true,
   basePrice: true,
   basePriceUSD: true,
   duration: true,

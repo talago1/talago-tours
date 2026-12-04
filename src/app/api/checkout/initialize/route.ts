@@ -50,6 +50,11 @@ export async function POST(request: NextRequest) {
       infantsCount,
       formData,
       promoCode,
+      checkInDate,
+      checkOutDate,
+      roundTrip,
+      returnDate,
+      serviceUnits,
     } = body;
     const requestedReservationId = typeof body.reservationId === 'string'
       ? sanitizePlain(body.reservationId, 50)
@@ -90,7 +95,7 @@ export async function POST(request: NextRequest) {
 
     const tour = await prisma.tour.findUnique({
       where: { id: tourId },
-      include: { zone: true },
+      include: { zone: true, supplier: { select: { id: true, commissionRate: true } } },
     });
 
     if (!tour) {
@@ -386,6 +391,30 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const vSpecs = (tour.verticalSpecs as Record<string, any> | null) || {};
+    const tourVertical = (tour.vertical as 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE') || 'EXPERIENCE';
+    let computedNights = 1;
+    if (tourVertical === 'STAY' && checkInDate && checkOutDate) {
+      const d1 = new Date(`${String(checkInDate).slice(0, 10)}T00:00:00Z`).getTime();
+      const d2 = new Date(`${String(checkOutDate).slice(0, 10)}T00:00:00Z`).getTime();
+      if (isFinite(d1) && isFinite(d2) && d2 > d1) {
+        computedNights = Math.max(1, Math.round((d2 - d1) / 86_400_000));
+      }
+    }
+    const isRoundTrip = tourVertical === 'TRANSFER' && Boolean(roundTrip);
+    const parsedServiceUnits = tourVertical === 'SERVICE' ? Math.max(1, Number(serviceUnits || 1)) : 1;
+
+    if (tourVertical === 'STAY') {
+      normalizedBookingAnswers._checkInDate = checkInDate || departureDate;
+      if (checkOutDate) normalizedBookingAnswers._checkOutDate = checkOutDate;
+      normalizedBookingAnswers._nightsCount = computedNights;
+    } else if (tourVertical === 'TRANSFER') {
+      normalizedBookingAnswers._roundTrip = isRoundTrip;
+      if (returnDate) normalizedBookingAnswers._returnDate = returnDate;
+    } else if (tourVertical === 'SERVICE') {
+      normalizedBookingAnswers._serviceUnits = parsedServiceUnits;
+    }
+
     // Single-source pricing calculation
     const pricing = computePriceBreakdown({
       adultsCount: finalAdultsCount,
@@ -394,11 +423,17 @@ export async function POST(request: NextRequest) {
       adultPrice: effectiveAdultPrice,
       childPrice: effectiveChildPrice,
       infantPrice: effectiveInfantPrice,
-      zoneTransferFee,
+      zoneTransferFee: tourVertical === 'STAY' ? 0 : zoneTransferFee,
       addonsTotal: verifiedAddonsTotal,
       depositPercentage: tour.depositPercentage || 0,
       depositType: (tour.depositType as 'PERCENTAGE' | 'FIXED') || 'PERCENTAGE',
       depositAmount: tour.depositAmount ?? null,
+      vertical: tourVertical,
+      nightsCount: computedNights,
+      cleaningFee: Number(vSpecs.cleaningFee || 0),
+      roundTrip: isRoundTrip,
+      roundTripPrice: Number(vSpecs.roundTripPrice || 0),
+      serviceUnits: parsedServiceUnits,
       scheme: paymentScheme as PaymentScheme,
       promo: verifiedPromo
         ? { type: verifiedPromo.type, value: verifiedPromo.value, minBookingValue: verifiedPromo.minBookingValue }

@@ -155,6 +155,8 @@ interface TourAddonOption {
 interface TourDetails {
   id: string;
   title: string;
+  vertical?: 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+  verticalSpecs?: Record<string, any> | null;
   adultPrice: number;
   childPrice: number | null;
   infantPrice: number | null;
@@ -313,6 +315,10 @@ export default function CheckoutPage() {
   const [childrenCount, setChildrenCount] = useState(0);
   const [infantsCount, setInfantsCount] = useState(0);
   const [departureDate, setDepartureDate] = useState('');
+  const [checkOutDate, setCheckOutDate] = useState('');
+  const [roundTrip, setRoundTrip] = useState(false);
+  const [returnDate, setReturnDate] = useState('');
+  const [serviceUnits, setServiceUnits] = useState(1);
   const [dateAvailability, setDateAvailability] = useState<{
     status: string;
     remaining: number;
@@ -558,6 +564,8 @@ export default function CheckoutPage() {
         setTour({
           id: data.id,
           title,
+          vertical: (data.vertical as TourDetails['vertical']) || 'EXPERIENCE',
+          verticalSpecs: (data.verticalSpecs as Record<string, any> | null) || null,
           adultPrice: Number(data.priceAdult ?? data.adultPrice ?? data.basePrice ?? data.basePriceUSD ?? 0),
           childPrice: data.priceChild ?? data.childPrice ?? null,
           infantPrice: data.infantPrice ?? null,
@@ -736,6 +744,11 @@ export default function CheckoutPage() {
           attemptId: idempotencyKey,
           idempotencyKey,
           departureDate,
+          checkInDate: tour.vertical === 'STAY' ? departureDate : undefined,
+          checkOutDate: tour.vertical === 'STAY' ? checkOutDate : undefined,
+          roundTrip: tour.vertical === 'TRANSFER' ? roundTrip : undefined,
+          returnDate: tour.vertical === 'TRANSFER' && roundTrip ? returnDate : undefined,
+          serviceUnits: tour.vertical === 'SERVICE' ? serviceUnits : undefined,
           guestCount: adultsCount + childrenCount + infantsCount,
           adultsCount,
           childrenCount,
@@ -935,7 +948,9 @@ export default function CheckoutPage() {
                 {dict.checkout.travelDetails}
               </h2>
               <div>
-                <label className="block text-sm font-bold text-white mb-2">{dict.checkout.departureDate} *</label>
+                <label className="block text-sm font-bold text-white mb-2">
+                  {tour.vertical === 'STAY' ? 'Check-in Date *' : tour.vertical === 'TRANSFER' ? 'Pickup Date *' : `${dict.checkout.departureDate} *`}
+                </label>
                 <BookingCalendar
                   tourId={tour.id}
                   selectedDate={departureDate}
@@ -955,6 +970,82 @@ export default function CheckoutPage() {
                 />
                 {!departureDate && errorMessage && (
                   <p className="mt-1.5 text-xs font-semibold text-rose-400">{errorMessage}</p>
+                )}
+
+                {tour.vertical === 'STAY' && (
+                  <div className="mt-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#00E5FF]">Check-out Date *</label>
+                      {departureDate && checkOutDate && (() => {
+                        const d1 = new Date(`${departureDate}T00:00:00Z`).getTime();
+                        const d2 = new Date(`${checkOutDate}T00:00:00Z`).getTime();
+                        const nights = d2 > d1 ? Math.round((d2 - d1) / 86_400_000) : 0;
+                        return nights > 0 ? (
+                          <span className="rounded-full bg-[#00E5FF] px-3 py-0.5 text-xs font-black text-[#070F1E]">
+                            {nights} {nights === 1 ? 'Night' : 'Nights'}
+                          </span>
+                        ) : null;
+                      })()}
+                    </div>
+                    <input
+                      type="date"
+                      min={departureDate || undefined}
+                      value={checkOutDate}
+                      onChange={(e) => setCheckOutDate(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#070F1E] px-4 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
+                    />
+                  </div>
+                )}
+
+                {tour.vertical === 'TRANSFER' && (
+                  <div className="mt-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-4 space-y-3">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setRoundTrip(false)}
+                        className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
+                          !roundTrip ? 'bg-[#00E5FF] text-[#070F1E]' : 'border border-white/10 bg-[#070F1E] text-slate-300'
+                        }`}
+                      >
+                        One-Way Transfer
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRoundTrip(true)}
+                        className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
+                          roundTrip ? 'bg-[#00E5FF] text-[#070F1E]' : 'border border-white/10 bg-[#070F1E] text-slate-300'
+                        }`}
+                      >
+                        Round-Trip (Return Included)
+                      </button>
+                    </div>
+                    {roundTrip && (
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1">Return Pickup Date</label>
+                        <input
+                          type="date"
+                          min={departureDate || undefined}
+                          value={returnDate}
+                          onChange={(e) => setReturnDate(e.target.value)}
+                          className="w-full rounded-xl border border-white/15 bg-[#070F1E] px-4 py-2 text-sm text-white outline-none focus:border-[#00E5FF]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {tour.vertical === 'SERVICE' && (
+                  <div className="mt-4 rounded-2xl border border-[#00E5FF]/25 bg-[#00E5FF]/5 p-4">
+                    <GuestStepper
+                      label={tour.verticalSpecs?.billingBasis || 'Service Units / Hours'}
+                      sublabel={tour.verticalSpecs?.serviceType || 'Select quantity'}
+                      value={serviceUnits}
+                      icon={Clock}
+                      iconColor="bg-[#00E5FF]/15 text-[#00E5FF]"
+                      onChange={(val) => setServiceUnits(Math.max(1, val))}
+                      priceLabel={`${formatPrice(tour.adultPrice)} / unit`}
+                    />
+                  </div>
                 )}
 
                 <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
@@ -1786,8 +1877,19 @@ export default function CheckoutPage() {
               childPrice={tour.childPrice ?? tour.adultPrice}
               infantPrice={tour.infantPrice ?? 0}
               depositPercentage={tour.depositPercentage}
-              zoneTransferFee={effectiveZoneFee}
+              zoneTransferFee={tour.vertical === 'STAY' ? 0 : effectiveZoneFee}
               addonsTotal={addonsTotal}
+              vertical={tour.vertical || 'EXPERIENCE'}
+              nightsCount={(() => {
+                if (tour.vertical !== 'STAY' || !departureDate || !checkOutDate) return 1;
+                const d1 = new Date(`${departureDate}T00:00:00Z`).getTime();
+                const d2 = new Date(`${checkOutDate}T00:00:00Z`).getTime();
+                return d2 > d1 ? Math.max(1, Math.round((d2 - d1) / 86_400_000)) : 1;
+              })()}
+              cleaningFee={Number(tour.verticalSpecs?.cleaningFee || 0)}
+              roundTrip={roundTrip}
+              roundTripPrice={Number(tour.verticalSpecs?.roundTripPrice || 0)}
+              serviceUnits={serviceUnits}
               scheme={scheme}
               onSchemeChange={handleSchemeChange}
               promoDiscount={promoDiscount}
@@ -1802,6 +1904,12 @@ export default function CheckoutPage() {
 
       {/* Mobile Sticky Checkout CTA Bar */}
       {(pageState === 'form' || pageState === 'submitting') && tour && (() => {
+        const nightsCount = (() => {
+          if (tour.vertical !== 'STAY' || !departureDate || !checkOutDate) return 1;
+          const d1 = new Date(`${departureDate}T00:00:00Z`).getTime();
+          const d2 = new Date(`${checkOutDate}T00:00:00Z`).getTime();
+          return d2 > d1 ? Math.max(1, Math.round((d2 - d1) / 86_400_000)) : 1;
+        })();
         const mobilePricing = computePriceBreakdown({
           adultsCount,
           childrenCount,
@@ -1809,9 +1917,15 @@ export default function CheckoutPage() {
           adultPrice: tour.adultPrice,
           childPrice: tour.childPrice ?? tour.adultPrice,
           infantPrice: tour.infantPrice ?? 0,
-          zoneTransferFee: effectiveZoneFee,
+          zoneTransferFee: tour.vertical === 'STAY' ? 0 : effectiveZoneFee,
           addonsTotal,
           depositPercentage: tour.depositPercentage,
+          vertical: tour.vertical || 'EXPERIENCE',
+          nightsCount,
+          cleaningFee: Number(tour.verticalSpecs?.cleaningFee || 0),
+          roundTrip,
+          roundTripPrice: Number(tour.verticalSpecs?.roundTripPrice || 0),
+          serviceUnits,
           scheme,
           promo: promoDiscount
             ? { type: promoDiscount.type, value: promoDiscount.value, minBookingValue: promoDiscount.minBookingValue }

@@ -15,6 +15,8 @@ import { buildTourDetailSEO } from '@/lib/seoMetadata';
 const tourDetailSelect = {
   id: true,
   slug: true,
+  vertical: true,
+  verticalSpecs: true,
   basePrice: true,
   basePriceUSD: true,
   duration: true,
@@ -472,6 +474,8 @@ export default async function TourDetailPage({ params }: Props) {
         tour={{
           id: tour.id,
           slug: tour.slug,
+          vertical: (tour.vertical as 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE') || 'EXPERIENCE',
+          verticalSpecs: (tour.verticalSpecs as Record<string, any> | null) || null,
           title,
           description,
           basePrice,

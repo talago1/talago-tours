@@ -26,6 +26,12 @@ interface PriceSummarySidebarProps {
   allowDeposit: boolean;
   allowPayAtLocation: boolean;
   allowFullOnline?: boolean;
+  vertical?: 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+  nightsCount?: number;
+  cleaningFee?: number;
+  roundTrip?: boolean;
+  roundTripPrice?: number;
+  serviceUnits?: number;
 }
 
 export default function PriceSummarySidebar({
@@ -46,6 +52,12 @@ export default function PriceSummarySidebar({
   allowDeposit,
   allowPayAtLocation,
   allowFullOnline = true,
+  vertical = 'EXPERIENCE',
+  nightsCount = 1,
+  cleaningFee = 0,
+  roundTrip = false,
+  roundTripPrice,
+  serviceUnits = 1,
 }: PriceSummarySidebarProps) {
   const { dict } = useLanguage();
   const { formatPrice } = useCurrency();
@@ -61,19 +73,24 @@ export default function PriceSummarySidebar({
     adultPrice,
     childPrice,
     infantPrice,
-    zoneTransferFee,
+    zoneTransferFee: vertical === 'STAY' ? 0 : zoneTransferFee,
     addonsTotal,
     depositPercentage,
+    vertical,
+    nightsCount,
+    cleaningFee,
+    roundTrip,
+    roundTripPrice,
+    serviceUnits,
     scheme,
     promo: promoDiscount
       ? { type: promoDiscount.type, value: promoDiscount.value, minBookingValue: promoDiscount.minBookingValue }
       : null,
   }), [adultsCount, childrenCount, infantsCount, adultPrice, childPrice, infantPrice,
-      zoneTransferFee, addonsTotal, depositPercentage, scheme, promoDiscount]);
+      zoneTransferFee, addonsTotal, depositPercentage, vertical, nightsCount, cleaningFee, roundTrip, roundTripPrice, serviceUnits, scheme, promoDiscount]);
 
   const { baseSubtotal, discountAmount, grandTotal, amountPaidOnline, amountDueOnArrival } = pricing;
 
-  // Per-tier totals for display
   const adultTotal = adultPrice * adultsCount;
   const childTotal = childPrice * childrenCount;
   const infantTotal = infantPrice * infantsCount;
@@ -118,34 +135,65 @@ export default function PriceSummarySidebar({
   };
 
   return (
-    <aside className="sticky top-8 space-y-6">
-      {/* Price Breakdown Card */}
-      <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md lg:p-8">
-        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#EAB308] mb-2">{dict.checkout.priceDetails}</h3>
+    <aside className="sticky top-24">
+      <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] backdrop-blur-2xl p-6 lg:p-8 shadow-2xl shadow-black/40">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-black uppercase tracking-[0.2em] text-[#EAB308]">
+            {dict.checkout.priceDetails}
+          </span>
+          <Sparkles className="h-4 w-4 text-[#EAB308]" />
+        </div>
         <h2 className="text-xl font-black text-white mb-6 truncate" title={tourTitle}>{tourTitle}</h2>
 
-        {/* Guest Breakdowns */}
+        {/* Vertical-Aware Breakdowns */}
         <div className="space-y-3.5 border-b border-white/10 pb-6 text-sm text-slate-300">
-          <div className="flex justify-between items-center">
-            <span>{adultsCount} {dict.checkout.adults}</span>
-            <span className="font-semibold text-white">{formatPrice(adultTotal)}</span>
-          </div>
-
-          {childrenCount > 0 && (
+          {vertical === 'STAY' ? (
+            <>
+              <div className="flex justify-between items-center">
+                <span>{nightsCount} {nightsCount === 1 ? 'Night' : 'Nights'} × {formatPrice(adultPrice)}</span>
+                <span className="font-semibold text-white">{formatPrice(adultPrice * Math.max(1, nightsCount))}</span>
+              </div>
+              {cleaningFee > 0 && (
+                <div className="flex justify-between items-center text-slate-400">
+                  <span>Cleaning Fee</span>
+                  <span className="font-semibold text-white">+{formatPrice(cleaningFee)}</span>
+                </div>
+              )}
+            </>
+          ) : vertical === 'TRANSFER' ? (
             <div className="flex justify-between items-center">
-              <span>{childrenCount} {dict.checkout.children}</span>
-              <span className="font-semibold text-white">{formatPrice(childTotal)}</span>
+              <span>{roundTrip ? 'Round-Trip Vehicle Transfer' : 'One-Way Vehicle Transfer'}</span>
+              <span className="font-semibold text-white">{formatPrice(baseSubtotal)}</span>
             </div>
+          ) : vertical === 'SERVICE' ? (
+            <div className="flex justify-between items-center">
+              <span>{serviceUnits} {serviceUnits === 1 ? 'Unit / Session' : 'Units / Sessions'}</span>
+              <span className="font-semibold text-white">{formatPrice(baseSubtotal)}</span>
+            </div>
+          ) : (
+            <>
+              <div className="flex justify-between items-center">
+                <span>{adultsCount} {dict.checkout.adults}</span>
+                <span className="font-semibold text-white">{formatPrice(adultTotal)}</span>
+              </div>
+
+              {childrenCount > 0 && (
+                <div className="flex justify-between items-center">
+                  <span>{childrenCount} {dict.checkout.children}</span>
+                  <span className="font-semibold text-white">{formatPrice(childTotal)}</span>
+                </div>
+              )}
+
+              {infantsCount > 0 && (
+                <div className="flex justify-between items-center">
+                  <span>{infantsCount} {dict.checkout.infants}</span>
+                  <span className="font-semibold text-white">{formatPrice(infantTotal)}</span>
+                </div>
+              )}
+            </>
           )}
 
-          {infantsCount > 0 && (
-            <div className="flex justify-between items-center">
-              <span>{infantsCount} {dict.checkout.infants}</span>
-              <span className="font-semibold text-white">{formatPrice(infantTotal)}</span>
-            </div>
-          )}
-
-          {zoneTransferFee > 0 && (
+          {vertical !== 'STAY' && zoneTransferFee > 0 && (
             <div className="flex justify-between items-center text-slate-400">
               <span>{dict.checkout.pickupFee}</span>
               <span className="font-semibold text-white">+{formatPrice(zoneTransferFee)}</span>

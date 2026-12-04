@@ -75,6 +75,8 @@ function formatGuideLanguages(langs: string[] | undefined, currentLang: string):
 interface TourData {
   id: string;
   slug: string;
+  vertical?: 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE';
+  verticalSpecs?: Record<string, any> | null;
   title: string;
   description: string;
   basePrice: number;
