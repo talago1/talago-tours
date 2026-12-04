@@ -19,6 +19,7 @@ import CountryCodeSelector from '@/components/checkout/CountryCodeSelector';
 import { normalizePhoneNumber } from '@/utils/sanitize';
 import { validateInternationalPhone } from '@/utils/phoneMatch';
 import { useContactSettings } from '@/hooks/useContactSettings';
+import { getNextTierThreshold } from '@/lib/loyalty';
 import {
   CalendarDays,
   Ticket,
@@ -209,6 +210,7 @@ export default function AccountPage() {
   // Bookings & Reservations
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
+  const [loyalty, setLoyalty] = useState<{ points: number; tier: string }>({ points: 0, tier: 'EXPLORER' });
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [bookingFilter, setBookingFilter] = useState<'ALL' | 'UPCOMING' | 'PENDING' | 'PAST' | 'CANCELLED'>('ALL');
@@ -253,6 +255,9 @@ export default function AccountPage() {
       const data = await res.json();
       setBookings(Array.isArray(data.bookings) ? data.bookings : []);
       setReservations(Array.isArray(data.reservations) ? data.reservations : []);
+      if (data.loyalty && typeof data.loyalty.points === 'number') {
+        setLoyalty({ points: data.loyalty.points, tier: data.loyalty.tier || 'EXPLORER' });
+      }
       setNextCursor(data.pagination?.nextCursor || null);
 
       const userId = data.user?.id;
@@ -829,6 +834,49 @@ export default function AccountPage() {
                 <p className="text-2xl sm:text-3xl font-black text-white">{messages.length}</p>
               </div>
             </div>
+
+            {/* Traveler Loyalty Tier Card */}
+            {(() => {
+              const tierProgress = getNextTierThreshold(loyalty.points);
+              const tierColors =
+                loyalty.tier === 'VIP'
+                  ? 'border-amber-400/30 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-transparent text-amber-300'
+                  : loyalty.tier === 'VOYAGER'
+                  ? 'border-[#00E5FF]/30 bg-gradient-to-r from-[#00E5FF]/15 via-[#00E5FF]/5 to-transparent text-[#00E5FF]'
+                  : 'border-white/10 bg-white/[0.02] text-slate-300';
+              return (
+                <div className={`rounded-2xl border p-5 ${tierColors}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
+                        <Star className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Talago Loyalty Tier</p>
+                        <p className="text-lg font-black text-white">{loyalty.tier}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-2xl font-black text-white">{loyalty.points.toLocaleString()}</p>
+                      <p className="text-[11px] font-semibold text-slate-400">Points Earned</p>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#00E5FF] to-amber-400 transition-all duration-500"
+                        style={{ width: `${tierProgress.progressPct}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-slate-400">
+                      {tierProgress.nextTier
+                        ? `${tierProgress.remainingPoints.toLocaleString()} pts to reach ${tierProgress.nextTier}`
+                        : 'Top VIP tier unlocked — priority concierge & exclusive perks active'}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Upcoming Journey Hero Card */}
             <div>

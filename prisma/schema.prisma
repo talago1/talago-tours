@@ -437,8 +437,10 @@ model Review {
   translatedText   String?  @db.Text  // machine translation (labeled on frontend)
 
   // Visibility control
-  isSeeded   Boolean      @default(false) // true = seeded / test / placeholder
-  isVisible  Boolean      @default(true)  // only visible=true, seeded=false count
+  isSeeded     Boolean      @default(false) // true = seeded / test / placeholder
+  isVisible    Boolean      @default(true)  // only visible=true, seeded=false count
+  photos       String[]     @default([])
+  helpfulCount Int          @default(0)
 
   status       ReviewStatus @default(PENDING)
   createdAt    DateTime     @default(now())
@@ -479,6 +481,8 @@ model CustomerProfile {
   phone                 String?
   phoneNormalized       String?
   isShadow              Boolean   @default(false)
+  loyaltyPoints         Int       @default(0)
+  loyaltyTier           String    @default("EXPLORER") // EXPLORER | VOYAGER | VIP
   invitedAt             DateTime?
   lastMagicLinkAt       DateTime?
   createdAt             DateTime  @default(now())
@@ -998,6 +1002,21 @@ model PayoutRequest {
   @@index([supplierId])
   @@index([affiliateId])
   @@map("payout_requests")
+}
+
+model ListingQuestion {
+  id           String   @id @default(cuid())
+  tourId       String
+  customerName String   @default("Traveler")
+  question     String   @db.Text
+  answer       String?  @db.Text
+  answeredBy   String?
+  isPublic     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tourId, isPublic])
+  @@map("listing_questions")
 }
 
 

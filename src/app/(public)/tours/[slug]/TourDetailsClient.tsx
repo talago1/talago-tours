@@ -52,6 +52,9 @@ const AskQuestionModal = dynamic(() => import('@/components/modals/AskQuestionMo
 const WriteReviewModal = dynamic(() => import('@/components/modals/WriteReviewModal'), {
   ssr: false,
 });
+const ListingQASection = dynamic(() => import('@/components/tours/ListingQASection'), {
+  ssr: false,
+});
 import type { PublicTour } from '@/types/publicTour';
 import { useRouter } from 'next/navigation';
 
@@ -2235,6 +2238,9 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
                 )}
               </div>
             </Accordion>
+
+            {/* Public Traveler Q&A */}
+            <ListingQASection tourId={tour.id} />
           </div>
         </div>
         </div>

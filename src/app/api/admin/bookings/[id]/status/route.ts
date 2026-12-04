@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { BOOKING_STATUS_VALUES } from '@/types/booking';
 import { dispatchStatusChangeNotifications } from '@/utils/notificationDispatcher';
+import { calculateEarnedPoints, computeLoyaltyTier } from '@/lib/loyalty';
 
 export async function PATCH(
   request: NextRequest,
@@ -77,6 +78,27 @@ export async function PATCH(
       dispatchStatusChangeNotifications(booking.id, oldStatus, status).catch((err) => {
         console.error('Status change notification failed:', err);
       });
+
+      // Award traveler loyalty points on first transition to COMPLETED
+      if (oldStatus !== 'COMPLETED' && status === 'COMPLETED' && booking.customerProfileId) {
+        try {
+          const earned = calculateEarnedPoints(booking.totalPriceUSD || 0);
+          if (earned > 0) {
+            const updatedProfile = await prisma.customerProfile.update({
+              where: { id: booking.customerProfileId },
+              data: { loyaltyPoints: { increment: earned } },
+              select: { loyaltyPoints: true },
+            });
+            const nextTier = computeLoyaltyTier(updatedProfile.loyaltyPoints);
+            await prisma.customerProfile.update({
+              where: { id: booking.customerProfileId },
+              data: { loyaltyTier: nextTier },
+            });
+          }
+        } catch (loyaltyErr) {
+          console.warn('Failed to award loyalty points:', loyaltyErr);
+        }
+      }
     }
 
     revalidateTag('analytics');

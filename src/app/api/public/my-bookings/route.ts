@@ -310,6 +310,10 @@ export async function GET(request: NextRequest) {
       {
         authenticated: true,
         user: userPayload,
+        loyalty: {
+          points: profile.loyaltyPoints ?? 0,
+          tier: profile.loyaltyTier ?? 'EXPLORER',
+        },
         bookings: formattedBookings,
         reservations: formattedReservations,
         pagination: { limit: pageSize, nextCursor, hasMore: nextCursor !== null },
