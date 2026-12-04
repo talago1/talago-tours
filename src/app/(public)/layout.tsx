@@ -6,6 +6,7 @@ import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
+import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import AffiliateTracker from '@/components/layout/AffiliateTracker';
 import FooterContent, { FooterBrandColumn } from '@/components/layout/FooterContent';
 
@@ -81,6 +82,10 @@ export default async function PublicRouteLayout({ children }: { children: React.
 
         {/* ─── Main Content ─── */}
         <main className="flex-1">{children}</main>
+
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
 
         <LiveChatWidget />
 
