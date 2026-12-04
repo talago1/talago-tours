@@ -504,9 +504,20 @@ export default function PublicTourCard({
                 </p>
                 <div className="flex items-baseline gap-1.5">
                   {price != null && price > 0 ? (
-                    <span className="text-xl font-black text-[#FFD700]">
-                      {formatPrice(price, { round: true })}
-                    </span>
+                    <>
+                      <span className="text-xl font-black text-[#FFD700]">
+                        {formatPrice(price, { round: true })}
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        {tour.vertical === 'STAY'
+                          ? '/ night'
+                          : tour.vertical === 'TRANSFER'
+                          ? '/ transfer'
+                          : tour.vertical === 'SERVICE'
+                          ? '/ service'
+                          : '/ person'}
+                      </span>
+                    </>
                   ) : (
                     <span className="text-sm font-bold text-amber-400">Price on request</span>
                   )}

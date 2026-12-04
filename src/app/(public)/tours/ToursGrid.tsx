@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowRight, LayoutGrid, Map as MapIcon } from 'lucide-react';
+import { ArrowRight, Columns2, LayoutGrid, Map as MapIcon } from 'lucide-react';
 import PublicTourCard, { type PublicTourCardData } from '@/components/tours/PublicTourCard';
 import type { MappableTour } from '@/components/tours/CatalogMapView';
 import { useLanguage } from '@/context/LanguageContext';
@@ -15,7 +15,7 @@ const PAGE_SIZE = 12;
 export default function ToursGrid({ tours }: { tours: MappableTour[] }) {
   const { dict } = useLanguage();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'split' | 'map'>('grid');
 
   // A new filter result set should start from the top again.
   useEffect(() => {
@@ -50,6 +50,18 @@ export default function ToursGrid({ tours }: { tours: MappableTour[] }) {
         </button>
         <button
           type="button"
+          onClick={() => setViewMode('split')}
+          className={`hidden lg:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            viewMode === 'split'
+              ? 'bg-[#00E5FF] text-[#070F1E]'
+              : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:text-white'
+          }`}
+        >
+          <Columns2 className="h-3.5 w-3.5" />
+          Split View
+        </button>
+        <button
+          type="button"
           onClick={() => setViewMode('map')}
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
             viewMode === 'map'
@@ -64,6 +76,17 @@ export default function ToursGrid({ tours }: { tours: MappableTour[] }) {
 
       {viewMode === 'map' ? (
         <CatalogMapView tours={tours} />
+      ) : viewMode === 'split' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {visible.map((tour, index) => (
+              <PublicTourCard key={tour.id} tour={tour as PublicTourCardData} priority={index === 0} />
+            ))}
+          </div>
+          <div className="sticky top-24">
+            <CatalogMapView tours={tours} />
+          </div>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {visible.map((tour, index) => (

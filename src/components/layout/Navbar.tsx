@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, User, Globe, LayoutDashboard, LogOut, ChevronDown, UserPlus, LogIn } from 'lucide-react';
@@ -66,7 +66,9 @@ export default function Navbar() {
           >
             {dict?.navbar?.home || 'Home'}
           </Link>
-          <NavLinks />
+          <Suspense fallback={null}>
+            <NavLinks />
+          </Suspense>
           <GlobalSearch />
           <NavActions />
         </nav>

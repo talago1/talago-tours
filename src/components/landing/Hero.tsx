@@ -145,6 +145,9 @@ export default function Hero({
   const [heroError, setHeroError] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeVertical, setActiveVertical] = useState<'ALL' | 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE'>('ALL');
+  const [searchDate, setSearchDate] = useState('');
+  const [checkOutDate, setCheckOutDate] = useState('');
+  const [guestCount, setGuestCount] = useState('2');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
@@ -165,6 +168,15 @@ export default function Hero({
     if (activeVertical !== 'ALL') params.set('vertical', activeVertical);
     const q = searchQuery.trim();
     if (q) params.set('search', q);
+    if (searchDate) {
+      params.set(activeVertical === 'STAY' ? 'checkIn' : 'date', searchDate);
+    }
+    if (activeVertical === 'STAY' && checkOutDate) {
+      params.set('checkOut', checkOutDate);
+    }
+    if (guestCount && Number(guestCount) > 0) {
+      params.set('guests', guestCount);
+    }
     const qs = params.toString();
     router.push(qs ? `/tours?${qs}` : '/tours');
   };
@@ -478,7 +490,7 @@ export default function Hero({
               </div>
               <form
                 onSubmit={handleSearch}
-                className="flex w-full items-center gap-0 rounded-2xl border border-white/15 bg-white/[0.08] shadow-2xl shadow-black/40 backdrop-blur-md focus-within:border-[#00E5FF]/60 focus-within:bg-white/[0.12] transition-all duration-300"
+                className="flex w-full flex-wrap sm:flex-nowrap items-center gap-0 rounded-2xl border border-white/15 bg-white/[0.08] shadow-2xl shadow-black/40 backdrop-blur-md focus-within:border-[#00E5FF]/60 focus-within:bg-white/[0.12] transition-all duration-300"
               >
                 <label htmlFor="hero-search" className="sr-only">Search experiences</label>
                 <span className="flex items-center pl-4 text-slate-400">
@@ -499,15 +511,49 @@ export default function Hero({
                   }}
                   placeholder={
                     activeVertical === 'STAY'
-                      ? 'Search villas, hotels, destinations...'
+                      ? 'Destination or villa...'
                       : activeVertical === 'TRANSFER'
-                      ? 'Search airport pickups, routes, cities...'
+                      ? 'Pickup airport, hotel or route...'
                       : activeVertical === 'SERVICE'
-                      ? 'Search photographers, concierge, services...'
-                      : (dict?.hero as any)?.searchPlaceholder || 'Search tours, stays, transfers, destinations…'
+                      ? 'Photographer, concierge, service...'
+                      : (dict?.hero as any)?.searchPlaceholder || 'Search tours, stays, transfers…'
                   }
-                  className="flex-1 bg-transparent py-3.5 pl-3 pr-2 text-sm text-white placeholder-slate-400 outline-none"
+                  className="min-w-0 flex-1 bg-transparent py-3.5 pl-3 pr-2 text-sm text-white placeholder-slate-400 outline-none"
                 />
+                <div className="hidden md:flex items-center gap-2 border-l border-white/15 px-3 py-1.5">
+                  <input
+                    type="date"
+                    aria-label={activeVertical === 'STAY' ? 'Check-in date' : 'Date'}
+                    value={searchDate}
+                    onChange={(e) => setSearchDate(e.target.value)}
+                    className="bg-transparent text-xs font-semibold text-slate-200 outline-none [color-scheme:dark]"
+                  />
+                  {activeVertical === 'STAY' && (
+                    <>
+                      <span className="text-slate-500 text-xs">→</span>
+                      <input
+                        type="date"
+                        aria-label="Check-out date"
+                        value={checkOutDate}
+                        onChange={(e) => setCheckOutDate(e.target.value)}
+                        className="bg-transparent text-xs font-semibold text-slate-200 outline-none [color-scheme:dark]"
+                      />
+                    </>
+                  )}
+                  {(activeVertical === 'EXPERIENCE' || activeVertical === 'STAY' || activeVertical === 'ALL') && (
+                    <select
+                      aria-label="Guests"
+                      value={guestCount}
+                      onChange={(e) => setGuestCount(e.target.value)}
+                      className="border-l border-white/15 bg-transparent pl-2 text-xs font-semibold text-slate-200 outline-none"
+                    >
+                      <option value="1" className="bg-[#0B1528]">1 Guest</option>
+                      <option value="2" className="bg-[#0B1528]">2 Guests</option>
+                      <option value="4" className="bg-[#0B1528]">4 Guests</option>
+                      <option value="6" className="bg-[#0B1528]">6+ Guests</option>
+                    </select>
+                  )}
+                </div>
                 <button
                   type="submit"
                   className="m-1.5 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] px-5 py-2.5 text-xs font-black uppercase tracking-[0.14em] text-[#070F1E] transition-all duration-200 hover:scale-[1.03] hover:shadow-md hover:shadow-[#00E5FF]/30 active:scale-95"
