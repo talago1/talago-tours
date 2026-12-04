@@ -39,5 +39,7 @@ export interface ApprovedReview {
   customerName: string;
   rating: number;
   comment: string;
+  photos?: string[];
+  helpfulCount?: number;
   createdAt: string;
 }

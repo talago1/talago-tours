@@ -93,6 +93,8 @@ const tourDetailSelect = {
       sourceUrl: true,
       reviewDate: true,
       status: true,
+      photos: true,
+      helpfulCount: true,
       createdAt: true,
     },
     orderBy: { createdAt: 'desc' as const },
@@ -288,6 +290,8 @@ export default async function TourDetailPage({ params }: Props) {
     country: (r as any).country ?? null,
     reviewDate: (r as any).reviewDate ?? null,
     status: r.status,
+    photos: Array.isArray((r as any).photos) ? (r as any).photos : [],
+    helpfulCount: typeof (r as any).helpfulCount === 'number' ? (r as any).helpfulCount : 0,
     createdAt: r.createdAt,
   }));
 
@@ -311,6 +315,8 @@ export default async function TourDetailPage({ params }: Props) {
     customerName: r.customerName,
     rating: r.rating ?? 5,
     comment: r.comment,
+    photos: r.photos,
+    helpfulCount: r.helpfulCount,
     createdAt: r.reviewDate
       ? new Date(r.reviewDate).toISOString()
       : r.createdAt

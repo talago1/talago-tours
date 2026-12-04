@@ -150,7 +150,7 @@ interface TourData {
 
 interface ReviewsData {
   distribution: { star: number; count: number; percentage: number }[];
-  reviews: { id: string; customerName: string; rating: number; comment: string; createdAt: string }[];
+  reviews: { id: string; customerName: string; rating: number; comment: string; photos?: string[]; helpfulCount?: number; createdAt: string }[];
   ratingAverage: number;
   ratingCount: number;
 }
@@ -1223,6 +1223,28 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
   }, [selectedDate, tour.id]);
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [helpfulVotedIds, setHelpfulVotedIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('talago_helpful_reviews');
+      if (saved) setHelpfulVotedIds(JSON.parse(saved));
+    } catch { /* ignore */ }
+  }, []);
+
+  const handleHelpfulVote = async (reviewId: string) => {
+    if (helpfulVotedIds[reviewId]) return;
+    const next = { ...helpfulVotedIds, [reviewId]: true };
+    setHelpfulVotedIds(next);
+    try {
+      localStorage.setItem('talago_helpful_reviews', JSON.stringify(next));
+      await fetch('/api/public/reviews/helpful', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewId }),
+      });
+    } catch { /* non-blocking */ }
+  };
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [resumeData, setResumeData] = useState<{
@@ -2231,6 +2253,34 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
                           {review.comment && (
                             <p className="mt-3 text-sm leading-7 text-slate-300">&ldquo;{review.comment}&rdquo;</p>
                           )}
+                          {Array.isArray(review.photos) && review.photos.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {review.photos.slice(0, 4).map((photoUrl, idx) => (
+                                <img
+                                  key={idx}
+                                  src={photoUrl}
+                                  alt={`Review photo ${idx + 1}`}
+                                  loading="lazy"
+                                  className="h-16 w-16 rounded-xl border border-white/10 object-cover"
+                                />
+                              ))}
+                            </div>
+                          )}
+                          <div className="mt-3 flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleHelpfulVote(review.id)}
+                              disabled={Boolean(helpfulVotedIds[review.id])}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                                helpfulVotedIds[review.id]
+                                  ? 'border-[#00E5FF]/40 bg-[#00E5FF]/10 text-[#00E5FF]'
+                                  : 'border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white'
+                              }`}
+                            >
+                              <span>Helpful</span>
+                              <span>({(review.helpfulCount ?? 0) + (helpfulVotedIds[review.id] ? 1 : 0)})</span>
+                            </button>
+                          </div>
                         </article>
                       ))}
                     </div>

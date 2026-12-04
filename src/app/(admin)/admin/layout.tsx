@@ -18,6 +18,7 @@ import {
   LogOut,
   Image as ImageIcon,
   Users,
+  HelpCircle,
 } from 'lucide-react';
 import AdminNotificationCenter from '@/components/admin/AdminNotificationCenter';
 
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { href: '/admin/marketplace', label: 'Marketplace & Payouts', icon: Users },
   { href: '/admin/blog', label: 'Blog & Articles', icon: BookOpen },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
+  { href: '/admin/questions', label: 'Listing Q&A', icon: HelpCircle },
   { href: '/admin/notifications', label: 'Notifications', icon: Bell },
   { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
