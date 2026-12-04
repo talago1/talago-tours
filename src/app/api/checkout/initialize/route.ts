@@ -611,6 +611,7 @@ export async function POST(request: NextRequest) {
         amountPaidOnline,
         amountDueOnArrival,
         promoCodeId: promoCodeId || null,
+        affiliateCode: request.cookies.get('talago_ref')?.value?.trim().toUpperCase().slice(0, 16) || null,
         customerProfileId: profile.id,
         whatsappOptIn: formData.whatsappOptIn !== undefined ? Boolean(formData.whatsappOptIn) : true,
         status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? BookingStatus.CONFIRMED : BookingStatus.PENDING,

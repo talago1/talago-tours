@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
+import AffiliateTracker from '@/components/layout/AffiliateTracker';
 import FooterContent, { FooterBrandColumn } from '@/components/layout/FooterContent';
 
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
@@ -71,6 +73,9 @@ export default async function PublicRouteLayout({ children }: { children: React.
   return (
     <AuthProvider>
       <div className="flex min-h-screen flex-col bg-[#070F1E] text-[#F8FAFC]">
+        <Suspense fallback={null}>
+          <AffiliateTracker />
+        </Suspense>
         {/* ─── Sticky Glassmorphism Navbar ─── */}
         <Navbar />
 

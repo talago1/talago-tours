@@ -56,6 +56,8 @@ export default function FooterContent() {
       icon: Globe,
       links: [
         { label: dict.navbar?.aboutUs || 'About Us', href: '/about' },
+        { label: 'Supplier & Host Portal', href: '/supplier' },
+        { label: 'Travel Agent & Affiliates', href: '/affiliate' },
         { label: dict.footer?.safetyPolicies || 'Safety & Standards', href: '/safety-policies' },
         { label: 'Concierge Help', href: '/concierge-help' },
         { label: dict.footer?.flexibleProtection || 'Flexible Protection', href: '/flexible-protection' },

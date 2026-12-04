@@ -29,6 +29,7 @@ const NAV_ITEMS = [
   { href: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
   { href: '/admin/content', label: 'Content Studio', icon: BookOpen },
   { href: '/admin/partners', label: 'Partners', icon: Users },
+  { href: '/admin/marketplace', label: 'Marketplace & Payouts', icon: Users },
   { href: '/admin/blog', label: 'Blog & Articles', icon: BookOpen },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
   { href: '/admin/notifications', label: 'Notifications', icon: Bell },
