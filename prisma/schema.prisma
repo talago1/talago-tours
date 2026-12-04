@@ -937,6 +937,8 @@ model SupplierProfile {
   website              String?
   verificationStatus   VerificationStatus @default(PENDING)
   isSuperhost          Boolean            @default(false)
+  verificationDocs     String[]           @default([])
+  verificationNotes    String?            @db.Text
   commissionRate       Float?             // Overrides global default platform fee %
   payoutMethod         String?            // BANK_TRANSFER, PAYPAL, WISE, PAYONEER
   payoutDetails        Json?
@@ -944,8 +946,9 @@ model SupplierProfile {
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
-  tours   Tour[]
-  payouts PayoutRequest[]
+  tours          Tour[]
+  payouts        PayoutRequest[]
+  inquiryThreads PreBookingThread[]
 
   @@index([verificationStatus])
   @@index([countryCode])
@@ -1028,6 +1031,39 @@ model ListingQuestion {
 
   @@index([tourId, isPublic])
   @@map("listing_questions")
+}
+
+model PreBookingThread {
+  id                String   @id @default(cuid())
+  tourId            String
+  supplierId        String?
+  customerProfileId String?
+  travelerName      String   @default("Traveler")
+  travelerEmail     String?
+  lastMessageAt     DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  supplier SupplierProfile?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  messages PreBookingMessage[]
+
+  @@index([tourId])
+  @@index([supplierId, lastMessageAt])
+  @@index([customerProfileId])
+  @@map("pre_booking_threads")
+}
+
+model PreBookingMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  sender    String   // TRAVELER | HOST | ADMIN
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  thread PreBookingThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@map("pre_booking_messages")
 }
 
 

@@ -56,6 +56,9 @@ const WriteReviewModal = dynamic(() => import('@/components/modals/WriteReviewMo
 const ListingQASection = dynamic(() => import('@/components/tours/ListingQASection'), {
   ssr: false,
 });
+const MessageHostModal = dynamic(() => import('@/components/modals/MessageHostModal'), {
+  ssr: false,
+});
 import type { PublicTour } from '@/types/publicTour';
 import { useTripCart } from '@/context/TripCartContext';
 import { useRouter } from 'next/navigation';
@@ -712,6 +715,7 @@ function InPageBookingSection({
   onBook,
   onAddToCart,
   onAsk,
+  onMessageHost,
   pricePerAdult,
   effectiveChildPrice,
   effectiveInfantPrice,
@@ -742,6 +746,7 @@ function InPageBookingSection({
   onBook: () => void;
   onAddToCart: () => void;
   onAsk: () => void;
+  onMessageHost: () => void;
   pricePerAdult: number;
   effectiveChildPrice: number | null;
   effectiveInfantPrice: number | null;
@@ -1164,6 +1169,14 @@ function InPageBookingSection({
         </button>
         <button
           type="button"
+          onClick={onMessageHost}
+          className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-4 text-xs font-bold text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-[#00E5FF] sm:w-auto"
+        >
+          <MessageSquare className="h-4 w-4 text-[#00E5FF]" />
+          <span>Message Host</span>
+        </button>
+        <button
+          type="button"
           onClick={onAsk}
           className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-4 text-xs font-bold text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-[#00E5FF] sm:w-auto"
         >
@@ -1273,6 +1286,7 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
     } catch { /* non-blocking */ }
   };
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
+  const [hostMsgOpen, setHostMsgOpen] = useState(false);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [resumeData, setResumeData] = useState<{
     leadId: string;
@@ -2139,6 +2153,7 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
                 openCart();
               }}
               onAsk={() => setQuestionModalOpen(true)}
+              onMessageHost={() => setHostMsgOpen(true)}
               pricePerAdult={pricePerAdult}
               effectiveChildPrice={effectiveChildPrice}
               effectiveInfantPrice={effectiveInfantPrice}
@@ -2492,6 +2507,13 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
         isOpen={questionModalOpen}
         onClose={() => setQuestionModalOpen(false)}
         initialDate={selectedDate}
+      />
+
+      <MessageHostModal
+        tourId={tour.id}
+        tourTitle={localizedTitle}
+        isOpen={hostMsgOpen}
+        onClose={() => setHostMsgOpen(false)}
       />
 
       {/* Write a Review Modal */}

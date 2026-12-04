@@ -34,11 +34,18 @@ export default function SupplierPortalPage() {
   const [requestingPayout, setRequestingPayout] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'listings' | 'bookings' | 'payouts'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'listings' | 'bookings' | 'inquiries' | 'kyc' | 'payouts'>('overview');
 
   const [profile, setProfile] = useState<any>(null);
   const [bookings, setBookings] = useState<any[]>([]);
   const [summary, setSummary] = useState<SupplierSummary | null>(null);
+  const [inquiries, setInquiries] = useState<any[]>([]);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [sendingReplyId, setSendingReplyId] = useState<string | null>(null);
+  const [kycDocs, setKycDocs] = useState<string[]>([]);
+  const [kycNotes, setKycNotes] = useState('');
+  const [uploadingKyc, setUploadingKyc] = useState(false);
+  const [savingKyc, setSavingKyc] = useState(false);
 
   const [form, setForm] = useState({
     companyName: '',
@@ -62,6 +69,14 @@ export default function SupplierPortalPage() {
         setBookings(data.bookings || []);
         setSummary(data.summary);
         if (data.profile) {
+          setKycDocs(Array.isArray(data.profile.verificationDocs) ? data.profile.verificationDocs : []);
+          setKycNotes(data.profile.verificationNotes || '');
+          fetch('/api/supplier/inquiries', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.threads) setInquiries(d.threads);
+            })
+            .catch(() => {});
           setForm({
             companyName: data.profile.companyName || '',
             businessType: data.profile.businessType || 'TOUR_OPERATOR',
@@ -431,6 +446,8 @@ export default function SupplierPortalPage() {
                       ? 'Manifests & Bookings'
                       : 'Bookings',
                 },
+                { id: 'inquiries', label: `Inquiries (${inquiries.length})` },
+                { id: 'kyc', label: 'Verification & KYC' },
                 { id: 'payouts', label: 'Payouts' },
               ] as const).map((t) => (
                 <button
@@ -545,6 +562,177 @@ export default function SupplierPortalPage() {
                     ))}
                   </div>
                 )}
+              </div>
+            )}
+
+            {activeTab === 'inquiries' && (
+              <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 space-y-4">
+                {inquiries.length === 0 ? (
+                  <div className="py-10 text-center text-sm text-slate-400">
+                    No pre-booking traveler inquiries yet.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {inquiries.map((thread: any) => (
+                      <div key={thread.id} className="rounded-2xl border border-white/10 bg-[#070F1E] p-4 space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-white">{thread.travelerName}</span>
+                          <span className="text-slate-500">{new Date(thread.lastMessageAt).toLocaleString()}</span>
+                        </div>
+                        <div className="space-y-2 max-h-48 overflow-y-auto">
+                          {(thread.messages || []).map((m: any) => (
+                            <div
+                              key={m.id}
+                              className={`rounded-xl px-3 py-2 text-xs max-w-[85%] ${
+                                m.sender === 'HOST'
+                                  ? 'ml-auto bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/25'
+                                  : 'mr-auto bg-white/5 text-slate-200'
+                              }`}
+                            >
+                              {m.body}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={replyDrafts[thread.id] || ''}
+                            onChange={(e) => setReplyDrafts((prev) => ({ ...prev, [thread.id]: e.target.value }))}
+                            placeholder="Reply to traveler..."
+                            className="flex-1 rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
+                          />
+                          <button
+                            type="button"
+                            disabled={sendingReplyId === thread.id || !(replyDrafts[thread.id] || '').trim()}
+                            onClick={async () => {
+                              setSendingReplyId(thread.id);
+                              try {
+                                const res = await fetch('/api/supplier/inquiries', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ threadId: thread.id, message: replyDrafts[thread.id] }),
+                                });
+                                if (res.ok) {
+                                  const d = await res.json();
+                                  setInquiries((prev) => prev.map((t) => (t.id === thread.id ? d.thread : t)));
+                                  setReplyDrafts((prev) => ({ ...prev, [thread.id]: '' }));
+                                }
+                              } finally {
+                                setSendingReplyId(null);
+                              }
+                            }}
+                            className="rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#070F1E] disabled:opacity-50"
+                          >
+                            Send Reply
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'kyc' && (
+              <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-black text-white">Partner Identity &amp; Business Verification (KYC)</h3>
+                    <p className="text-xs text-slate-400">
+                      Upload business registration, tourism license, or host ID to earn the Verified Partner badge.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-bold text-[#00E5FF]">
+                    Status: {profile.verificationStatus}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="cursor-pointer rounded-xl border border-dashed border-[#00E5FF]/40 bg-[#00E5FF]/10 px-4 py-2.5 text-xs font-bold text-[#00E5FF] hover:bg-[#00E5FF]/20">
+                    {uploadingKyc ? 'Uploading...' : '+ Upload Document (Image / PDF)'}
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      disabled={uploadingKyc}
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingKyc(true);
+                        try {
+                          const signRes = await fetch('/api/media/sign-upload', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename: file.name, contentType: file.type || 'image/jpeg' }),
+                          });
+                          if (signRes.ok) {
+                            const { signedUrl, publicUrl } = await signRes.json();
+                            if (signedUrl && publicUrl) {
+                              const putRes = await fetch(signedUrl, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': file.type || 'image/jpeg' },
+                                body: file,
+                              });
+                              if (putRes.ok) setKycDocs((prev) => [...prev, publicUrl].slice(0, 5));
+                            }
+                          }
+                        } finally {
+                          setUploadingKyc(false);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {kycDocs.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {kycDocs.map((url, idx) => (
+                      <div key={idx} className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs">
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#00E5FF] hover:underline">
+                          Document #{idx + 1}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setKycDocs((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-rose-400 hover:text-rose-300 font-bold"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <textarea
+                  rows={2}
+                  value={kycNotes}
+                  onChange={(e) => setKycNotes(e.target.value)}
+                  placeholder="License number, registration notes for Talago Trust & Safety team..."
+                  className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#00E5FF]"
+                />
+
+                <button
+                  type="button"
+                  disabled={savingKyc}
+                  onClick={async () => {
+                    setSavingKyc(true);
+                    setSuccessMsg(null);
+                    try {
+                      const res = await fetch('/api/supplier/kyc', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ verificationDocs: kycDocs, verificationNotes: kycNotes }),
+                      });
+                      if (res.ok) setSuccessMsg('Verification documents submitted for Admin review.');
+                    } finally {
+                      setSavingKyc(false);
+                    }
+                  }}
+                  className="rounded-xl bg-[#00E5FF] px-5 py-2.5 text-xs font-black text-[#070F1E] disabled:opacity-50"
+                >
+                  {savingKyc ? 'Saving...' : 'Submit KYC Documents'}
+                </button>
               </div>
             )}
 

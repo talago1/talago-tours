@@ -199,6 +199,21 @@ export default function AdminMarketplacePage() {
                         <p className="text-slate-400">
                           {s.businessType} · {s.city || '—'}, {s.countryCode} · {s.contactEmail} · {s._count?.tours ?? 0} listings
                         </p>
+                        {Array.isArray(s.verificationDocs) && s.verificationDocs.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-2">
+                            {s.verificationDocs.map((docUrl: string, idx: number) => (
+                              <a
+                                key={idx}
+                                href={docUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-md border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#00E5FF] hover:underline"
+                              >
+                                KYC Doc #{idx + 1}
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-bold text-[#00E5FF]">
