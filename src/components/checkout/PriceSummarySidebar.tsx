@@ -7,6 +7,7 @@ import type { PromoDiscount } from '@/utils/promo';
 import { Ticket, Percent, Sparkles } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
+import { calculateEarnedPoints } from '@/lib/loyalty';
 
 interface PriceSummarySidebarProps {
   tourTitle: string;
@@ -261,6 +262,12 @@ export default function PriceSummarySidebar({
               <p className="text-3xl font-black text-white">{formatPrice(grandTotal)}</p>
             </div>
           </div>
+          {grandTotal > 0 && (
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#00E5FF]/20 bg-[#00E5FF]/10 px-3 py-2 text-xs">
+              <span className="font-semibold text-[#00E5FF]">Talago Loyalty Reward</span>
+              <span className="font-black text-white">+{calculateEarnedPoints(grandTotal).toLocaleString()} pts</span>
+            </div>
+          )}
         </div>
 
         {/* Selected Payment Scheme in Summary */}

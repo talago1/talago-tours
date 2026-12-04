@@ -67,6 +67,10 @@ interface CatalogPageProps {
     rating?: string;
     maxPrice?: string;
     pickup?: string;
+    date?: string;
+    checkIn?: string;
+    checkOut?: string;
+    guests?: string;
   };
 }
 
@@ -119,6 +123,27 @@ async function CatalogContent({ searchParams: filters }: { searchParams: Catalog
   // Faceted hotel pickup inclusion
   if (filters.pickup === 'true' || filters.pickup === '1') {
     where.hotelPickupIncluded = true;
+  }
+
+  // Live guest capacity & calendar availability filtering
+  if (filters.guests) {
+    const guestsNum = parseInt(filters.guests, 10);
+    if (!isNaN(guestsNum) && guestsNum > 0) {
+      where.maxCapacity = { gte: guestsNum };
+    }
+  }
+
+  const targetDateStr = filters.checkIn || filters.date;
+  if (targetDateStr && /^\d{4}-\d{2}-\d{2}$/.test(targetDateStr)) {
+    const targetDate = new Date(`${targetDateStr}T00:00:00.000Z`);
+    if (!isNaN(targetDate.getTime())) {
+      where.availability = {
+        none: {
+          date: targetDate,
+          status: { in: ['SOLD_OUT', 'CLOSED'] },
+        },
+      };
+    }
   }
 
   const [{ totalCount, destinations }, allTours] = await Promise.all([
