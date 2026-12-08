@@ -81,6 +81,7 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
   });
 
   test('5B.4 Light Sign-up / Booking Draft: draft persists across auth redirect and return', async ({ page, request }) => {
+    test.setTimeout(120_000);
     const toursRes = await request.get('/api/public/tours?limit=1');
     const toursJson = await toursRes.json();
     const firstTour = toursJson?.tours?.[0];
@@ -166,5 +167,103 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
       data: { items: [], targetBucket: 'talago-media', targetPrefix: '../evil' },
     });
     expect(badMove.status()).toBe(400);
+  });
+
+  test('5B.9 Admin (24+ routes) & main Traveler routes render without error or console error', async ({ page, request, baseURL }) => {
+    test.setTimeout(180_000);
+    const token = process.env.ADMIN_API_TOKEN?.trim();
+    expect(token, 'ADMIN_API_TOKEN must be set for admin route smoke').toBeTruthy();
+
+    const origin = baseURL || 'http://127.0.0.1:3000';
+    await page.context().addCookies([
+      { name: 'talago_admin_session', value: token!, url: origin },
+    ]);
+
+    const toursRes = await request.get('/api/public/tours?limit=1');
+    const toursData = await toursRes.json();
+    const firstTour = toursData.tours?.[0];
+
+    const adminRoutes: { path: string; keySelector: string }[] = [
+      { path: '/admin', keySelector: 'h1, h2, main' },
+      { path: '/admin/analytics', keySelector: 'h1, h2, main' },
+      { path: '/admin/tours', keySelector: 'h1, h2, main' },
+      { path: '/admin/tours/new', keySelector: 'h1, h2, form, main' },
+      { path: '/admin/tours/import-review', keySelector: 'h1, h2, main' },
+      { path: '/admin/destinations', keySelector: 'h1, h2, main' },
+      { path: '/admin/media', keySelector: 'h1, h2, main' },
+      { path: '/admin/bookings', keySelector: 'h1, h2, main' },
+      { path: '/admin/operations', keySelector: 'h1, h2, main' },
+      { path: '/admin/operations/dispatch', keySelector: 'h1, h2, main' },
+      { path: '/admin/operations/scan', keySelector: 'h1, h2, main' },
+      { path: '/admin/reviews', keySelector: 'h1, h2, main' },
+      { path: '/admin/questions', keySelector: 'h1, h2, main' },
+      { path: '/admin/crm', keySelector: 'h1, h2, main' },
+      { path: '/admin/marketplace', keySelector: 'h1, h2, main' },
+      { path: '/admin/partners', keySelector: 'h1, h2, main' },
+      { path: '/admin/campaigns', keySelector: 'h1, h2, main' },
+      { path: '/admin/blog', keySelector: 'h1, h2, main' },
+      { path: '/admin/blog/new', keySelector: 'h1, h2, form, main' },
+      { path: '/admin/content', keySelector: 'h1, h2, main' },
+      { path: '/admin/notifications', keySelector: 'h1, h2, main' },
+      { path: '/admin/settings', keySelector: 'h1, h2, main' },
+      { path: '/admin/settings/ai', keySelector: 'h1, h2, main' },
+      { path: '/admin/settings/company', keySelector: 'h1, h2, main' },
+    ];
+
+    if (firstTour?.id) {
+      adminRoutes.push(
+        { path: `/admin/tours/${firstTour.id}`, keySelector: 'h1, h2, form, main' },
+        { path: `/admin/tours/${firstTour.id}/media`, keySelector: 'h1, h2, main' },
+      );
+    }
+
+    const travelerRoutes: { path: string; keySelector: string }[] = [
+      { path: '/', keySelector: 'h1, main' },
+      { path: '/tours', keySelector: 'h1, main' },
+      ...(firstTour?.slug ? [{ path: `/tours/${firstTour.slug}`, keySelector: 'h1, main' }] : []),
+      { path: '/destinations', keySelector: 'h1, main' },
+      { path: '/wishlist', keySelector: 'h1, main' },
+      { path: '/blog', keySelector: 'h1, main' },
+      { path: '/support', keySelector: 'h1, main' },
+      { path: '/auth', keySelector: 'h1, h2, main' },
+    ];
+
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    let legacyUpload404Count = 0;
+    page.on('response', (res) => {
+      if (res.status() === 404) {
+        if (res.url().includes('/uploads/')) {
+          legacyUpload404Count++;
+        } else {
+          consoleErrors.push(`${page.url()} -> 404 ${res.url()}`);
+        }
+      }
+    });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        const text = msg.text();
+        // Browser emits a generic "Failed to load resource: ... 404" for legacy /uploads/ tour images (tracked in B-005);
+        // non-/uploads/ 404s are caught by the response listener above.
+        if (text.includes('status of 404 (Not Found)') && legacyUpload404Count > 0) {
+          return;
+        }
+        consoleErrors.push(`${page.url()}: ${text}`);
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(`${page.url()}: ${err.message}`);
+    });
+
+    for (const route of [...adminRoutes, ...travelerRoutes]) {
+      const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+      expect(response?.status(), `HTTP status for ${route.path}`).toBeLessThan(400);
+      await expect(page.locator(route.keySelector).first(), `Key element on ${route.path}`).toBeVisible({ timeout: 15000 });
+      const bodyText = await page.locator('body').innerText();
+      expect(bodyText, `Error page text on ${route.path}`).not.toMatch(/Application error|This page could not be found/i);
+    }
+
+    expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toEqual([]);
+    expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
   });
 });

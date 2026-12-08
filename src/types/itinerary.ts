@@ -126,6 +126,6 @@ export function createEmptyMilestone(): ItineraryMilestone {
   };
 }
 
-export function createLocalizedMilestoneTitle(): LocalizedMilestoneTitle {
+function createLocalizedMilestoneTitle(): LocalizedMilestoneTitle {
   return { en: '', de: '', ru: '', fr: '', it: '', pl: '', es: '', uk: '' };
 }

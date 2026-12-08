@@ -62,7 +62,7 @@ export function getLocalizedValue<T = unknown>(
  * Convenience for the common `translations[lang].title || translations.en.title`
  * pattern used across client components.
  */
-export function localizeField(
+function localizeField(
   translations: unknown,
   lang: LanguageCode,
   key: string,

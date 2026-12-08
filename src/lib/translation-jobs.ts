@@ -107,7 +107,7 @@ export async function getTranslationJob(
 /**
  * Pauses an active translation job.
  */
-export async function pauseTranslationJob(jobId: string): Promise<JobProgressResponse> {
+async function pauseTranslationJob(jobId: string): Promise<JobProgressResponse> {
   const updated = await prisma.translationJob.update({
     where: { id: jobId },
     data: { status: 'PAUSED' },

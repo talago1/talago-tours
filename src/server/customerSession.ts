@@ -53,7 +53,7 @@ export function setServerSessionCookies(
  * Used during cross-site redirects (e.g. Telegram OAuth) so the destination page
  * can execute a 100% same-origin first-party sync and hydrate client state.
  */
-export async function createAuthTicket(payload: {
+async function createAuthTicket(payload: {
   accessToken: string;
   refreshToken?: string | null;
   userId?: string | null;
@@ -77,7 +77,7 @@ export async function createAuthTicket(payload: {
 /**
  * Consumes a one-time handoff ticket. Deletes it immediately to enforce single-use.
  */
-export async function consumeAuthTicket(ticket: string): Promise<{
+async function consumeAuthTicket(ticket: string): Promise<{
   accessToken: string;
   refreshToken: string | null;
   userId: string | null;

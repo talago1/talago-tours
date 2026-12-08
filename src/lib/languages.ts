@@ -45,7 +45,7 @@ export async function saveManagedLanguages(languages: ManagedLanguage[]): Promis
 /**
  * Get active translation languages (not source, translation enabled, active).
  */
-export async function getActiveTranslationLanguages(): Promise<ManagedLanguage[]> {
+async function getActiveTranslationLanguages(): Promise<ManagedLanguage[]> {
   const all = await getManagedLanguages();
   return all.filter((l) => !l.isSource && l.includeInTranslations && l.isActive);
 }

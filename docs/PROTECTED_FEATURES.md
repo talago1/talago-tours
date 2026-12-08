@@ -108,7 +108,7 @@
   - `src/app/api/notifications/templates/route.ts`, `src/app/api/notifications/templates/[id]/route.ts`
   - `src/app/api/notifications/logs/route.ts`
   - `src/app/api/notifications/abandoned-recovery/route.ts`, `post-tour-reviews/route.ts`, `daily-cron/route.ts`
-- **Core Utils:** `src/utils/notificationDispatcher.ts`, `src/utils/whatsappNotifications.ts`, `src/lib/email.ts`
+- **Core Utils:** `src/utils/notificationDispatcher.ts` (includes `sendWhatsApp` via Green API), `src/lib/email.ts`
 - **DB Models & Settings Keys:** `NotificationLog`, `SystemSetting` key `'notifications'`
 - **Env Vars:** `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `EMAIL_PROVIDER`, `GREEN_API_ID`, `GREEN_API_TOKEN`, `TELEGRAM_BOT_TOKEN`
 - **Smoke Test:** `e2e/protected-features-smoke.spec.ts` (`5B.6 Notifications & templates API`).
@@ -119,8 +119,8 @@
 ### 5B.8 Media Gallery with Folders
 - **Status:** FOUND (Flat folders today; nested folders + usage blocking + focal point planned in P1/P2)
 - **Entry Points (UI):**
-  - `src/app/(admin)/admin/media/page.tsx` (`/admin/media`)
-  - `src/components/admin/MediaManager.tsx`, `MediaOrganizer.tsx`, `MediaLibraryModal.tsx`, `MediaCard.tsx`, `MediaUploader.tsx`, `GlobalAssetStudio.tsx`
+  - `src/app/(admin)/admin/media/page.tsx` (`/admin/media` — implements folders, upload, and move UI directly)
+  - `src/components/admin/MediaOrganizer.tsx`, `MediaLibraryModal.tsx`, `MediaCard.tsx`, `GlobalAssetStudio.tsx`
 - **Entry Points (API):**
   - `src/app/api/admin/media/route.ts`, `src/app/api/admin/media/[id]/route.ts`
   - `src/app/api/admin/media/folders/route.ts`, `move/route.ts`, `reorder/route.ts`

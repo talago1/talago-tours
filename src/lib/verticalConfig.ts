@@ -338,7 +338,7 @@ export function getVerticalSteps(vertical: ListingVertical = 'EXPERIENCE'): Prim
   return PRIMARY_TOUR_STEPS;
 }
 
-export function isSectionRelevantForVertical(
+function isSectionRelevantForVertical(
   sectionId: TourEditorSectionId,
   vertical: ListingVertical = 'EXPERIENCE'
 ): boolean {

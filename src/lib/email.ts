@@ -200,7 +200,7 @@ export interface AdminReplyEmailData {
   replyUrl: string;
 }
 
-export async function sendAdminReplyEmail(
+async function sendAdminReplyEmail(
   to: string,
   data: AdminReplyEmailData,
 ): Promise<SendEmailResult> {

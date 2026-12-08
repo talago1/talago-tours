@@ -8,7 +8,7 @@ export { normalizePhoneForWhatsApp, buildWhatsAppLink };
  * Validates whether a string is a potentially valid international phone number.
  * Must contain 8 to 15 digits.
  */
-export function isValidInternationalPhone(phone: string): boolean {
+function isValidInternationalPhone(phone: string): boolean {
   const digits = normalizePhoneForWhatsApp(phone);
   return digits.length >= 8 && digits.length <= 15;
 }

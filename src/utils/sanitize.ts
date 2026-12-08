@@ -207,7 +207,7 @@ export function sanitizePhone(val: unknown): string {
  * Generates phone search variants for matching bookings across country codes,
  * local format (e.g. Egypt 01x vs 201x vs +201x), and significant digit suffixes.
  */
-export function getPhoneSearchVariants(rawPhone: unknown): string[] {
+function getPhoneSearchVariants(rawPhone: unknown): string[] {
   if (!rawPhone) return [];
   const digits = String(rawPhone).replace(/[^\d]/g, '');
   if (digits.length < 7) return [];

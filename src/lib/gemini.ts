@@ -84,11 +84,11 @@ function markExhausted(poolKey: PoolKey) {
 // Public helpers (backward-compatible)
 // ---------------------------------------------------------------------------
 
-export function getGeminiApiKey(): string | null {
+function getGeminiApiKey(): string | null {
   return getPool()[0]?.key ?? null;
 }
 
-export function isGeminiConfigured(): boolean {
+function isGeminiConfigured(): boolean {
   return getPool().length > 0;
 }
 
@@ -323,7 +323,7 @@ Return only the revised text paragraph. Do not include markdown fences, quotes, 
   return result.replace(/^["']|["']$/g, '').trim();
 }
 
-export async function translateTourContent(
+async function translateTourContent(
   source: TourTranslationPayload,
   targetLangs: SupportedLanguage[] = ['de', 'ru', 'fr', 'it', 'pl', 'es', 'uk'],
 ): Promise<Record<SupportedLanguage, Partial<TourTranslationPayload>>> {

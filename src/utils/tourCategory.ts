@@ -31,7 +31,7 @@ CATEGORY_FILTER_MAP.SEA = [
   'snorkeling', 'snorkelling', 'diving', 'scuba', 'boat_trip', 'boat trip', 'adventure', 'city',
 ];
 
-export const TOUR_CATEGORY_FILTERS = CATEGORY_FILTER_MAP;
+const TOUR_CATEGORY_FILTERS = CATEGORY_FILTER_MAP;
 /**
  * Resolves a `?type=` / `?category=` value into the DB categories it covers.
  * Returns undefined for unknown values so callers can skip the clause rather
@@ -46,7 +46,7 @@ export function resolveCategoryFilter(raw: string | undefined): string[] | undef
  * Maps a coarse homepage tab (Sea / Safari / Cultural / Spa / Entertainment)
  * onto the canonical filter keys it should query with.
  */
-export const COARSE_CATEGORY_FILTERS: Record<string, string> = {
+const COARSE_CATEGORY_FILTERS: Record<string, string> = {
   Sea: 'SEA',
   Safari: 'SAFARI',
   Cultural: 'CULTURAL',
@@ -73,7 +73,7 @@ export function normalizeCategory(cat: string | null | undefined): TourCategoryG
 }
 
 /** True when the raw DB category belongs to the given coarse group. */
-export function categoryMatchesGroup(cat: string | null | undefined, group: string): boolean {
+function categoryMatchesGroup(cat: string | null | undefined, group: string): boolean {
   return normalizeCategory(cat) === group;
 }
 

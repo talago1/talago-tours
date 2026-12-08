@@ -160,7 +160,7 @@ export async function sendBrevoCampaignNow(campaignId: number): Promise<void> {
 /**
  * Add or sync a contact to Brevo contacts list
  */
-export async function syncBrevoContact(email: string, listIds?: number[], attributes?: Record<string, any>): Promise<void> {
+async function syncBrevoContact(email: string, listIds?: number[], attributes?: Record<string, any>): Promise<void> {
   const payload = {
     email,
     ...(listIds && listIds.length > 0 ? { listIds } : {}),

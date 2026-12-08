@@ -239,7 +239,7 @@ async function adoptBookingIds(
 }
 
 /** Link one booking after the customer proves reference + the same phone. */
-export async function claimBookingForProfile(
+async function claimBookingForProfile(
   profileId: string,
   bookingId: string,
   phone: string,

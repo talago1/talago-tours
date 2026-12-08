@@ -15,7 +15,7 @@
     "db:seed": "node scripts/seed_comprehensive_catalog.js",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npx tsc --noEmit && npm run lint && node scripts/check-banned.mjs && npx knip --include files,dependencies && node scripts/check-i18n.mjs && npm run test:unit && npm run build && npx playwright test e2e/protected-features-smoke.spec.ts --project=chromium"
+    "check": "npx tsc --noEmit && npm run lint && node scripts/check-banned.mjs && npx knip --include files,dependencies,exports && node scripts/check-i18n.mjs && npm run test:unit && npm run build && npx playwright test e2e/protected-features-smoke.spec.ts --project=chromium"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

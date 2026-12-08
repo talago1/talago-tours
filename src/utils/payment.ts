@@ -12,6 +12,6 @@ export function getDefaultProvider(): PaymentProvider {
   return 'PAYMOB';
 }
 
-export async function createPaymentIntent(amount: number, currency: string) {
+async function createPaymentIntent(amount: number, currency: string) {
   return { clientSecret: null, error: 'Payment system not configured' };
 }

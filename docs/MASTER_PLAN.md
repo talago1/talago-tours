@@ -55,6 +55,16 @@ the changelog (before/after).
 
 Goal: the new schema, domain modules, auth, and design system that everything else sits on.
 
+**Run P1 as five sub-steps. Each ends with `npm run check` green and a STOP for owner review.**
+- **P1a** Schema v2: clean baseline migration, seed from `prisma/seed/raw/`, switch from
+  `db push` to `prisma migrate`.
+- **P1b** Domain modules: `pricing`, `availability`, `booking`, `payments` with unit tests.
+- **P1c** `identity`, `ai`, `messaging`, `notifications` (move existing protected features
+  onto the new modules without losing behavior).
+- **P1d** Content runtime: loader, `t()` chain, wrappers, block registry, theme/motion
+  settings, `no-literal-string` rule (enabled per app as each is rebuilt).
+- **P1e** Design system primitives, `/dev/ui` showcase, `ar` + RTL, i18n parity.
+
 **Schema v2 (clean baseline migration + seed):**
 - [ ] `Listing` (vertical enum, status, slug, i18n content table, badges as data),
       `ListingVariant`, `Destination` (Country → Region → City → Area, lat/lng, tz),
@@ -88,7 +98,8 @@ Goal: the new schema, domain modules, auth, and design system that everything el
 - [ ] `payments`: Paymob, deposit, cash-on-arrival, HMAC-verified idempotent webhooks, refunds.
 - [ ] `identity`: sessions, roles, permission helper `requireRole()` used by every route.
       Google, magic link and Telegram sign-in behind one interface, each toggleable by Admin.
-- [ ] `ai`: provider gateway (OpenAI/Anthropic/Gemini adapters), encrypted key storage,
+- [ ] `ai`: provider gateway (existing Gemini/Groq/OpenRouter/DeepSeek pool + adapter
+      interface for more), AES-GCM encrypted key storage (migrate `ai_providers`),
       `AiJob` log, spend cap and rate limit, zod-validated outputs, glossary, translation
       memory, draft-only writes. Unit tests with a mocked provider.
 - [ ] `messaging`: booking and pre-booking conversations, unread counts, attachments,

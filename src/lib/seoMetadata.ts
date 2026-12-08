@@ -320,7 +320,7 @@ const DESTINATIONS_SEO: Record<LanguageCode, { title: string; description: strin
       'Переглядайте всі напрямки: Хургада, Шарм-ель-Шейх, Каїр, Луксор та інші. Екскурсії та враження з миттєвим підтвердженням від TALAGO.',
   },
 };
-export function getDestinationsMetadata(lang: LanguageCode): Metadata {
+function getDestinationsMetadata(lang: LanguageCode): Metadata {
   const copy = DESTINATIONS_SEO[lang] || DESTINATIONS_SEO.en;
   const canonicalUrl = `${APP_BASE_URL}/destinations`;
 
@@ -358,7 +358,7 @@ export function getDestinationsMetadata(lang: LanguageCode): Metadata {
   };
 }
 
-export function buildDestinationDetailSEO(
+function buildDestinationDetailSEO(
   destName: string,
   destDescription: string | undefined,
   lang: LanguageCode,
