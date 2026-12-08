@@ -2,11 +2,10 @@
 
 import Link from 'next/link';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { User, Globe, LayoutDashboard, LogOut, ChevronDown, DollarSign, Heart, ShoppingBag } from 'lucide-react';
+import { User, Globe, LayoutDashboard, LogOut, ChevronDown, DollarSign, Heart } from 'lucide-react';
 import { useLanguage, type LanguageCode, languageLabels } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { useTripCart } from '@/context/TripCartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
@@ -26,7 +25,6 @@ export default function NavActions() {
   const { language, setLanguage, dict } = useLanguage();
   const { currency, setCurrency, symbols, supportedCurrencies } = useCurrency();
   const { count } = useWishlist();
-  const { count: cartCount, openCart } = useTripCart();
   const { user, isAuthenticated, signOut } = useAuth();
   const router = useRouter();
   const [langOpen, setLangOpen] = useState(false);
@@ -139,22 +137,6 @@ export default function NavActions() {
         )}
       </Link>
 
-      {/* ── Trip Cart Drawer Trigger ── */}
-      <button
-        type="button"
-        onClick={openCart}
-        className="relative inline-flex items-center justify-center rounded-xl p-2 text-slate-300 transition-all hover:bg-white/[0.06] hover:text-[#00E5FF] group"
-        title="Trip Itinerary Cart"
-        aria-label="Open Trip Cart"
-      >
-        <ShoppingBag className={`h-4 w-4 transition-transform group-hover:scale-110 ${cartCount > 0 ? 'text-[#00E5FF]' : ''}`} />
-        {cartCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#00E5FF] px-1 text-[10px] font-black text-[#070F1E] shadow-md shadow-[#00E5FF]/40">
-            {cartCount > 99 ? '99+' : cartCount}
-          </span>
-        )}
-      </button>
-
       {/* ── Customer In-App Notification Center ── */}
       <CustomerNotificationCenter />
 
@@ -170,6 +152,7 @@ export default function NavActions() {
           >
             {/* Avatar circle or photo */}
             {user?.telegramPhotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
               <img
                 src={user.telegramPhotoUrl}
                 alt={activeName}

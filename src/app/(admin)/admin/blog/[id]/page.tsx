@@ -143,6 +143,7 @@ export default function EditBlogPostPage() {
                     <ImageIcon className="h-3.5 w-3.5" /> Media Library
                   </button>
                 </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                 {coverImage && <img src={coverImage} alt="Cover preview" className="mt-2 w-full h-32 object-cover rounded-xl border border-white/10" />}
               </div>
             </div>

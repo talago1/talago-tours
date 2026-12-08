@@ -416,6 +416,7 @@ export default function MediaLibraryModal({
                         : 'border-white/10 hover:border-white/30 bg-[#060D1A]'
                     }`}
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                     <img
                       src={item.url}
                       alt={item.name}

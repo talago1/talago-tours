@@ -598,12 +598,13 @@ export default function AccountPage() {
   };
 
   // Filtered bookings
-  const now = new Date();
   const upcomingBookings = useMemo(() => {
+    const now = new Date();
     return bookings.filter((b) => new Date(b.travelDate) >= now && b.status !== 'CANCELLED');
   }, [bookings]);
 
   const pastBookings = useMemo(() => {
+    const now = new Date();
     return bookings.filter((b) => {
       const d = new Date(b.travelDate);
       d.setHours(23, 59, 59, 999);
@@ -694,6 +695,7 @@ export default function AccountPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-5">
             {userProfile?.telegramPhotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
               <img
                 src={userProfile.telegramPhotoUrl}
                 alt={displayName}
@@ -1179,7 +1181,7 @@ export default function AccountPage() {
               <div className="space-y-4">
                 {displayedBookings.map((booking, index) => {
                   const title = getTourTitle(booking.tour, language);
-                  const isPast = new Date(booking.travelDate) < now;
+                  const isPast = new Date(booking.travelDate) < new Date();
                   return (
                     <div
                       key={booking.id}
@@ -1890,6 +1892,7 @@ export default function AccountPage() {
                       <span className="text-[10px] uppercase font-bold text-slate-400 block">{dict.account.profile.telegramIdentity}</span>
                       <div className="flex items-center gap-3">
                         {userProfile.telegramPhotoUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                           <img
                             src={userProfile.telegramPhotoUrl}
                             alt=""

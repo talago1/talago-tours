@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": [
+    "src/app/(public)/about/AboutPage.tsx",
+    "src/app/(public)/booking-terms/BookingTermsPage.tsx",
+    "src/app/(public)/concierge-help/ConciergeHelpPage.tsx",
+    "src/app/(public)/faq/FAQPage.tsx",
+    "src/app/(public)/safety-policies/SafetyPoliciesPage.tsx",
+    "src/components/tours/ContinuousBookingModal.tsx",
+    "src/types/dispatch.ts"
+  ],
+  "ignoreExportsUsedInFile": true
+}

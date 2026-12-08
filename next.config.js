@@ -31,14 +31,6 @@ const nextConfig = {
       },
     ],
   },
-  async redirects() {
-    return [
-      { source: '/partner', destination: '/supplier', permanent: true },
-      { source: '/partner/dashboard', destination: '/supplier', permanent: true },
-      { source: '/partner/tours/new', destination: '/supplier/listings/new', permanent: true },
-      { source: '/partner/tours/:path*', destination: '/supplier', permanent: true },
-    ];
-  },
   async headers() {
     return [
       {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue, serializeSettingValue } from '@/lib/systemSettings';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
+import { logger } from '@/lib/logger';
 
 const SETTINGS_KEY = 'partner_applications';
 
@@ -57,22 +58,22 @@ export async function POST(
         const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://talago-tours.vercel.app';
         const message = `🎉 *Congratulations ${targetApp.contactName}!*
 
-Your partnership application for *${targetApp.companyName}* has been officially APPROVED by TALAGO Tours. 🌊
+Your partnership application for *${targetApp.companyName}* has been officially APPROVED by Talago. 🌊
 
 You can now access the Partner Portal to publish and manage your travel experiences:
 👉 ${baseUrl}/supplier
 
-Welcome to the TALAGO Travel Supplier Network!
-— TALAGO Tours Operations`;
+Welcome to the Talago Supplier Network!
+— Talago Operations`;
 
         fetch(`https://api.green-api.com/waInstance${instanceId}/sendMessage/${token}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chatId: `${phone}@c.us`, message }),
-        }).catch((e) => console.log('[partner-wa-notice] could not send wa:', e.message));
+        }).catch((e) => logger.info('[partner-wa-notice] could not send wa', { message: e.message }));
       }
     } catch (waErr) {
-      console.log('[partner-approve] wa dispatch notice:', waErr);
+      logger.info('[partner-approve] wa dispatch notice', { error: String(waErr) });
     }
 
     return NextResponse.json({

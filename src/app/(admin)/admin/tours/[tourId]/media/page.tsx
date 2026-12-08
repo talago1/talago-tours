@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import MediaOrganizer from '@/components/admin/MediaOrganizer';
 
 export const metadata = {
-  title: 'Tour Media | Talago Tours',
+  title: 'Tour Media | Talago',
   description: 'Manage images for this tour.',
 };
 

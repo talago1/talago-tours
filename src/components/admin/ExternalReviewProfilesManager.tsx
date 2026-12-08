@@ -340,7 +340,7 @@ export default function ExternalReviewProfilesManager() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. TALAGO Tours Hurghada Hub"
+                  placeholder="e.g. Talago Hurghada Hub"
                   value={form.entityName}
                   onChange={(e) => setForm({ ...form, entityName: e.target.value })}
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-white outline-none focus:border-[#00E5FF]"

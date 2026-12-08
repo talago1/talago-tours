@@ -1,4 +1,4 @@
-# Coding Standards & Guidelines — Talago Tours
+# Coding Standards & Guidelines — Talago
 
 ## 1. TypeScript & React Invariants
 

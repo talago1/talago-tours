@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/utils/adminAuth';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,7 +73,7 @@ async function handleReviewInvitations(request: NextRequest) {
     const sent = results.filter((r) => r.status === 'fulfilled' && (r.value as any).success).length;
     const failed = results.filter((r) => r.status === 'rejected' || !(r.value as any)?.success).length;
 
-    console.log(`[post-tour-reviews] Processed: ${candidateBookings.length}, Sent: ${sent}, Failed: ${failed}`);
+    logger.info(`[post-tour-reviews] Processed: ${candidateBookings.length}, Sent: ${sent}, Failed: ${failed}`);
 
     return NextResponse.json({
       processed: candidateBookings.length,

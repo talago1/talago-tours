@@ -7,7 +7,7 @@ import {
   POINT_TYPES, POINT_TYPE_LABELS, POINT_TYPE_ICONS,
   createEmptyMilestone,
 } from '@/types/itinerary';
-import { LANGUAGE_CODES, LANGUAGE_LABELS } from '@/types/tourBuilder';
+import { LANGUAGE_CODES, LANGUAGE_LABELS } from '@/types/tourEditor';
 import { ChevronUp, ChevronDown, Trash2, Plus, Clock, MapPin, ChevronRight } from 'lucide-react';
 
 interface ItineraryBuilderProps {

@@ -581,7 +581,7 @@ export async function dispatchPostTourReviewInvitation(
           await sendEmail({
             to: booking.customerEmail!,
             subject: `How was your experience? Leave a review for ${tourTitle}`,
-            html: `<p>Hi ${booking.customerName},</p><p>We hope you had an amazing time on <strong>${tourTitle}</strong>!</p><p>We&rsquo;d love to hear your thoughts &mdash; it only takes a minute:</p><p><a href="${reviewUrl}" style="background:#00E5FF;color:#070F1E;padding:12px 24px;border-radius:8px;font-weight:bold;text-decoration:none;display:inline-block">&#11088; Leave a Review</a></p><p>Thank you for choosing Talago Tours!</p>`,
+            html: `<p>Hi ${booking.customerName},</p><p>We hope you had an amazing time on <strong>${tourTitle}</strong>!</p><p>We&rsquo;d love to hear your thoughts &mdash; it only takes a minute:</p><p><a href="${reviewUrl}" style="background:#00E5FF;color:#070F1E;padding:12px 24px;border-radius:8px;font-weight:bold;text-decoration:none;display:inline-block">&#11088; Leave a Review</a></p><p>Thank you for choosing Talago!</p>`,
           });
           await prisma.notificationLog.create({
             data: {
@@ -669,7 +669,7 @@ We would love to hear your feedback to help future travelers:
 ⭐️ Leave a 1-click review:
 ${reviewUrl}
 
-Thank you for choosing Talago Tours! 🐬
+Thank you for choosing Talago! 🐬
 
 (Reply STOP to opt out of trip updates)`;
 
@@ -882,7 +882,7 @@ export async function dispatchPreTripReminder(
           subject: window === '24h'
             ? `⏰ Your tour tomorrow — ${tourTitle}`
             : `🚀 Your tour in 2 hours — ${tourTitle}`,
-          html: `<p>Hi ${booking.customerName},</p><p>${prefix} <strong>${tourTitle}</strong> on ${dateFormatted}.</p>${pickupLine ? `<p>${pickupLine}</p>` : ''}${hotelLine ? `<p>${hotelLine}</p>` : ''}${cashLine ? `<p>${cashLine}</p>` : ''}<p><a href="${bookingUrl}" style="background:#00E5FF;color:#070F1E;padding:12px 24px;border-radius:8px;font-weight:bold;text-decoration:none;display:inline-block">View Boarding Pass</a></p><p>See you soon! — Talago Tours</p>`,
+          html: `<p>Hi ${booking.customerName},</p><p>${prefix} <strong>${tourTitle}</strong> on ${dateFormatted}.</p>${pickupLine ? `<p>${pickupLine}</p>` : ''}${hotelLine ? `<p>${hotelLine}</p>` : ''}${cashLine ? `<p>${cashLine}</p>` : ''}<p><a href="${bookingUrl}" style="background:#00E5FF;color:#070F1E;padding:12px 24px;border-radius:8px;font-weight:bold;text-decoration:none;display:inline-block">View Boarding Pass</a></p><p>See you soon! — Talago</p>`,
         });
       } catch {
         // non-fatal email fallback failure

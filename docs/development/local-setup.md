@@ -1,4 +1,4 @@
-# Local Setup & Development — Talago Tours
+# Local Setup & Development — Talago
 
 ## 1. Prerequisites
 

@@ -74,7 +74,7 @@ export default function FooterContent() {
         { label: 'Affiliate Terms', href: '/affiliate-terms' },
         { label: dict.footer?.bookingTerms || 'Booking Terms', href: '/booking-terms' },
         { label: dict.footer?.cancellationPolicy || dict.cancellationPage?.badge || 'Cancellation Policy', href: '/cancellation' },
-        { label: dict.footer?.privacyPolicy || dict.privacyPage?.title || 'Privacy Policy', href: '/privacy' },
+        { label: dict.footer?.privacyPolicy || 'Privacy Policy', href: '/privacy' },
         { label: 'Payments & Pricing', href: '/payments-and-pricing' },
       ],
     },

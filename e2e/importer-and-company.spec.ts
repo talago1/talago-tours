@@ -79,7 +79,7 @@ test.describe('Company & Legal Profile Completeness & Sanitization', () => {
   test('Calculates completeness score, detects missing items, and flags expired licenses', () => {
     const mockProfile: CompanyLegalProfile = {
       identity: {
-        legalName: 'Talago Tours LLC',
+        legalName: 'Talago LLC',
         arabicLegalName: 'شركة تالاجو ذ.م.م',
         tradingName: 'TALAGO',
         entityType: 'Limited Liability Company (LLC)',

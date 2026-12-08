@@ -31,3 +31,5 @@ graphify-out/
 test-results/
 playwright-report/
 scratch/
+backups/
+prisma/seed/raw/

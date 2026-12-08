@@ -1,4 +1,4 @@
-# Database & Data Ownership — Talago Tours
+# Database & Data Ownership — Talago
 
 ## 1. Database Model & Canonical Boundaries
 

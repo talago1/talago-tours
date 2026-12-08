@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/utils/adminAuth';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // seconds — give both tasks time to complete
@@ -63,7 +64,7 @@ async function runAbandonedRecovery(): Promise<{ processed: number; sent: number
 
   const sent = results.filter((r) => r.status === 'fulfilled').length;
   const failed = results.filter((r) => r.status === 'rejected').length;
-  console.log(`[daily-cron:abandoned-recovery] processed=${candidates.length} sent=${sent} failed=${failed}`);
+  logger.info(`[daily-cron:abandoned-recovery] processed=${candidates.length} sent=${sent} failed=${failed}`);
   return { processed: candidates.length, sent, failed };
 }
 
@@ -100,7 +101,7 @@ async function runReviewInvitations(): Promise<{ processed: number; sent: number
     (r) => r.status === 'fulfilled' && (r.value as { success: boolean }).success
   ).length;
   const failed = results.length - sent;
-  console.log(`[daily-cron:review-invites] processed=${candidateBookings.length} sent=${sent} failed=${failed}`);
+  logger.info(`[daily-cron:review-invites] processed=${candidateBookings.length} sent=${sent} failed=${failed}`);
   return { processed: candidateBookings.length, sent, failed };
 }
 
@@ -147,7 +148,7 @@ async function runPreTripReminders(): Promise<{ processed: number; sent: number;
   const sent = results.filter((r) => r.status === 'fulfilled' && (r.value as { success: boolean }).success).length;
   const failed = results.length - sent;
   const processed = upcoming24.length + upcoming2.length;
-  console.log(`[daily-cron:pre-trip] processed=${processed} sent=${sent} failed=${failed}`);
+  logger.info(`[daily-cron:pre-trip] processed=${processed} sent=${sent} failed=${failed}`);
   return { processed, sent, failed };
 }
 

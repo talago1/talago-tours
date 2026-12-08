@@ -1,4 +1,4 @@
-# Talago Tours — Engineering Roadmap & Priority Backlog
+# Talago — Engineering Roadmap & Priority Backlog
 
 Updated: 2026-10-26
 

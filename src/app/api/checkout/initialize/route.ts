@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { logger } from '@/lib/logger';
 import { validateCheckoutForm, validateGuestTiers, deriveGuestEmail } from '@/utils/bookingValidation';
 import { generateBookingReference } from '@/utils/bookingReference';
 import { generateAccessToken } from '@/utils/bookingToken';
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
     const leadName = sanitizePlain(formData.leadName, 100);
     const rawEmail = formData.email ? sanitizeEmail(formData.email) : '';
     const phone = sanitizePhone(formData.phone);
-    // Phone-only booking: auto-derive a synthetic email if guest didn't provide one
+    // Phone-only booking: auto-derive a noreply email if guest didn't provide one
     const isPhoneOnlyBooking = !rawEmail && !!phone;
     const email = rawEmail || deriveGuestEmail(phone || '');
     const normalizedEmail = email.trim().toLowerCase();
@@ -902,7 +903,7 @@ export async function POST(request: NextRequest) {
     };
 
     // Trigger Supabase invitation email for new/shadow profiles with real emails only.
-    // Skip the Supabase invite for synthetic noreply addresses (phone-only guests).
+    // Skip the Supabase invite for derived noreply addresses (phone-only guests).
     if (result.shouldInvite && !isPhoneOnlyBooking) {
       try {
         const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
@@ -912,9 +913,9 @@ export async function POST(request: NextRequest) {
           }
         );
         if (inviteError) {
-          console.log('Supabase auto-invite notice:', inviteError.message);
+          logger.info('Supabase auto-invite notice', { message: inviteError.message });
         } else {
-          console.log('Sent auto-invite email.');
+          logger.info('Sent auto-invite email.');
         }
       } catch (err) {
         console.error('Supabase auto-invite background failure:', err);

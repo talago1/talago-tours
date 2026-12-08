@@ -2,14 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Compass, Home, Heart, ShoppingBag, Ticket, User } from 'lucide-react';
-import { useTripCart } from '@/context/TripCartContext';
+import { Compass, Home, Heart, Ticket, User } from 'lucide-react';
 
 export default function MobileBottomNav() {
   const pathname = usePathname() || '/';
   const searchParams = useSearchParams();
   const vertical = searchParams?.get('vertical');
-  const { count: cartCount, openCart } = useTripCart();
 
   // Hide on checkout & voucher flows so sticky CTAs never collide
   if (
@@ -62,7 +60,7 @@ export default function MobileBottomNav() {
         aria-label="Mobile app navigation"
         className="fixed bottom-0 inset-x-0 z-50 border-t border-white/10 bg-[#070F1E]/95 backdrop-blur-xl lg:hidden"
       >
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -78,23 +76,6 @@ export default function MobileBottomNav() {
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={openCart}
-            className={`relative flex min-h-[44px] flex-col items-center justify-center py-2 text-[10px] font-bold whitespace-nowrap transition ${
-              cartCount > 0 ? 'text-[#00E5FF]' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <div className="relative">
-              <ShoppingBag className="h-5 w-5 mb-0.5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#00E5FF] px-1 text-[9px] font-black text-[#070F1E]">
-                  {cartCount > 99 ? '99+' : cartCount}
-                </span>
-              )}
-            </div>
-            <span>Cart</span>
-          </button>
         </div>
       </nav>
     </>

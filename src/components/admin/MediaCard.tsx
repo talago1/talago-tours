@@ -64,6 +64,7 @@ export default function MediaCard({
           </svg>
         </div>
       ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
         <img
           src={url}
           alt={filename}

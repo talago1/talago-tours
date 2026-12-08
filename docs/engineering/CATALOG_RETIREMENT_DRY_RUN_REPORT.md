@@ -1,4 +1,4 @@
-# TALAGO TOURS — Catalog Retirement Dry-Run Report
+# TALAGO — Catalog Retirement Dry-Run Report
 
 Generated: 2026-10-26T22:02:37.345Z
 
@@ -8,9 +8,9 @@ Generated: 2026-10-26T22:02:37.345Z
 - **Untrusted Egypt Gate Imports Proposed for Retirement**: 162
   - **Currently ACTIVE (Will be removed from public storefront)**: 14
   - **Currently DRAFT (Will be set to ARCHIVED)**: 148
-- **Curated Talago Tours Preserved**: 69
+- **Curated Talago Preserved**: 69
   - **With Historical Bookings (Preserved)**: 38
-  - **Without Bookings (Genuine Talago tours preserved)**: 24
+  - **Without Bookings (Genuine Talago preserved)**: 24
   - **Already Archived**: 7
 
 > [!IMPORTANT]
@@ -183,7 +183,7 @@ Generated: 2026-10-26T22:02:37.345Z
 | 161 | `egypt-gate-sharm-el-sheikh-water-sports-adventure` | Parasailing & Banana Boat Water Sports – Sharm El Sheikh | Sharm El Sheikh | **DRAFT** | `ARCHIVED` | 0 | Untrusted Egypt Gate legacy import; incomplete, unverified, unapproved for public catalog. Must not appear on public website. |
 | 162 | `egypt-gate-sharm-el-sheikh-wifi-router-rental` | Portable WiFi Router Rental – Sharm El Sheikh | Sharm El Sheikh | **DRAFT** | `ARCHIVED` | 0 | Untrusted Egypt Gate legacy import; incomplete, unverified, unapproved for public catalog. Must not appear on public website. |
 
-## 3. Preserved Curated Talago Tours (69 tours)
+## 3. Preserved Curated Talago (69 tours)
 
 | # | Tour Slug | Title | Destination | Status | Bookings | Reviews | Action |
 |---|---|---|---|---|---|---|---|

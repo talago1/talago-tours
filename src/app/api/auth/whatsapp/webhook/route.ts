@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN;
 
   if (mode === 'subscribe' && token && verifyToken && token === verifyToken) {
-    console.log('[whatsapp-webhook] Webhook verified successfully with Meta.');
+    logger.info('[whatsapp-webhook] Webhook verified successfully with Meta.');
     return new Response(challenge, { status: 200 });
   }
 
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log(`[whatsapp-webhook] Challenge ${challenge} verified for phone +${fromPhone}`);
+    logger.info(`[whatsapp-webhook] Challenge ${challenge} verified for phone +${fromPhone}`);
 
     return NextResponse.json({ status: 'verified', challenge }, { status: 200 });
   } catch (err: any) {

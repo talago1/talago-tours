@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/utils/adminAuth';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +59,7 @@ async function handleRecovery(request: NextRequest) {
     const sent = results.filter((r) => r.status === 'fulfilled').length;
     const failed = results.filter((r) => r.status === 'rejected').length;
 
-    console.log(`[abandoned-recovery] Processed: ${candidates.length}, Sent: ${sent}, Failed: ${failed}`);
+    logger.info(`[abandoned-recovery] Processed: ${candidates.length}, Sent: ${sent}, Failed: ${failed}`);
 
     return NextResponse.json({
       processed: candidates.length,

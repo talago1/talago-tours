@@ -28,7 +28,6 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  ShoppingBag,
   MessageSquare,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
@@ -60,7 +59,6 @@ const MessageHostModal = dynamic(() => import('@/components/modals/MessageHostMo
   ssr: false,
 });
 import type { PublicTour } from '@/types/publicTour';
-import { useTripCart } from '@/context/TripCartContext';
 import { useRouter } from 'next/navigation';
 
 const GUIDE_LANGUAGE_NAMES: Record<string, Record<string, string>> = {
@@ -713,7 +711,6 @@ function InPageBookingSection({
   selectedAddons,
   toggleAddon,
   onBook,
-  onAddToCart,
   onAsk,
   onMessageHost,
   pricePerAdult,
@@ -744,7 +741,6 @@ function InPageBookingSection({
   selectedAddons: Record<string, boolean>;
   toggleAddon: (id: string) => void;
   onBook: () => void;
-  onAddToCart: () => void;
   onAsk: () => void;
   onMessageHost: () => void;
   pricePerAdult: number;
@@ -807,7 +803,6 @@ function InPageBookingSection({
   const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   const [dateError, setDateError] = useState(false);
-  const [addedToCart, setAddedToCart] = useState(false);
 
   const handleBookClick = () => {
     if (!selectedDate) {
@@ -817,18 +812,6 @@ function InPageBookingSection({
     }
     setDateError(false);
     onBook();
-  };
-
-  const handleAddToCartClick = () => {
-    if (!selectedDate) {
-      setDateError(true);
-      document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    setDateError(false);
-    onAddToCart();
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 3000);
   };
 
   return (
@@ -1147,47 +1130,39 @@ function InPageBookingSection({
           <span>Please select an available date above to continue.</span>
         </div>
       )}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={handleBookClick}
-          disabled={!pricePerAdult || pricePerAdult <= 0}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] px-6 py-4 text-sm font-black uppercase tracking-wider text-[#070F1E] shadow-lg shadow-[#00E5FF]/25 transition hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {pricePerAdult > 0
-            ? dict.tourDetails.bookNow || 'Book Now'
-            : 'Pricing Confirmation Required'} <span aria-hidden="true">→</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleAddToCartClick}
-          disabled={!pricePerAdult || pricePerAdult <= 0}
-          className="flex items-center justify-center gap-2 rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/10 px-4 py-4 text-xs font-black uppercase tracking-wider text-[#00E5FF] transition hover:bg-[#00E5FF]/20 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-        >
-          <ShoppingBag className="h-4 w-4" />
-          <span>{addedToCart ? 'Added ✓' : 'Add to Cart'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onMessageHost}
-          className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-4 text-xs font-bold text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-[#00E5FF] sm:w-auto"
-        >
-          <MessageSquare className="h-4 w-4 text-[#00E5FF]" />
-          <span>Message Host</span>
-        </button>
-        <button
-          type="button"
-          onClick={onAsk}
-          className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-4 text-xs font-bold text-slate-200 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-[#00E5FF] sm:w-auto"
-        >
-          <MessageSquare className="h-4 w-4 text-[#00E5FF]" />
-          <span>Ask a Question</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleBookClick}
+        disabled={!pricePerAdult || pricePerAdult <= 0}
+        className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] px-6 py-4 text-sm font-black uppercase tracking-wider text-[#070F1E] shadow-lg shadow-[#00E5FF]/25 transition hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {pricePerAdult > 0
+          ? dict.tourDetails.bookNow || 'Book Now'
+          : 'Pricing Confirmation Required'} <span aria-hidden="true">→</span>
+      </button>
 
       <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
         <ShieldCheck className="h-4 w-4 text-emerald-400" />
         {dict.tourDetails.secureBooking}
+      </div>
+
+      <div className="mt-3 flex items-center justify-center gap-4 text-xs text-slate-400">
+        <button
+          type="button"
+          onClick={onMessageHost}
+          className="inline-flex items-center gap-1.5 font-semibold text-slate-300 hover:text-[#00E5FF] transition"
+        >
+          <MessageSquare className="h-3.5 w-3.5 text-[#00E5FF]" />
+          <span>Message Host</span>
+        </button>
+        <span className="text-slate-600">·</span>
+        <button
+          type="button"
+          onClick={onAsk}
+          className="inline-flex items-center gap-1.5 font-semibold text-slate-300 hover:text-[#00E5FF] transition"
+        >
+          <span>Ask a Question</span>
+        </button>
       </div>
     </section>
   );
@@ -1195,7 +1170,6 @@ function InPageBookingSection({
 
 export default function TourDetailsClient({ tour, reviews, relatedTours = [], modules }: Props) {
   const router = useRouter();
-  const { addToCart, openCart } = useTripCart();
   const { dict, language } = useLanguage();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [adultsCount, setAdultsCount] = useState(1);
@@ -2129,29 +2103,6 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
               selectedAddons={selectedAddons}
               toggleAddon={toggleAddon}
               onBook={() => void startReservation('IN_PAGE_BOOKING_SECTION')}
-              onAddToCart={() => {
-                addToCart({
-                  tourId: tour.id,
-                  slug: tour.slug,
-                  title: localizedTitle,
-                  coverImage: tour.images?.[0] || '',
-                  vertical: (tour.vertical as any) || 'EXPERIENCE',
-                  departureDate: selectedDate,
-                  selectedTime: selectedTime || undefined,
-                  adultsCount,
-                  childrenCount,
-                  infantsCount,
-                  selectedAddonIds: Object.keys(selectedAddons).filter((k) => selectedAddons[k]),
-                  estimatedTotalUSD: totalPrice,
-                  allowPayAtLocation: tour.allowPayAtLocation,
-                  allowFullOnline: tour.allowFullOnline ?? true,
-                  allowDeposit: tour.allowDeposit,
-                  depositPercentage: tour.depositPercentage,
-                  hotelPickupIncluded: tour.hotelPickupIncluded ?? false,
-                  pickupType: tour.pickupType ?? undefined,
-                });
-                openCart();
-              }}
               onAsk={() => setQuestionModalOpen(true)}
               onMessageHost={() => setHostMsgOpen(true)}
               pricePerAdult={pricePerAdult}
@@ -2321,6 +2272,7 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
                           {Array.isArray(review.photos) && review.photos.length > 0 && (
                             <div className="mt-3 flex flex-wrap gap-2">
                               {review.photos.slice(0, 4).map((photoUrl, idx) => (
+                                // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                                 <img
                                   key={idx}
                                   src={photoUrl}

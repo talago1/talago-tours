@@ -401,7 +401,7 @@ export default async function TourDetailPage({ params }: Props) {
     },
     provider: {
       '@type': 'TravelAgency',
-      name: 'TALAGO Tours',
+      name: 'Talago',
       url: baseUrl,
     },
     ...(effectiveReviewCount > 0

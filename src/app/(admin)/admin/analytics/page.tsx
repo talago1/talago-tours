@@ -1,7 +1,7 @@
 import AnalyticsDashboard from '@/components/admin/AnalyticsDashboard';
 
 export const metadata = {
-  title: 'Analytics Dashboard | Talago Tours',
+  title: 'Analytics Dashboard | Talago',
   description: 'Executive summary metrics, channel attribution, and revenue reporting.',
 };
 

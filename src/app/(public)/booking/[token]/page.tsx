@@ -461,7 +461,7 @@ export default function BookingConfirmationPage() {
                 onClick={() =>
                   downloadBookingIcs({
                     bookingReference: booking.bookingReference,
-                    tourTitle: (booking as any).tourTitleSnapshot || 'Talago Tours Experience',
+                    tourTitle: (booking as any).tourTitleSnapshot || 'Talago Experience',
                     travelDate: booking.travelDate,
                     pickupTime: booking.selectedPickupTime,
                     hotelName: booking.hotelName,

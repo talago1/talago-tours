@@ -134,7 +134,7 @@ export function buildChunkPrompt(
 ): string {
   const targetLanguage = langDisplayName || langCode.toUpperCase();
 
-  return `You are a professional travel copywriter and translator for TALAGO Tours.
+  return `You are a professional travel copywriter and translator for Talago.
 Translate the following tourism content into fluent, natural ${targetLanguage} (${langCode}).
 
 CRITICAL GUARDRAIL RULES:

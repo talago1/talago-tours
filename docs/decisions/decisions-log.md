@@ -1,4 +1,4 @@
-# Talago Tours — Architectural & Product Decisions
+# Talago — Architectural & Product Decisions
 
 ## Record of Key Technical Decisions
 

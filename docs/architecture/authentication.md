@@ -1,4 +1,4 @@
-# Talago Tours — Authentication & Session Architecture
+# Talago — Authentication & Session Architecture
 
 ## 1. Authentication Strategies
 
@@ -6,7 +6,7 @@ Talago supports three primary authentication channels for customers:
 
 1. **Telegram Login (OIDC PKCE):**
    - Standard OpenID Connect flow using Telegram bot authorization.
-   - Generates a verified synthetic email `telegram-<id>@noreply.talago.com`.
+   - Generates a verified noreply email `telegram-<id>@noreply.talago.com`.
    - Syncs Telegram photo URL, username, and verified phone number into `CustomerProfile`.
 2. **Google OAuth (Supabase Auth):**
    - Direct OAuth redirect with offline access to retrieve name and email.

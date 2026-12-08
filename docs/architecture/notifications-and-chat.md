@@ -1,8 +1,8 @@
-# Notifications & Live Chat Architecture — Talago Tours
+# Notifications & Live Chat Architecture — Talago
 
 ## 1. Notification Subsystems & Lifecycles
 
-Talago Tours features two synchronized notification systems:
+Talago features two synchronized notification systems:
 1. **Admin Notification Center:** Operational alerts (new bookings, payments, inquiries, system events) with audible chimes, real-time unread counts, and priority filters.
 2. **Customer Notification & Messages:** Booking confirmations, itinerary updates, and interactive live chat with support.
 

@@ -4,7 +4,7 @@ import DailyManifestSheet from '@/components/admin/DailyManifestSheet';
 import OperationsPricingGrid from '@/components/admin/OperationsPricingGrid';
 
 export const metadata = {
-  title: 'Operations Control | Talago Tours',
+  title: 'Operations Control | Talago',
   description: 'Daily manifest, operations calendar, and pricing management.',
 };
 

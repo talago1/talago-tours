@@ -1,4 +1,4 @@
-# Talago Tours — Project Architecture Map
+# Talago — Project Architecture Map
 
 ## Overview
 **Talago** is an enterprise-grade tourism marketplace built on Next.js 14 (App Router) with TypeScript strict mode, Tailwind CSS, PostgreSQL via Prisma ORM, and Supabase Auth & Storage.
@@ -84,7 +84,6 @@ d:/talago-tours/
 │   └── utils/                 # Utilities (phoneMatch, priceCalculator, capacityEngine)
 ├── prisma/
 │   └── schema.prisma          # PostgreSQL relational schema
-└── graphify-out/              # Persistent knowledge graph & wiki
 ```
 
 ---

@@ -1,6 +1,6 @@
-# Talago Tours — Feature Inventory & Implementation Audit
+# Talago — Feature Inventory & Implementation Audit
 
-*Audited: November 11, 2026 | Engine: Google Antigravity & REA*
+*Audited: November 11, 2026 | Engine: Engineering Audit*
 
 ---
 
@@ -24,7 +24,7 @@ Each capability is classified using strict codebase evidence:
 | **Telegram & Google OIDC Auth** | IMPLEMENTED & WORKING | `src/app/api/auth/telegram/oidc-callback`, `src/app/auth/callback` | Server session cookie synchronization, back-button loop eliminated. |
 | **Customer Profiles** | IMPLEMENTED & WORKING | `src/server/customerBookings.ts:formatUserProfile` | Standardized DTO payload across session and bookings endpoints. |
 | **Customer Phone Lookup & Matching** | IMPLEMENTED & WORKING | `src/server/customerBookings.ts:findIdsByNationalPhone` | Fixed PostgreSQL `right(text, integer)` cast bug (`PR #22`). |
-| **Guest Checkout** | IMPLEMENTED & WORKING | `src/app/api/checkout/initialize/route.ts`, `ContinuousBookingModal.tsx` | Phone-first booking with synthetic noreply email derivation. |
+| **Guest Checkout** | IMPLEMENTED & WORKING | `src/app/api/checkout/initialize/route.ts`, `ContinuousBookingModal.tsx` | Phone-first booking with derived noreply email. |
 | **Customer Bookings & History** | IMPLEMENTED & WORKING | `/account` (Bookings tab), `/my-bookings` | Historical bookings and active departure status badges. |
 | **Booking Ownership & Adoption** | IMPLEMENTED & WORKING | `src/server/customerBookings.ts:adoptOwnedBookings` | Guest bookings matching email/phone adopted automatically upon login. |
 | **Booking-Specific Conversations** | IMPLEMENTED & WORKING | `LiveChatConversation`, `/account` chat tab | Real-time messaging linked to booking reference. |
@@ -78,7 +78,7 @@ Each capability is classified using strict codebase evidence:
 | **CRM Pipeline View** | IMPLEMENTED & WORKING | `src/app/(admin)/admin/crm/page.tsx`, `/api/admin/crm` | Lead tracking, inquiry response queue, customer lifetime value. |
 | **Executive Analytics & Reporting** | IMPLEMENTED & WORKING | `src/app/(admin)/admin/analytics/page.tsx`, `/api/admin/reports/export` | Gross/net revenue, channel breakdown, CSV export. |
 | **System Settings** | IMPLEMENTED & WORKING | `src/app/(admin)/admin/settings/page.tsx`, `SystemSetting` model | Dynamic toggles for payment methods, channels, and currencies. |
-| **Partner Tour Submissions** | PARTIALLY IMPLEMENTED | `src/app/api/partner/tours/route.ts` | API accepts submissions, but public partner dashboard is basic. |
+| **Supplier Tour Submissions** | PARTIALLY IMPLEMENTED | `src/app/(supplier)/supplier/` | Replaced legacy partner submissions with `/supplier`. |
 
 ---
 

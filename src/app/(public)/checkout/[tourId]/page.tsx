@@ -496,7 +496,7 @@ export default function CheckoutPage() {
       });
       setSelectedAddons(map);
     }
-  }, [searchParams]);
+  }, [searchParams, isAuthenticated, tourId]);
 
   useEffect(() => {
     async function loadTour() {
@@ -647,7 +647,7 @@ export default function CheckoutPage() {
       delete next[field];
       return next;
     });
-  }, []);
+  }, [adultsCount, bookingAnswers, childrenCount, departureDate, infantsCount, selectedAddons, selectedZoneId, tourId]);
 
   const handleSchemeChange = useCallback((newScheme: PaymentScheme) => {
     setScheme(newScheme);
@@ -829,7 +829,7 @@ export default function CheckoutPage() {
   // guest totals and the active language, so all of them have to be listed
   // here — omitting them submits stale validation state when the guest
   // changes an answer, a pickup addon or the interface language.
-  }, [form, tour, departureDate, adultsCount, childrenCount, infantsCount, promoDiscount, bookingAnswers, selectedAddons, totalPayingGuests, language, dict, whatsappOptIn, currency, reservationId, availableZones, selectedZoneFee, selectedZoneId, searchParams]);
+  }, [form, tour, departureDate, adultsCount, childrenCount, infantsCount, promoDiscount, bookingAnswers, selectedAddons, totalPayingGuests, language, dict, whatsappOptIn, currency, reservationId, availableZones, selectedZoneFee, selectedZoneId, searchParams, checkOutDate, redeemLoyalty, returnDate, roundTrip, serviceUnits, sessionToken, tourId]);
 
   const handleResume = useCallback(() => {
     if (resumeAccessToken) {

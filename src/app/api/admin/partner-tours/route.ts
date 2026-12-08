@@ -1,7 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue, serializeSettingValue } from '@/lib/systemSettings';
-import type { PartnerTourSubmission } from '@/app/api/partner/tours/route';
+
+export interface PartnerTourSubmission {
+  id: string;
+  title: string;
+  destination: string;
+  category: string;
+  durationHours: number;
+  adultPrice: number;
+  childPrice?: number;
+  pickupHub?: string;
+  description: string;
+  highlights?: string;
+  inclusions?: string;
+  exclusions?: string;
+  operatorNotes?: string;
+  status: 'PENDING_REVIEW' | 'APPROVED' | 'CHANGES_REQUESTED';
+  createdAt: string;
+  updatedAt: string;
+  ownerTokenHash?: string;
+}
 
 const SETTINGS_KEY = 'partner_tours';
 

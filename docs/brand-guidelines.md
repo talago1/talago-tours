@@ -1,4 +1,4 @@
-# Talago Tours — Brand Guidelines
+# Talago — Brand Guidelines
 
 > **Identity:** Marine Depth & Night Sky — an international Red Sea & Egypt editorial travel marketplace.
 

@@ -1,4 +1,4 @@
-# Talago Tours — Engineering Progress Log
+# Talago — Engineering Progress Log
 
 Session Date: 2026-10-26
 
@@ -46,7 +46,7 @@ Session Date: 2026-10-26
   - Validates required fields, numbers, and positive amounts with structured errors and warnings.
 - **Downloadable Authoritative Template**:
   - Created `public/templates/talago-tour-template-28-sections.txt` covering all 28 form sections with realistic examples.
-  - Verified 28 of 28 headings via synthetic test `scripts/test_tour_template.cjs`.
+  - Verified 28 of 28 headings via fixture test `scripts/test_tour_template.cjs`.
 - **Integrated Importer UI (`src/components/admin/UnifiedTourEditor.tsx`)**:
   - Upgraded import modal to parse and validate all 28 sections simultaneously.
   - Added health score badge, field breakdown grid, and direct link to Media Library to pick stored tour assets immediately after text import.
@@ -97,9 +97,9 @@ Session Date: 2026-10-26
 
 ### Batch K: Clean Catalog Soft-Archival Execution (TAL-D5 / Clean Catalog Reset)
 - **Catalog Retirement Audit & Dry-Run Report**:
-  - Inspected all 231 tours in the database: 162 legacy `egypt-gate-*` imports vs 69 curated Talago tours.
+  - Inspected all 231 tours in the database: 162 legacy `egypt-gate-*` imports vs 69 curated Talago.
   - Produced `docs/engineering/CATALOG_RETIREMENT_DRY_RUN_REPORT.md` and `.json`.
-  - Hardened safety boundary in `scripts/soft_archive_legacy_tours.cjs` to strictly isolate `egypt-gate-*` tours, protecting 24 active/inactive curated Talago tours without bookings from accidental archival.
+  - Hardened safety boundary in `scripts/soft_archive_legacy_tours.cjs` to strictly isolate `egypt-gate-*` tours, protecting 24 active/inactive curated Talago without bookings from accidental archival.
   - Executed `node scripts/soft_archive_legacy_tours.cjs --execute`, updating all 162 qualifying legacy Egypt Gate tours to `status = 'ARCHIVED'`.
   - Zero database rows were deleted; all historical booking/review foreign keys and relations were preserved.
 
@@ -145,7 +145,7 @@ Session Date: 2026-10-26
 - **Production Build**: `npm run build` exited with code 0 (All 80 routes and API handlers compiled and statically optimized).
 - **TypeScript Static Verification**: `npx tsc --noEmit` exited with code 0 (ZERO errors across the entire codebase).
 - **Customer Journey Integration Test**: `verify_customer_journey.ts` passed (7/7 steps green).
-- **Catalog Retirement Verification**: Exactly 162 untrusted Egypt Gate legacy tours retired to `ARCHIVED`; 69 curated Talago tours 100% preserved. Zero database rows dropped.
+- **Catalog Retirement Verification**: Exactly 162 untrusted Egypt Gate legacy tours retired to `ARCHIVED`; 69 curated Talago 100% preserved. Zero database rows dropped.
 
 ---
 

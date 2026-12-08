@@ -1,7 +1,46 @@
 import type { LanguageCode, ItineraryMilestone } from './itinerary';
-import type { TourAddon, SeededReview } from './tourBuilder';
 
-export type { LanguageCode, ItineraryMilestone, TourAddon, SeededReview };
+export type { LanguageCode, ItineraryMilestone };
+
+export const LANGUAGE_CODES: LanguageCode[] = ['en', 'de', 'ru', 'fr', 'it', 'pl', 'es', 'uk'];
+
+export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+  en: 'EN',
+  de: 'DE',
+  ru: 'RU',
+  fr: 'FR',
+  it: 'IT',
+  pl: 'PL',
+  es: 'ES',
+  uk: 'UK',
+};
+
+export interface TourAddon {
+  id: string;
+  price: number;
+  priceType: 'per_person' | 'flat';
+  enabled: boolean;
+  labels: Record<LanguageCode, string>;
+  descriptions: Record<LanguageCode, string>;
+}
+
+export interface SeededReview {
+  customerName: string;
+  rating: number;
+  comment: string;
+}
+
+export function createDefaultAddon(): TourAddon {
+  const emptyLabels = { en: '', de: '', ru: '', fr: '', it: '', pl: '', es: '', uk: '' };
+  return {
+    id: `addon-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    price: 0,
+    priceType: 'per_person',
+    enabled: true,
+    labels: { ...emptyLabels },
+    descriptions: { ...emptyLabels },
+  };
+}
 
 export const ALL_LANGUAGES: { code: LanguageCode; label: string; flag: string }[] = [
   { code: 'en', label: 'English', flag: '🇬🇧' },

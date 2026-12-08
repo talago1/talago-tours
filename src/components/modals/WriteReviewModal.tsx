@@ -270,6 +270,7 @@ export default function WriteReviewModal({
                 <div className="flex flex-wrap items-center gap-2.5">
                   {photos.map((url, idx) => (
                     <div key={idx} className="relative h-16 w-16 rounded-xl overflow-hidden border border-white/15">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                       <img src={url} alt={`Upload ${idx + 1}`} className="h-full w-full object-cover" />
                       <button
                         type="button"

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp, ToggleLeft, ToggleRight } from 'lucide-react';
-import type { TourAddon, LanguageCode } from '@/types/tourBuilder';
-import { createDefaultAddon, LANGUAGE_CODES, LANGUAGE_LABELS } from '@/types/tourBuilder';
+import type { TourAddon, LanguageCode } from '@/types/tourEditor';
+import { createDefaultAddon, LANGUAGE_CODES, LANGUAGE_LABELS } from '@/types/tourEditor';
 
 interface TourAddonsBuilderProps {
   addons: TourAddon[];

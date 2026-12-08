@@ -306,7 +306,7 @@ export default function ContinuousBookingModal({
       }
     }
     prevIsOpenRef.current = isOpen;
-  }, [isOpen, initialDate, initialTime, initialAdults, initialChildren, initialInfants, initialAddons, availablePickupTimes.length, startAtContactStep, zones, tour.allowPayAtLocation, tour.allowFullOnline, tour.allowDeposit, tour.id, tour.slug, tour.adultPrice, trackFunnelEvent]);
+  }, [isOpen, isAuthenticated, initialDate, initialTime, initialAdults, initialChildren, initialInfants, initialAddons, availablePickupTimes.length, startAtContactStep, zones, tour.allowPayAtLocation, tour.allowFullOnline, tour.allowDeposit, tour.id, tour.slug, tour.adultPrice, trackFunnelEvent]);
 
   // Price calculations
   const effectiveAdultPrice = tour.adultPrice || 0;

@@ -1,8 +1,8 @@
-# Visual Philosophy & Design Reference — Talago Tours
+# Visual Philosophy & Design Reference — Talago
 
 ## 1. Visual Philosophy (Canvas Design & UI/UX Pro Max)
 
-Talago Tours is designed to evoke the warmth, majesty, and crystal-clear waters of Egypt and the Red Sea. It steers clear of generic "AI aesthetic tropes" (such as random purple gradient glows, floating glossy blobs, and meaningless animations) in favor of purposeful, high-contrast, editorial travel aesthetics.
+Talago is designed to evoke the warmth, majesty, and crystal-clear waters of Egypt and the Red Sea. It steers clear of generic "AI aesthetic tropes" (such as random purple gradient glows, floating glossy blobs, and meaningless animations) in favor of purposeful, high-contrast, editorial travel aesthetics.
 
 ### Key Pillars:
 1. **Marine Depth & Night Sky:** Deep midnight navy backgrounds (`#070F1E` and `#0B1528`) provide maximum contrast for vivid photography and crisp typography.

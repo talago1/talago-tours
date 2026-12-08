@@ -697,6 +697,7 @@ export default function AdminMediaPage() {
 
                     {/* Image Thumbnail */}
                     <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#060D1A]">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                       <img
                         src={item.url}
                         alt={item.name}
@@ -1033,6 +1034,7 @@ export default function AdminMediaPage() {
               <span className="text-xs font-bold text-white truncate max-w-md">{previewItem.name}</span>
               <button onClick={() => setPreviewItem(null)} className="rounded-full p-1.5 text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
             <img src={previewItem.url} alt={previewItem.name} className="max-h-[70vh] w-auto rounded-xl object-contain" />
             <div className="w-full flex items-center justify-between pt-3 border-t border-white/10 mt-3 text-xs">
               <span className="font-mono text-slate-400 truncate max-w-lg">{previewItem.url}</span>

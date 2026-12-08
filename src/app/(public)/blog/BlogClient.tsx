@@ -28,7 +28,7 @@ export default function BlogClient({ initialPosts }: { initialPosts: BlogPostDat
   const PAGE_SIZE = 9;
 
   // Category values are stored in the database, so they stay untranslated;
-  // only the synthetic "all" tab is localized.
+  // only the derived "all" tab is localized.
   const categories = ['ALL', 'Travel Guide', 'Tips & Advice', 'Diving & Marine', 'Desert Safari'];
   const categoryLabels: Record<string, string> = { ALL: dict.blog.allCategories };
 

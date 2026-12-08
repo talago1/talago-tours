@@ -2005,6 +2005,7 @@ export default function AdminSettingsPage() {
                             className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#0B1528]"
                           >
                             <div className="aspect-[16/9] overflow-hidden">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                               <img
                                 src={asset.url}
                                 alt={asset.label}
@@ -2086,6 +2087,7 @@ export default function AdminSettingsPage() {
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                       <div className="relative h-32 overflow-hidden rounded-xl bg-[#070F1E]">
                         {settings.banners.heroBackground ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                           <img src={settings.banners.heroBackground} alt="Hero" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-600">Hero BG</div>
@@ -2094,6 +2096,7 @@ export default function AdminSettingsPage() {
                       </div>
                       <div className="relative h-32 overflow-hidden rounded-xl bg-[#070F1E]">
                         {settings.banners.conciergePickImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                           <img src={settings.banners.conciergePickImage} alt="Card" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-600">Concierge Card</div>
@@ -2102,6 +2105,7 @@ export default function AdminSettingsPage() {
                       </div>
                       <div className="relative h-32 overflow-hidden rounded-xl bg-[#070F1E]">
                         {settings.banners.aboutPhilosophyImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                           <img src={settings.banners.aboutPhilosophyImage} alt="About" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-600">About</div>
@@ -2110,6 +2114,7 @@ export default function AdminSettingsPage() {
                       </div>
                       <div className="relative h-32 overflow-hidden rounded-xl bg-[#070F1E]">
                         {settings.banners.splitSectionLeft ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                           <img src={settings.banners.splitSectionLeft} alt="Split L" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-slate-600">Split L</div>

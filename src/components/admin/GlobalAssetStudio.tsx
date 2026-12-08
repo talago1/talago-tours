@@ -120,6 +120,7 @@ export default function GlobalAssetStudio({ onUploadSuccess }: GlobalAssetStudio
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
             {files.map((f, i) => (
               <div key={i} className="group relative aspect-square overflow-hidden rounded-xl border border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                 <img src={f.preview} alt="" className="h-full w-full object-cover" />
                 <button
                   type="button"

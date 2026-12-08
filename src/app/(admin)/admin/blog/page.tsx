@@ -148,6 +148,7 @@ export default function AdminBlogListPage() {
               <div>
                 <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-800 mb-4">
                   {post.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                     <img src={post.coverImage} alt={post.title} className="h-full w-full object-cover" />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center text-slate-600">

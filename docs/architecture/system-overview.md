@@ -1,8 +1,8 @@
-# System Architecture Overview — Talago Tours
+# System Architecture Overview — Talago
 
 ## 1. High-Level Topology
 
-Talago Tours is an enterprise-grade tourism marketplace connecting travelers with excursions, yacht charters, and desert adventures across Egypt's premier destinations (Hurghada, Sharm El Sheikh, Marsa Alam, Cairo, Luxor).
+Talago is an enterprise-grade tourism marketplace connecting travelers with excursions, yacht charters, and desert adventures across Egypt's premier destinations (Hurghada, Sharm El Sheikh, Marsa Alam, Cairo, Luxor).
 
 ```mermaid
 graph TD

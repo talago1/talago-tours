@@ -122,12 +122,12 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
     dateModified: new Date(post.updatedAt).toISOString(),
     author: {
       '@type': 'Organization',
-      name: post.authorName || 'TALAGO Tours',
+      name: post.authorName || 'Talago',
       url: baseUrl,
     },
     publisher: {
       '@type': 'Organization',
-      name: 'TALAGO Tours',
+      name: 'Talago',
       logo: {
         '@type': 'ImageObject',
         url: `${baseUrl}/icon.svg`,

@@ -1,4 +1,4 @@
-# Talago Tours — Booking & Checkout Architecture
+# Talago — Booking & Checkout Architecture
 
 > [!IMPORTANT]
 > **Approved Architecture (Final — Do Not Change):**

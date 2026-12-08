@@ -1,4 +1,4 @@
-# Talago Tours — Implementation Status Ledger
+# Talago — Implementation Status Ledger
 
 Updated: 2026-10-26
 

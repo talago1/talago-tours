@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
         to: testEmail,
         subject: `[TEST] ${subject}`,
         htmlContent,
-        sender: senderEmail ? { name: senderName || 'TALAGO Tours', email: senderEmail } : undefined,
+        sender: senderEmail ? { name: senderName || 'Talago', email: senderEmail } : undefined,
       });
 
       return NextResponse.json({
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
       name,
       subject,
       htmlContent,
-      sender: senderEmail ? { name: senderName || 'TALAGO Tours', email: senderEmail } : undefined,
+      sender: senderEmail ? { name: senderName || 'Talago', email: senderEmail } : undefined,
       recipients: listIds && listIds.length > 0 ? { listIds } : undefined,
       scheduledAt: scheduledAt || undefined,
     });

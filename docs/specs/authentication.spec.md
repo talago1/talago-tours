@@ -1,7 +1,7 @@
 # Specification: Authoritative Authentication Architecture (Clean Rebuild)
 
 ## 1. Problem & Root Cause of Legacy Failure
-- The legacy system attempted to bridge Telegram logins by minting Supabase Auth magic links using fake synthetic emails (`telegram-xxx@noreply.talago.com`).
+- The legacy system attempted to bridge Telegram logins by minting Supabase Auth magic links using derived noreply emails (`telegram-xxx@noreply.talago.com`).
 - It attempted cross-site 303 redirects carrying `Set-Cookie` headers from third-party OAuth origins (`oauth.telegram.org`), which Chrome, Safari ITP, and mobile WebViews routinely dropped.
 - To bypass cookie drops, it passed transient handoff tickets in URL queries, creating race conditions with parallel React renders and double-fetch consumption.
 - Client-side Supabase SDK stored expired JWTs in `localStorage`, which fired `onAuthStateChange` and sent stale Bearer tokens to `/api/auth/session`, resulting in `401 Unauthorized` responses that poisoned the client state and threw the user back into the "Sign in to access your account" loop.
@@ -9,7 +9,7 @@
 ## 2. New Architecture: Single Authoritative Server Session Engine
 - **Independent Session Authority (`src/server/auth.ts`)**:
   - The server issues cryptographically signed HS256 JWTs using a deterministic, 256-bit high-entropy secret derived from server secrets.
-  - Zero dependency on Supabase magic links or synthetic emails for Telegram logins.
+  - Zero dependency on Supabase magic links or derived noreply emails for Telegram logins.
   - Expiration: 30 days (`maxAge = 2,592,000s`).
   - Stored in a single, secure HTTP-only cookie: `talago_session` (`path: '/', httpOnly: true, sameSite: 'lax', secure: true`).
 - **First-Party HTML Document Bridge Response**:

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
 import { sanitizeEmail, sanitizePlain, sanitizeText } from '@/utils/sanitize';
+import { logger } from '@/lib/logger';
 
 // 5 contact form submissions per IP per 10 minutes
 const LIMIT = 5;
@@ -65,8 +66,8 @@ export async function POST(request: NextRequest) {
         console.warn('[contact-form] Email send non-fatal error:', emailErr);
       }
     } else {
-      // Fallback: log to console — visible in Vercel/server logs
-      console.log('[contact-form] submission (no email provider configured):', {
+      // Fallback: log to structured logger — visible in Vercel/server logs
+      logger.info('[contact-form] submission (no email provider configured)', {
         name: safeName,
         email: safeEmail,
         message: safeMessage,

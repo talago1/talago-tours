@@ -12,7 +12,7 @@
     3. A live consumer in the storefront or operational workflow.
 - **Audited Advanced Features**:
   - Clean audit of every feature in `src/app/admin/settings/` and `src/app/admin/operations/`.
-  - Elimination of fake or dummy toggles.
+  - Elimination of dummy or unbacked toggles.
   - Active feature controls for:
     - Homepage interest category strip (show/hide, order).
     - Emergency announcement banner (custom message, link, active status).

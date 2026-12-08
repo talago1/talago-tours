@@ -1,4 +1,4 @@
-# Design Tokens & Component Catalog — Talago Tours
+# Design Tokens & Component Catalog — Talago
 
 ## 1. Palette Tokens (Tailwind Configuration)
 

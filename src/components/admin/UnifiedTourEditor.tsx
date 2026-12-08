@@ -1767,6 +1767,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                           const inGallery = data.galleryImages.includes(item.url);
                           return (
                             <div key={item.id} className="group relative aspect-video rounded-lg overflow-hidden border border-white/10 bg-black/40">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                               <img src={item.url} alt={item.name} className="w-full h-full object-cover" />
                               {isCover && (
                                 <span className="absolute top-1 left-1 bg-[#00E5FF] text-[#070F1E] text-[9px] font-black px-1.5 py-0.5 rounded shadow">
@@ -1821,6 +1822,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                   </div>
                   {data.coverImage ? (
                     <div className="relative w-full h-56 rounded-2xl overflow-hidden border border-[#00E5FF]/40 bg-[#070F1E] shadow-2xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                       <img src={data.coverImage} alt="Cover Preview" className="w-full h-full object-cover" />
                       <div className="absolute top-3 left-3 bg-[#00E5FF] text-[#070F1E] text-xs font-black px-3 py-1 rounded-lg shadow-md">
                         Active Cover Hero
@@ -1872,6 +1874,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                         const isCover = data.coverImage === img;
                         return (
                           <div key={i} className={`relative group aspect-video rounded-xl overflow-hidden border ${isCover ? 'border-[#00E5FF] shadow-lg shadow-[#00E5FF]/20 ring-2 ring-[#00E5FF]/30' : 'border-white/10'} bg-[#070F1E]`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                             <img src={img} alt={`Gallery ${i}`} className="w-full h-full object-cover" />
                             {isCover && (
                               <span className="absolute top-1.5 left-1.5 bg-[#00E5FF] text-[#070F1E] text-[9px] font-black px-1.5 py-0.5 rounded shadow">
@@ -2790,7 +2793,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       updateLocalized({ meetingPointInstructions: e.target.value });
                       updateData({ meetingPointInstructions: e.target.value });
                     }}
-                    placeholder="Look for the Talago Tours uniform / banner opposite the marina fountain. Please arrive 15 minutes before departure."
+                    placeholder="Look for the Talago uniform / banner opposite the marina fountain. Please arrive 15 minutes before departure."
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none placeholder:text-slate-600"
                   />
                 </div>
@@ -2848,7 +2851,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     rows={3}
                     value={data.transferNotes || ''}
                     onChange={(e) => updateData({ transferNotes: e.target.value })}
-                    placeholder="Drivers arrive in uniform with TALAGO Tours signage. Child safety booster seats available on advance request."
+                    placeholder="Drivers arrive in uniform with Talago signage. Child safety booster seats available on advance request."
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                 </div>
@@ -3693,7 +3696,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     type="text"
                     value={currentLocale.seoTitle || ''}
                     onChange={(e) => updateLocalized({ seoTitle: e.target.value })}
-                    placeholder="Dolphin House Snorkeling Tour from Hurghada | TALAGO Tours"
+                    placeholder="Dolphin House Snorkeling Tour from Hurghada | Talago"
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-500">Recommended length: 50-60 characters</p>
@@ -3707,7 +3710,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     rows={3}
                     value={currentLocale.seoDescription || ''}
                     onChange={(e) => updateLocalized({ seoDescription: e.target.value })}
-                    placeholder="Swim with wild dolphins in the Red Sea. Enjoy guided coral reef snorkeling, fresh seafood lunch, and hotel transfers. Book online with TALAGO Tours."
+                    placeholder="Swim with wild dolphins in the Red Sea. Enjoy guided coral reef snorkeling, fresh seafood lunch, and hotel transfers. Book online with Talago."
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-500">Recommended length: 140-160 characters</p>

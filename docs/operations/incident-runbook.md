@@ -1,4 +1,4 @@
-# Incident Runbook & Operational Troubleshooting — Talago Tours
+# Incident Runbook & Operational Troubleshooting — Talago
 
 ## 1. Critical Production Checks
 

@@ -1,15 +1,15 @@
-# Talago Tours — Project Context & System Architecture
+# Talago — Project Context & System Architecture
 
-Updated: 2026-10-26 (Post-Codex & Antigravity Reconciliation)
+Updated: 2026-10-26 (Post-Codex Reconciliation)
 
 ## 1. Project Overview & Business Purpose
 
-Talago Tours is an online direct-booking marketplace for excursions and tours based in Egypt (primarily Red Sea destinations: Hurghada, Sharm El Sheikh, Marsa Alam, Cairo, Luxor, El Gouna).
+Talago is an online direct-booking marketplace for excursions and tours based in Egypt (primarily Red Sea destinations: Hurghada, Sharm El Sheikh, Marsa Alam, Cairo, Luxor, El Gouna).
 The platform is built with Next.js 14 (App Router) and Tailwind CSS, backed by a PostgreSQL database via Prisma ORM and Supabase services (Storage & Auth). The frontend is hosted on Vercel.
 
 ### Core Business Pillars
 1. **Curated Tour Catalog**: Verified local experiences with rich multilingual content (EN, DE, RU, FR, IT, PL, ES, UK) — no Arabic/RTL is required.
-2. **Transparent Booking & Direct Reservation Workflow**: Seamless customer interest capture ("Book" button initiates pending reservation `RES-...` and mirrors to live chat) without treating clicks as fake confirmed payments.
+2. **Transparent Booking & Direct Reservation Workflow**: Seamless customer interest capture ("Book" button initiates pending reservation `RES-...` and mirrors to live chat) without treating clicks as unverified confirmed payments.
 3. **Controlled & Persistent Internal Media Asset Library**: All tour hero and gallery images reside in owned Supabase Storage buckets (`talago-tour-media`, `talago-media`) with logical folder structures, rather than brittle external URLs.
 4. **Comprehensive 28-Section Tour Authoring & Text Importer**: A data-entry system allowing operators to paste complete structured descriptions across all 28 form sections and persist them reliably.
 5. **Integrated Lead CRM & Live Inbox**: A single operational pane connecting booking leads, customer chat conversations, admin notes, follow-up dates, and notifications (Telegram / WhatsApp / Email).
@@ -66,9 +66,9 @@ graph TD
 
 ---
 
-## 4. Antigravity & Codex Reconciliation History
+## 4. Platform Baseline & Codex Reconciliation History
 
-### Antigravity Baseline:
+### Initial Baseline:
 - Developed the core Next.js 14 foundation, public storefront, multi-currency pricing, initial admin dashboard, and locale packs.
 - Introduced `UnifiedTourEditor` with 28 sections, though initial text import was limited to 10 basic fields.
 - Implemented `LiveChatWidget` and booking lead capture.

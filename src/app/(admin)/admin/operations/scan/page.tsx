@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import QRScannerTerminal from '@/components/admin/QRScannerTerminal';
 
 export const metadata = {
-  title: 'QR Check-In Scanner | Talago Tours',
+  title: 'QR Check-In Scanner | Talago',
   description: 'Scan passenger QR codes or enter booking references for instant check-in.',
 };
 

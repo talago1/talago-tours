@@ -1,4 +1,4 @@
-# TALAGO Tours — Transactional Email Configuration Guide
+# Talago — Transactional Email Configuration Guide
 
 This document describes how transactional emails (magic sign-in links, booking confirmations, admin replies, abandoned checkout recovery, and review invitations) are configured and sent via **Brevo API v3**.
 
@@ -6,7 +6,7 @@ This document describes how transactional emails (magic sign-in links, booking c
 
 ## 1. Overview & Provider Architecture
 
-Talago Tours uses **Brevo (formerly Sendinblue)** as the primary transactional email provider.
+Talago uses **Brevo (formerly Sendinblue)** as the primary transactional email provider.
 
 - **Primary Provider:** Brevo API v3 (REST endpoint `https://api.brevo.com/v3/smtp/email`)
 - **Secondary / Optional:** Resend (active only if explicitly chosen via `EMAIL_PROVIDER=resend`)

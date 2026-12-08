@@ -1,8 +1,8 @@
-# Testing & Quality Gates — Talago Tours
+# Testing & Quality Gates — Talago
 
 ## 1. Test Strategy & TDD Workflow
 
-Talago Tours enforces a strict Test-Driven Development (TDD) workflow for all bug fixes and architectural modifications:
+Talago enforces a strict Test-Driven Development (TDD) workflow for all bug fixes and architectural modifications:
 
 1. **RED:** Write a failing test reproducing the defect or specifying the new behavior before modifying production code.
 2. **GREEN:** Implement the minimal, correct fix that makes the test pass.

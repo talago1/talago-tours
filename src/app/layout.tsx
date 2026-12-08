@@ -5,7 +5,6 @@ import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { WishlistProvider } from '@/context/WishlistContext';
-import { TripCartProvider } from '@/context/TripCartContext';
 import { resolveServerLanguage } from '@/lib/i18n.server';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue } from '@/lib/systemSettings';
@@ -269,9 +268,7 @@ export default function RootLayout({
 
         <CurrencyProvider>
           <WishlistProvider>
-            <TripCartProvider>
-              <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
-            </TripCartProvider>
+            <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
           </WishlistProvider>
         </CurrencyProvider>
       </body>

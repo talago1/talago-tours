@@ -273,7 +273,7 @@ export default function CompanyLegalProfileDashboard() {
                     identity: { ...prev.identity, legalName: e.target.value },
                   }))
                 }
-                placeholder="e.g. Talago Tours for Tourism & Transport LLC"
+                placeholder="e.g. Talago for Tourism & Transport LLC"
                 className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none"
               />
               <p className="text-[11px] text-slate-500 mt-1">Official registered name on commercial certificate.</p>

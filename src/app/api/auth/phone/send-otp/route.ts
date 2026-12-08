@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     const token = process.env.GREEN_API_TOKEN;
     let whatsappSent = false;
 
-    const whatsappMessage = `TALAGO Tours verification code: ${otpCode}. Valid for 10 minutes.`;
+    const whatsappMessage = `Talago verification code: ${otpCode}. Valid for 10 minutes.`;
 
     if (instanceId && token) {
       try {

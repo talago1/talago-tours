@@ -17,8 +17,8 @@ test.describe('Talago Super-App Marketplace Verification', () => {
     await expect(page.locator('main').first()).toBeVisible();
   });
 
-  test('legacy /partner/dashboard redirects to isolated /supplier app shell', async ({ page }) => {
-    await page.goto('/partner/dashboard');
+  test('supplier portal uses isolated Supplier & Host OS shell', async ({ page }) => {
+    await page.goto('/supplier');
     await expect(page).toHaveURL(/\/supplier/);
     await expect(page.getByText(/Supplier & Host OS/i)).toBeVisible();
   });

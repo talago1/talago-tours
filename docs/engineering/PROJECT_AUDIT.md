@@ -1,4 +1,4 @@
-# Talago Tours Product Audit
+# Talago Product Audit
 
 Audit started: 2026-10-24
 

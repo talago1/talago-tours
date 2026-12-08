@@ -1,4 +1,4 @@
-# TALAGO TOURS — COMPLETE 28-SECTION TOUR AUTHORING TEMPLATE
+# TALAGO — COMPLETE 28-SECTION TOUR AUTHORING TEMPLATE
 # Fill out the sections below and paste this entire document into Admin > Tours > Import Tour Description.
 # All 28 sections will be parsed, validated, and mapped directly into the form.
 #
@@ -100,7 +100,7 @@ PICKUP_AREAS:
 MEETING_POINT_NAME: Hurghada New Marina Main Gate
 MEETING_POINT_ADDRESS: Sheraton Road, Marina Promenade, Hurghada
 MEETING_POINT_LANDMARK: Beside Costa Coffee at the Marina entrance
-MEETING_POINT_INSTRUCTIONS: Look for our representative wearing a navy blue Talago Tours uniform holding a welcome clipboard.
+MEETING_POINT_INSTRUCTIONS: Look for our representative wearing a navy blue Talago uniform holding a welcome clipboard.
 MEETING_POINT_LAT: 27.2285
 MEETING_POINT_LNG: 33.8415
 

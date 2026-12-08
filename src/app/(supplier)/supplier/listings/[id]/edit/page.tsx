@@ -282,6 +282,7 @@ export default function EditSupplierListingPage() {
 
           {coverImage && (
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#070F1E] p-2.5 text-xs">
+              {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
               <img src={coverImage} alt="Cover" className="h-12 w-16 rounded-lg object-cover" />
               <span className="flex-1 truncate text-slate-300">{coverImage}</span>
               <button type="button" onClick={() => setCoverImage('')} className="text-red-400 p-1"><Trash2 className="h-4 w-4" /></button>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue, serializeSettingValue } from '@/lib/systemSettings';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
+import { logger } from '@/lib/logger';
 
 const SETTINGS_KEY = 'partner_applications';
 
@@ -65,21 +66,21 @@ export async function POST(
         const reasonText = reason ? `\n*Note:* ${reason}` : '';
         const message = `Hello ${targetApp.contactName},
 
-Thank you for your interest in partnering with TALAGO Tours for *${targetApp.companyName}*.
+Thank you for your interest in partnering with Talago for *${targetApp.companyName}*.
 
 After reviewing your application, our operations team is unable to approve it at this time.${reasonText}
 
 We appreciate your time and wish you continued success.
-— TALAGO Tours Operations`;
+— Talago Operations`;
 
         fetch(`https://api.green-api.com/waInstance${instanceId}/sendMessage/${token}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chatId: `${phone}@c.us`, message }),
-        }).catch((e) => console.log('[partner-wa-notice] could not send wa:', e.message));
+        }).catch((e) => logger.info('[partner-wa-notice] could not send wa', { message: e.message }));
       }
     } catch (waErr) {
-      console.log('[partner-reject] wa dispatch notice:', waErr);
+      logger.info('[partner-reject] wa dispatch notice', { error: String(waErr) });
     }
 
     return NextResponse.json({

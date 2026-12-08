@@ -1,3 +1,44 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "plugins": ["boundaries"],
+  "settings": {
+    "boundaries/elements": [
+      { "type": "traveler-app", "pattern": ["src/app/(public)/**", "src/app/(traveler)/**"] },
+      { "type": "supplier-app", "pattern": "src/app/(supplier)/**" },
+      { "type": "affiliate-app", "pattern": "src/app/(affiliate)/**" },
+      { "type": "admin-app", "pattern": "src/app/(admin)/**" },
+      { "type": "modules", "pattern": "src/modules/**" },
+      { "type": "ui", "pattern": "src/ui/**" }
+    ]
+  },
+  "rules": {
+    "boundaries/element-types": [
+      "error",
+      {
+        "default": "allow",
+        "rules": [
+          {
+            "from": "traveler-app",
+            "disallow": ["supplier-app", "affiliate-app", "admin-app"]
+          },
+          {
+            "from": "supplier-app",
+            "disallow": ["traveler-app", "affiliate-app", "admin-app"]
+          },
+          {
+            "from": "affiliate-app",
+            "disallow": ["traveler-app", "supplier-app", "admin-app"]
+          },
+          {
+            "from": "admin-app",
+            "disallow": ["traveler-app", "supplier-app", "affiliate-app"]
+          },
+          {
+            "from": "modules",
+            "disallow": ["traveler-app", "supplier-app", "affiliate-app", "admin-app", "ui"]
+          }
+        ]
+      }
+    ]
+  }
 }

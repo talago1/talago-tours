@@ -54,7 +54,7 @@ export function validateCustomerPhone(value: string): string | null {
 }
 
 /**
- * Derives a stable synthetic guest email from a phone number.
+ * Derives a stable noreply guest email from a phone number.
  * Used when a guest books with phone-only (no email provided).
  * Format: guest-<normalized_phone>@noreply.talago.com
  */

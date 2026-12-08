@@ -1,5 +1,5 @@
 /**
- * Generates and downloads an RFC 5545 .ics calendar event for a Talago Tours booking.
+ * Generates and downloads an RFC 5545 .ics calendar event for a Talago booking.
  */
 
 export interface BookingCalendarInput {
@@ -78,7 +78,7 @@ export function buildBookingIcsContent(input: BookingCalendarInput): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Talago Tours//Booking Calendar//EN',
+    'PRODID:-//Talago//Booking Calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

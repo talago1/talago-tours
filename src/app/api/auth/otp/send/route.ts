@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     if (channel === 'whatsapp') {
       const instanceId = process.env.GREEN_API_ID;
       const token = process.env.GREEN_API_TOKEN;
-      const whatsappMessage = `TALAGO Tours verification code: ${otpCode}. Valid for 10 minutes.`;
+      const whatsappMessage = `Talago verification code: ${otpCode}. Valid for 10 minutes.`;
 
       if (instanceId && token) {
         try {
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
             : adminChatId;
 
           if (targetChat) {
-            const tgText = `TALAGO Tours verification code: ${otpCode}. Valid for 10 minutes.`;
+            const tgText = `Talago verification code: ${otpCode}. Valid for 10 minutes.`;
             const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },

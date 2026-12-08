@@ -8,8 +8,6 @@ import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import AffiliateTracker from '@/components/layout/AffiliateTracker';
-
-const TripCartDrawer = dynamic(() => import('@/components/cart/TripCartDrawer'), { ssr: false });
 import FooterContent, { FooterBrandColumn } from '@/components/layout/FooterContent';
 
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
@@ -88,8 +86,6 @@ export default async function PublicRouteLayout({ children }: { children: React.
         <Suspense fallback={null}>
           <MobileBottomNav />
         </Suspense>
-
-        <TripCartDrawer />
 
         <LiveChatWidget />
 

@@ -154,6 +154,7 @@ function DestinationImageDropzone({
         <input {...getInputProps()} />
         {displayUrl ? (
           <div className="group relative h-36 w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
             <img src={displayUrl} alt="Destination" className="h-full w-full rounded-xl object-cover" />
             <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               <p className="text-sm font-bold text-white">Drop to replace</p>
@@ -602,6 +603,7 @@ export default function DestinationManager() {
           >
             <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-gradient-to-br from-[#0EA5E9]/35 via-[#070F1E] to-[#EAB308]/25">
               {destination.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
                 <img src={destination.imageUrl} alt={destination.name} className="h-full w-full object-cover opacity-85" />
               ) : (
                 <ImageIcon className="h-12 w-12 text-white/35" />

@@ -1,5 +1,5 @@
 /**
- * Managed Language Configuration for TALAGO Tours
+ * Managed Language Configuration for Talago
  * Stored in SystemSetting key: "managed_languages"
  */
 

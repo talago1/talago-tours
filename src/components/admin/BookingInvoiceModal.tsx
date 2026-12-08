@@ -268,7 +268,7 @@ export default function BookingInvoiceModal({
 
           {/* Footer note */}
           <div className="text-center text-xs text-slate-500 border-t border-white/5 pt-4 print:text-gray-500 print:border-gray-200">
-            <p>Generated automatically by TALAGO Tours Operations & Concierge System.</p>
+            <p>Generated automatically by Talago Operations & Concierge System.</p>
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Trip Dispatcher | Talago Tours',
+  title: 'Trip Dispatcher | Talago',
   description: 'Assign crew and fleet, log trip expenses.',
 };
 

@@ -1,8 +1,8 @@
-# Categories & Localization Architecture — Talago Tours
+# Categories & Localization Architecture — Talago
 
 ## 1. Supported Locales
 
-Talago Tours natively supports 8 languages with hand-written dictionaries:
+Talago natively supports 8 languages with hand-written dictionaries:
 1. `en` — English (Default)
 2. `de` — German
 3. `ru` — Russian

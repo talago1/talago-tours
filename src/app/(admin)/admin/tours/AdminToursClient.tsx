@@ -167,6 +167,7 @@ function CarouselImages({
   return (
     <div className="relative h-full w-full">
       {images.map((url, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4
         <img
           key={i}
           src={url}
@@ -221,6 +222,7 @@ function TourPreviewModal({
 
         {tour.coverImage && (
           <div className="mb-6 aspect-video w-full overflow-hidden rounded-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
             <img src={tour.coverImage} alt="" className="h-full w-full object-cover" />
           </div>
         )}

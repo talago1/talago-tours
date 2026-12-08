@@ -26,7 +26,7 @@ import {
   Compass,
 } from 'lucide-react';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
-import type { PartnerTourSubmission } from '@/app/api/partner/tours/route';
+import type { PartnerTourSubmission } from '@/app/api/admin/partner-tours/route';
 
 export default function AdminPartnersPage() {
   const [activeView, setActiveView] = useState<'applications' | 'tours'>('applications');
@@ -416,7 +416,7 @@ export default function AdminPartnersPage() {
               <Ship className="h-10 w-10 text-slate-600" />
               <h3 className="text-base font-bold text-slate-300">No Tour Proposals Submitted</h3>
               <p className="max-w-sm text-xs text-slate-500">
-                Partners can propose new tours through the Partner Portal at /partner/tours/new.
+                Suppliers can propose new listings through the Supplier Portal at /supplier/listings/new.
               </p>
             </div>
           ) : (

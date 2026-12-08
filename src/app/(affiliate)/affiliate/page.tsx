@@ -300,7 +300,7 @@ export default function AffiliatePortalPage() {
               const origin = typeof window !== 'undefined' ? window.location.origin : 'https://talago-tours.com';
               const cleanPath = quotePath.startsWith('/') ? quotePath : `/${quotePath}`;
               const trackedUrl = `${origin}${cleanPath}${cleanPath.includes('?') ? '&' : '?'}ref=${profile.referralCode}`;
-              const quoteText = `Hi${quoteClient.trim() ? ` ${quoteClient.trim()}` : ''}, here is your curated Talago travel link: ${trackedUrl}${quoteNote.trim() ? `\n\n${quoteNote.trim()}` : ''}`;
+              const quoteText = `Hi${quoteClient.trim() ? ` ${quoteClient.trim()}` : ''}, here is your curated Talago link: ${trackedUrl}${quoteNote.trim() ? `\n\n${quoteNote.trim()}` : ''}`;
               const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trackedUrl)}`;
               return (
                 <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 items-center">
@@ -360,6 +360,7 @@ export default function AffiliatePortalPage() {
                     </div>
                   </div>
                   <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-white p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- legacy preview/avatar img; migrates to next/image in P2-P4 */}
                     <img src={qrSrc} alt="Agent Referral QR" className="h-32 w-32" />
                     <span className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-slate-800">
                       REF: {profile.referralCode}
