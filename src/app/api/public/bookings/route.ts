@@ -58,11 +58,11 @@ export async function GET(request: NextRequest) {
         adultsCount: true,
         childrenCount: true,
         infantsCount: true,
-        totalPriceUSD: true,
+        totalMinor: true,
         currency: true,
         paymentScheme: true,
-        amountPaidOnline: true,
-        amountDueOnArrival: true,
+        paidOnlineMinor: true,
+        dueOnArrivalMinor: true,
         pickupDirectives: true,
         selectedPickupTime: true,
         specialRequirements: true,
@@ -97,11 +97,17 @@ export async function GET(request: NextRequest) {
 
     // Derive a simple collectionDue flag for the frontend
     const collectionDue =
-      (booking.amountDueOnArrival ?? 0) > 0 &&
+      booking.dueOnArrivalMinor > 0 &&
       booking.status !== 'CANCELLED';
 
     return NextResponse.json(
-      { ...booking, collectionDue },
+      {
+        ...booking,
+        totalPriceUSD: booking.totalMinor / 100,
+        amountPaidOnline: booking.paidOnlineMinor / 100,
+        amountDueOnArrival: booking.dueOnArrivalMinor / 100,
+        collectionDue,
+      },
       { headers: NO_STORE },
     );
   } catch (error) {

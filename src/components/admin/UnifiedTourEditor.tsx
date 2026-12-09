@@ -105,9 +105,15 @@ interface UnifiedTourEditorProps {
   zones: ZoneOption[];
   destinations?: DestinationOption[];
   initialData?: Partial<TourEditorData>;
+  portalMode?: 'admin' | 'supplier';
 }
 
-export default function UnifiedTourEditor({ zones, destinations = [], initialData }: UnifiedTourEditorProps) {
+export default function UnifiedTourEditor({
+  zones,
+  destinations = [],
+  initialData,
+  portalMode = 'admin',
+}: UnifiedTourEditorProps) {
   const router = useRouter();
 
   // Primary Editor State
@@ -138,6 +144,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
   });
 
   const [activeStep, setActiveStep] = useState<number>(1);
+  const [showStartScreen, setShowStartScreen] = useState<boolean>(() => !initialData?.id && !initialData?.vertical);
   const [quickMode, setQuickMode] = useState(false);
   const [activeLang, setActiveLang] = useState<LanguageCode>('en');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -615,28 +622,25 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
     setSaveSuccessMessage(null);
 
     try {
-    // If publishing, ensure minimum fields are present
+    // If publishing / submitting for approval, collect EVERY missing required field
       if (targetStatus === 'ACTIVE') {
+        const missing: string[] = [];
         const enTitle = data.translations.en?.title?.trim();
-        if (!enTitle) {
-          throw new Error('English title is required before publishing.');
-        }
-        if (!data.slug?.trim()) {
-          throw new Error('URL Slug is required before publishing.');
-        }
-        if (!data.zoneId) {
-          throw new Error('Please select a Pickup Zone before publishing.');
-        }
-        if (data.adultPrice <= 0) {
-          throw new Error('Adult price must be greater than zero.');
-        }
-        // Completeness guard — warn if critical checks are failing
+        if (!enTitle) missing.push('English title');
+        if (portalMode === 'admin' && !data.slug?.trim()) missing.push('URL slug');
+        if (portalMode === 'admin' && !data.zoneId) missing.push('Pickup zone');
+        if (!data.destinationId) missing.push('Destination');
+        if (!data.coverImage?.trim()) missing.push('Cover image');
+        if (data.adultPrice <= 0) missing.push('Price greater than zero');
         const failedCritical = completeness.checks
           .filter((c) => c.critical && !c.complete)
           .map((c) => c.name);
-        if (failedCritical.length > 0) {
+        for (const f of failedCritical) {
+          if (!missing.includes(f)) missing.push(f);
+        }
+        if (missing.length > 0) {
           throw new Error(
-            `Cannot publish: the following critical fields are incomplete — ${failedCritical.join(', ')}.`
+            `Cannot ${portalMode === 'supplier' ? 'submit for approval' : 'publish'} — missing: ${missing.join(', ')}.`
           );
         }
       }
@@ -676,9 +680,11 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
         id: data.id,
         slug: resolvedSlug,
         vertical: data.vertical || 'EXPERIENCE',
+        experienceType: data.experienceType || (data.vertical === 'TRANSFER' ? 'TRANSFER' : data.vertical === 'SERVICE' ? 'SERVICE' : data.vertical === 'STAY' ? null : 'TOUR'),
+        stayType: data.stayType || (data.vertical === 'STAY' ? (data.verticalSpecs as any)?.stayType || 'HOTEL' : null),
         verticalSpecs: data.verticalSpecs || {},
         type: data.type,
-        status: targetStatus,
+        status: portalMode === 'supplier' && targetStatus === 'ACTIVE' ? 'PENDING_REVIEW' : targetStatus,
         category: data.category,
         destinationId: data.destinationId || undefined,
         zoneId: data.zoneId,
@@ -715,6 +721,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
         pickupTimes: data.pickupTimes,
         pickupTime: data.pickupTimes.length > 0 ? data.pickupTimes.join(' | ') : undefined,
         cancellationPolicy: en.cancellationPolicy || data.cancellationPolicy || undefined,
+        allowFullOnline: data.allowFullOnline ?? true,
         allowDeposit: data.allowDeposit,
         depositType: data.depositType || 'PERCENTAGE',
         depositPercentage: data.depositPercentage,
@@ -751,6 +758,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
         emergencyContact: data.emergencyContact || undefined,
         freeCancellationHours: data.freeCancellationHours,
         instantConfirmation: data.instantConfirmation,
+        confirmationMode: data.confirmationMode || (data.instantConfirmation ? 'INSTANT' : 'REQUEST'),
         cutoffHours: data.cutoffHours,
         durationDisplay: data.durationDisplay || undefined,
         routeStops: data.routeStops.length > 0 ? data.routeStops : undefined,
@@ -779,8 +787,15 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
         keywords: data.keywords,
       };
 
-      const url = isEditing ? `/api/admin/tours/${data.id}` : '/api/admin/tours/create';
-      const method = isEditing ? 'PUT' : 'POST';
+      const url =
+        portalMode === 'supplier'
+          ? isEditing
+            ? `/api/supplier/listings/${data.id}`
+            : '/api/supplier/listings'
+          : isEditing
+            ? `/api/admin/tours/${data.id}`
+            : '/api/admin/tours/create';
+      const method = portalMode === 'supplier' ? (isEditing ? 'PATCH' : 'POST') : isEditing ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
         method,
@@ -791,20 +806,25 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
       const result = await res.json();
 
       if (!res.ok) {
-        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} experience.`);
+        throw new Error(result.error || `Failed to ${isEditing ? 'update' : 'create'} listing.`);
       }
 
       setIsDirty(false);
       setSaveSuccessMessage(
         targetStatus === 'DRAFT'
           ? 'Draft saved successfully!'
-          : 'Tour published successfully to the global catalog!'
+          : portalMode === 'supplier'
+            ? 'Submitted for admin approval!'
+            : 'Listing published successfully!'
       );
 
       // If just created, navigate to edit page so subsequent saves update the record
-      if (!isEditing && result?.tour?.id) {
+      const createdId = result?.tour?.id || result?.listing?.id;
+      if (!isEditing && createdId) {
         setTimeout(() => {
-          router.push(`/admin/tours/${result.tour.id}`);
+          router.push(
+            portalMode === 'supplier' ? `/supplier/listings/${createdId}/edit` : `/admin/tours/${createdId}`
+          );
         }, 800);
       }
     } catch (err: any) {
@@ -824,11 +844,11 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
-            onClick={() => router.push('/admin/tours')}
+            onClick={() => router.push(portalMode === 'supplier' ? '/supplier' : '/admin/tours')}
             className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Tours
+            {portalMode === 'supplier' ? 'Partner Hub' : 'All Listings'}
           </button>
 
           <div className="min-w-0">
@@ -977,7 +997,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             Save Draft
           </button>
 
-          {/* Publish Button */}
+          {/* Publish / Submit Button */}
           <button
             type="button"
             disabled={isSubmitting}
@@ -985,7 +1005,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-cyan-400 px-5 py-2 text-xs font-black text-[#070F1E] hover:opacity-95 shadow-lg shadow-[#00E5FF]/20 transition disabled:opacity-50"
           >
             <Rocket className="w-4 h-4" />
-            Publish
+            {portalMode === 'supplier' ? 'Submit for Approval' : 'Publish'}
           </button>
         </div>
       </header>
@@ -1008,6 +1028,85 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             {errorMessage}
           </div>
           <button type="button" onClick={() => setErrorMessage(null)} className="text-red-400 hover:text-white">✕</button>
+        </div>
+      )}
+
+      {showStartScreen && (
+        <div className="mx-auto max-w-4xl w-full px-4 md:px-6 mt-6">
+          <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest text-[#00E5FF]">Step 0 · Choose Listing Type</p>
+                <h2 className="mt-1 text-xl font-black text-white">What are you creating?</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStartScreen(false)}
+                className="text-xs font-semibold text-slate-400 hover:text-white"
+              >
+                Skip to wizard →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 space-y-3">
+                <p className="text-sm font-black text-white">Experiences</p>
+                <p className="text-xs text-slate-400">Day trips, guided tours, transfers, or local services</p>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {([
+                    { exp: 'TRIP', v: 'EXPERIENCE', label: 'Day Trip' },
+                    { exp: 'TOUR', v: 'EXPERIENCE', label: 'Guided Tour' },
+                    { exp: 'TRANSFER', v: 'TRANSFER', label: 'Transfer' },
+                    { exp: 'SERVICE', v: 'SERVICE', label: 'Service' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.exp}
+                      type="button"
+                      onClick={() => {
+                        updateData({
+                          vertical: opt.v,
+                          experienceType: opt.exp,
+                          stayType: null,
+                          verticalSpecs: { ...(data.verticalSpecs || {}), experienceType: opt.exp },
+                        });
+                        setShowStartScreen(false);
+                        setActiveStep(1);
+                      }}
+                      className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-xs font-bold text-white hover:border-[#00E5FF] hover:bg-[#00E5FF]/10 transition"
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 space-y-3">
+                <p className="text-sm font-black text-white">Stays</p>
+                <p className="text-xs text-slate-400">Hotels, villas, apartments, or studios with nightly rates</p>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {(['HOTEL', 'VILLA', 'APARTMENT', 'STUDIO'] as const).map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        updateData({
+                          vertical: 'STAY',
+                          stayType: st,
+                          experienceType: null,
+                          verticalSpecs: { ...(data.verticalSpecs || {}), stayType: st },
+                        });
+                        setShowStartScreen(false);
+                        setActiveStep(1);
+                      }}
+                      className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-xs font-bold text-white hover:border-[#00E5FF] hover:bg-[#00E5FF]/10 transition"
+                    >
+                      {st.charAt(0) + st.slice(1).toLowerCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -2081,6 +2180,19 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                   </span>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/5 p-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={data.allowFullOnline ?? true}
+                        onChange={(e) => updateData({ allowFullOnline: e.target.checked })}
+                        className="rounded border-white/20 text-[#00E5FF]"
+                      />
+                      <div>
+                        <span className="text-xs font-bold text-white block">Full Online Payment</span>
+                        <span className="text-[11px] text-slate-400">Allow travelers to pay 100% online at checkout</span>
+                      </div>
+                    </label>
+
                     <label className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/5 p-3 cursor-pointer">
                       <input
                         type="checkbox"

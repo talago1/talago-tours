@@ -68,11 +68,13 @@ export async function POST(
 
   // Convert YYYY-MM-DD → Date at UTC midnight
   const dateObj = new Date(`${date}T00:00:00.000Z`);
+  const priceOverrideMinor = adultPriceOverride != null ? Math.round(Number(adultPriceOverride) * 100) : null;
+  const childPriceOverrideMinor = childPriceOverride != null ? Math.round(Number(childPriceOverride) * 100) : null;
 
   const record = await prisma.tourAvailability.upsert({
     where: { tourId_date: { tourId, date: dateObj } },
-    update: { status, capacityOverride, adultPriceOverride, childPriceOverride, notes },
-    create: { tourId, date: dateObj, status, capacityOverride, adultPriceOverride, childPriceOverride, notes },
+    update: { status, capacityOverride, priceOverrideMinor, childPriceOverrideMinor, notes },
+    create: { tourId, date: dateObj, status, capacityOverride, priceOverrideMinor, childPriceOverrideMinor, notes },
   });
 
   return NextResponse.json({ record }, { status: 200 });

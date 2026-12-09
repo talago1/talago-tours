@@ -403,10 +403,10 @@ export async function generateAndStoreBoardingPassPdf(bookingId: string): Promis
       roomNumber: booking.roomNumber,
       pickupTime: booking.selectedPickupTime,
       guestCount: booking.guestCount,
-      totalPriceUSD: booking.totalPriceUSD,
+      totalPriceUSD: booking.totalMinor / 100,
       currency: booking.currency,
-      amountPaidOnline: booking.amountPaidOnline,
-      amountDueOnArrival: booking.amountDueOnArrival,
+      amountPaidOnline: booking.paidOnlineMinor / 100,
+      amountDueOnArrival: booking.dueOnArrivalMinor / 100,
       status: booking.status,
       qrPayload,
     });

@@ -81,6 +81,15 @@ percentages).
   requested language → English → source language.
 - **Request-to-book:** the supplier must answer within a limit set by admin (default 24 hours);
   otherwise the request auto-declines, capacity is released and the traveler is notified.
+- **Authentication:** email + password, Google, Telegram, magic link and phone/WhatsApp OTP all
+  exist and are individually switchable by admin. Everything is built and provider-ready, but
+  **verification is OFF in development** (`emailVerificationRequired`, `phoneVerificationRequired`
+  flags): no confirmation codes are needed now, and turning verification on later needs only
+  the email or WhatsApp provider API keys, not code changes. Passwords follow normal rules
+  (minimum length, mixed characters, rate-limited attempts). Booking registration collects name,
+  phone, email and an optional password; without a password the account signs in later by
+  magic link, Google or Telegram. One `AuthPanel` component serves every sign-in and
+  registration surface.
 - **Staff:** one `ADMIN` role with a permissions list, so support, finance and content staff
   can be added later without redesign. Staff UI is optional for now.
 
@@ -97,9 +106,15 @@ percentages).
 3. **Checks are targeted.** After each task run only what the change touches (`tsc --noEmit`
    plus the relevant test). Run the full `npm run check` once, at the END of each plan step.
    Do not re-run or re-audit things already verified.
-4. **No long reports.** Final message per step: what changed, what was deleted, gate result.
-   Maximum ~15 lines. No design documents unless the plan asks for one.
-5. Work only on the current step in `docs/MASTER_PLAN.md`. New ideas go to `docs/BACKLOG.md`
+4. **No reports.** When a step ends, reply in at most 3 lines (done / deleted / gate result).
+   No documents, no lists, no design notes unless the plan asks for one.
+5. **This is development; code and data are disposable.** Anything unclear, unused, duplicated,
+   odd or half-finished: delete or simplify it. Do not ask and do not report it. Only the
+   protected features in §6 are exempt. **Rewrite, do not patch:** if something keeps causing
+   problems, or a second fix attempt fails, delete it and write it again cleanly. Patch only
+   when the fix is small and obvious. Never keep two versions (old Float and new Int columns,
+   old and new components) side by side.
+6. Work only on the current step in `docs/MASTER_PLAN.md`. New ideas go to `docs/BACKLOG.md`
    (one line). Do not stop for questions mid-step unless the "ask first" list applies.
 
 **Ask the owner first before:** changing the brand, adding a paid service or new payment
@@ -222,7 +237,7 @@ for travelers stay minimal.
 
 AI assistant (translate, write, create, import; provider keys in Admin Settings, encrypted,
 draft-only output, never invents facts) · Paste Import (text → listing with exact order and
-steps) · Google, magic link, Telegram and phone/WhatsApp sign-in · booking chat, pre-booking
+steps) · Email + password, Google, magic link, Telegram and phone/WhatsApp sign-in · booking chat, pre-booking
 messages and Q&A · notification system (events → channels, templates) · media gallery with
 folders · the current visual design language · every existing Admin capability (extend or mark
 "retired by owner" in `docs/PROTECTED_FEATURES.md`). Their smoke tests in
@@ -247,8 +262,9 @@ Keep the current visual design. Fix structure, not looks. Tailwind with shared t
 first; RTL-safe (logical properties); loading, empty and error states on every screen; AA
 contrast. Traveler header: logo, Experiences, Stays, language/currency, sign-in/account, and a
 "Become a partner" link. Footer: short and global (company, support, legal, partners,
-language/currency). Company name and year come from the company profile setting
-(`© {current year} {company}`, fallback `Talago`); never a hardcoded legal name or year.
+language/currency). The legal line comes from the company profile in Admin (legal name, founded year,
+registration and tax numbers, licenses, address, contact). Show `© {founded year}–{current year}
+{legal name}` when set, otherwise `© {current year} Talago`. Never hardcoded in code.
 `/experiences` and `/stays` are two distinct pages, each with its own headline, copy and search
 fields (stays search by dates and guests). One route family per vertical: `/experiences` and `/stays`. No duplicate
 or chained pages, no cart.

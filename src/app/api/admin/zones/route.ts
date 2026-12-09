@@ -11,7 +11,10 @@ export async function GET() {
         _count: { select: { tours: true } },
       },
     });
-    return NextResponse.json({ zones, total: zones.length });
+    return NextResponse.json({
+      zones: zones.map((z) => ({ ...z, transferFee: z.transferFeeMinor / 100 })),
+      total: zones.length,
+    });
   } catch {
     return NextResponse.json(
       { error: 'Failed to fetch zones' },
@@ -35,7 +38,7 @@ export async function POST(request: NextRequest) {
     const zone = await prisma.zone.create({
       data: {
         name: name.trim(),
-        transferFee: typeof transferFee === 'number' ? transferFee : 0,
+        transferFeeMinor: typeof transferFee === 'number' ? Math.round(transferFee * 100) : 0,
         pickupOffset: typeof pickupOffset === 'number' ? pickupOffset : 0,
         destinationId: destinationId || undefined,
       },
@@ -44,7 +47,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(zone, { status: 201 });
+    return NextResponse.json({ ...zone, transferFee: zone.transferFeeMinor / 100 }, { status: 201 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {
@@ -83,7 +86,7 @@ export async function PUT(request: NextRequest) {
 
     const data: Record<string, unknown> = {};
     if (name !== undefined) data.name = name.trim();
-    if (transferFee !== undefined) data.transferFee = transferFee;
+    if (transferFee !== undefined) data.transferFeeMinor = Math.round(Number(transferFee) * 100);
     if (pickupOffset !== undefined) data.pickupOffset = pickupOffset;
     if (destinationId !== undefined) data.destinationId = destinationId || null;
 
@@ -95,7 +98,7 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json({ ...updated, transferFee: updated.transferFeeMinor / 100 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === 'P2002') {

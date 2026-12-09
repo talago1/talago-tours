@@ -62,9 +62,10 @@ export async function POST(request: NextRequest) {
       data: {
         code: normalizedCode,
         discountType,
-        discountValue,
+        discountMinor: discountType === 'FIXED_AMOUNT' ? Math.round(discountValue * 100) : 0,
+        discountBps: discountType === 'PERCENTAGE' ? Math.round(discountValue * 100) : 0,
         currency,
-        minBookingValue,
+        minBookingMinor: Math.round(minBookingValue * 100),
         maxUses,
         expiresAt: new Date(expiresAt),
         isActive,
@@ -75,8 +76,11 @@ export async function POST(request: NextRequest) {
       {
         data: {
           ...promoCode,
-          discountValue: Number(promoCode.discountValue),
-          minBookingValue: Number(promoCode.minBookingValue),
+          discountValue:
+            promoCode.discountType === 'PERCENTAGE'
+              ? promoCode.discountBps / 100
+              : promoCode.discountMinor / 100,
+          minBookingValue: promoCode.minBookingMinor / 100,
         },
       },
       { status: 201 }

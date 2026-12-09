@@ -279,7 +279,7 @@ export async function dispatchBookingNotifications(
       travelDate: travelDateFormatted,
       hotelName: booking.hotelName ?? booking.pickupLocationName ?? '',
       guestCount: booking.guestCount,
-      totalPriceUSD: booking.totalPriceUSD,
+      totalPriceUSD: booking.totalMinor / 100,
       currency: booking.currency || 'USD',
       pickupTime: booking.selectedPickupTime,
       language: booking.language,
@@ -326,7 +326,7 @@ export async function dispatchBookingNotifications(
             tourName: tourTitle,
             travelDate: travelDateFormatted,
             guestCount: booking.guestCount,
-            totalPriceUSD: booking.totalPriceUSD,
+            totalPriceUSD: booking.totalMinor / 100,
             confirmationUrl: `${getBaseUrl()}/booking/${booking.accessToken}`,
           });
           await logNotification(bookingId, 'EMAIL', booking.customerEmail, { success: true });
@@ -809,8 +809,8 @@ export async function dispatchPreTripReminder(
       ? `🏨 *Your hotel:* ${booking.hotelName}${booking.roomNumber ? ` (Room ${booking.roomNumber})` : ''}`
       : '';
     const cashLine =
-      booking.amountDueOnArrival && booking.amountDueOnArrival > 0
-        ? `💵 *Cash due on arrival:* $${booking.amountDueOnArrival}`
+      booking.dueOnArrivalMinor > 0
+        ? `💵 *Cash due on arrival:* $${(booking.dueOnArrivalMinor / 100).toFixed(2)}`
         : '';
 
     const prefix = window === '24h'

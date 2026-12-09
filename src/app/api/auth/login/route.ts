@@ -3,11 +3,25 @@ import { createClient } from '@supabase/supabase-js';
 import { prisma } from '@/lib/prisma';
 import { createSessionToken, setSessionCookie, TalagoSessionUser } from '@/server/auth';
 import { adoptOwnedBookings } from '@/server/customerBookings';
+import { getAuthMethodsConfig } from '@/lib/platformConfig';
+import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  const limit = rateLimit(clientKey(request, 'auth-login'), 15, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return tooManyRequests(limit.retryAfterSeconds);
+  }
+
   try {
+    const authCfg = await getAuthMethodsConfig();
+    if (!authCfg.emailPassword) {
+      return NextResponse.json(
+        { error: 'Email & password sign-in is currently disabled.' },
+        { status: 403 }
+      );
+    }
     const { email, password } = await request.json();
 
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {

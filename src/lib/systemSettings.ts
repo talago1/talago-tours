@@ -1,4 +1,4 @@
-export const SETTINGS_KEYS = ['contact', 'financial', 'system', 'paymentMethods', 'banners', 'modules', 'seo', 'notifications'] as const;
+export const SETTINGS_KEYS = ['contact', 'financial', 'system', 'paymentMethods', 'banners', 'modules', 'seo', 'notifications', 'auth_methods', 'platform_flags', 'financial_rules', 'company_profile'] as const;
 
 export type SettingsKey = (typeof SETTINGS_KEYS)[number];
 

@@ -293,23 +293,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let resolvedZoneId = zoneId;
+    let resolvedZoneId: string | undefined = zoneId || undefined;
     let zoneExists = resolvedZoneId ? await prisma.zone.findUnique({ where: { id: resolvedZoneId } }) : null;
     if (!zoneExists) {
       const fallbackZone = await prisma.zone.findFirst({ orderBy: { name: 'asc' } });
       if (fallbackZone) {
         resolvedZoneId = fallbackZone.id;
         zoneExists = fallbackZone;
-      } else {
+      } else if (!isDraft && vertical !== 'STAY') {
         return NextResponse.json(
           { error: 'A zone is required before creating tours. Please create a zone first.', field: 'zoneId' },
           { status: 400 }
         );
+      } else {
+        resolvedZoneId = undefined;
       }
     }
 
     const resolvedDestinationId = destinationId
-      ?? zoneExists.destinationId
+      ?? zoneExists?.destinationId
       ?? (await prisma.destination.findFirst({ select: { id: true }, orderBy: { name: 'asc' } }))?.id;
 
     if (!resolvedDestinationId && !isDraft) {
@@ -372,14 +374,18 @@ export async function POST(request: NextRequest) {
     const tour = await prisma.tour.create({
       data: {
         slug: resolvedSlug,
-        vertical: resolvedVertical,
+        vertical: resolvedVertical === 'STAY' ? 'STAY' : 'EXPERIENCE',
+        experienceType: body.experienceType ?? (resolvedVertical === 'TRANSFER' ? 'TRANSFER' : resolvedVertical === 'SERVICE' ? 'SERVICE' : resolvedVertical === 'STAY' ? null : 'TOUR'),
+        stayType: body.stayType ?? (resolvedVertical === 'STAY' ? 'HOTEL' : null),
         verticalSpecs: verticalSpecs && typeof verticalSpecs === 'object' ? verticalSpecs : undefined,
         type: resolvedType,
-        basePriceUSD: resolvedBasePrice,
+        confirmationMode: body.confirmationMode === 'REQUEST' ? 'REQUEST' : 'INSTANT',
+        allowFullOnline: body.allowFullOnline ?? true,
+        basePriceMinor: Math.round(resolvedBasePrice * 100),
         durationHours: resolvedDuration,
         maxCapacity: resolvedCapacity,
         destination: resolvedDestinationId ? { connect: { id: resolvedDestinationId } } : undefined,
-        zone: { connect: { id: resolvedZoneId } },
+        zone: resolvedZoneId ? { connect: { id: resolvedZoneId } } : undefined,
         countryCode: countryCode || null,
         region: region || null,
         city: city || null,
@@ -395,7 +401,7 @@ export async function POST(request: NextRequest) {
         allowDeposit: allowDeposit ?? false,
         depositPercentage: depositPercentage ?? 100,
         depositType: depositType || 'PERCENTAGE',
-        depositAmount: typeof depositAmount === 'number' && depositAmount > 0 ? depositAmount : null,
+        depositAmountMinor: typeof depositAmount === 'number' && depositAmount > 0 ? Math.round(depositAmount * 100) : null,
         allowPayAtLocation: allowPayAtLocation ?? true,
         highlights: highlights || [],
         inclusions: inclusions || [],
@@ -416,16 +422,14 @@ export async function POST(request: NextRequest) {
         meetingPointMapUrl: meetingPointMapUrl || null,
         meetingPointImageUrl: meetingPointImageUrl || null,
         cancellationPolicy: cancellationPolicy || null,
-        adultPrice: resolvedAdultPrice,
-        priceAdult: resolvedAdultPrice,   // keep legacy alias in sync
-        originalPrice: typeof originalPrice === 'number' && originalPrice > 0 ? originalPrice : null,
+        adultPriceMinor: Math.round(resolvedAdultPrice * 100),
+        originalPriceMinor: typeof originalPrice === 'number' && originalPrice > 0 ? Math.round(originalPrice * 100) : null,
         costPerPerson: typeof costPerPerson === 'number' && costPerPerson > 0 ? costPerPerson : null,
-        pricePrivate: typeof privatePrice === 'number' && privatePrice > 0 ? privatePrice : null,
-        childPrice: childEnabled ? childPrice : null,
-        priceChild: childEnabled ? (childPrice ?? null) : null, // keep legacy alias in sync
+        pricePrivateMinor: typeof privatePrice === 'number' && privatePrice > 0 ? Math.round(privatePrice * 100) : null,
+        childPriceMinor: childEnabled && childPrice != null ? Math.round(Number(childPrice) * 100) : null,
         childMinAge: childEnabled ? (childMinAge ?? 3) : null,
         childMaxAge: childEnabled ? (childMaxAge ?? 11) : null,
-        infantPrice: infantEnabled ? infantPrice : null,
+        infantPriceMinor: infantEnabled && infantPrice != null ? Math.round(Number(infantPrice) * 100) : null,
         infantMinAge: infantEnabled ? (infantMinAge ?? 0) : null,
         infantMaxAge: infantEnabled ? (infantMaxAge ?? 2) : null,
         ageRestrictionsNotes: ageRestrictionsNotes || null,
@@ -505,7 +509,7 @@ export async function POST(request: NextRequest) {
         id: true,
         slug: true,
         type: true,
-        basePriceUSD: true,
+        basePriceMinor: true,
         durationHours: true,
         maxCapacity: true,
         zoneId: true,

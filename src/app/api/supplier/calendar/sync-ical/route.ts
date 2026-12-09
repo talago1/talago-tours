@@ -82,8 +82,8 @@ export async function POST(request: NextRequest) {
         select: {
           date: true,
           source: true,
-          adultPriceOverride: true,
-          childPriceOverride: true,
+          priceOverrideMinor: true,
+          childPriceOverrideMinor: true,
           capacityOverride: true,
         },
       });
@@ -92,8 +92,8 @@ export async function POST(request: NextRequest) {
       for (const r of existingRows) {
         if (
           r.source === 'MANUAL' ||
-          r.adultPriceOverride != null ||
-          r.childPriceOverride != null ||
+          r.priceOverrideMinor != null ||
+          r.childPriceOverrideMinor != null ||
           r.capacityOverride != null
         ) {
           manualProtectedDates.add(new Date(r.date).toISOString().slice(0, 10));

@@ -33,9 +33,9 @@ export async function GET(
         id: true,
         bookingReference: true,
         status: true,
-        totalPriceUSD: true,
-        amountPaidOnline: true,
-        amountDueOnArrival: true,
+        totalMinor: true,
+        paidOnlineMinor: true,
+        dueOnArrivalMinor: true,
         customerName: true,
         customerEmail: true,
         customerPhone: true,
@@ -61,10 +61,10 @@ export async function GET(
 
     bookings.forEach((b) => {
       bookingsByStatus[b.status] = (bookingsByStatus[b.status] || 0) + 1;
-      totalRevenueUSD += b.totalPriceUSD || 0;
-      totalPaidOnlineUSD += b.amountPaidOnline || 0;
+      totalRevenueUSD += b.totalMinor / 100;
+      totalPaidOnlineUSD += b.paidOnlineMinor / 100;
       if (b.customerEmail) customerEmails.add(b.customerEmail.toLowerCase().trim());
-      if (b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0)) {
+      if (b.payments.length > 0 || b.paidOnlineMinor > 0) {
         financialTransactionsCount += 1;
       }
     });
@@ -96,8 +96,8 @@ export async function GET(
         id: true,
         slug: true,
         category: true,
-        basePriceUSD: true,
-        adultPrice: true,
+        basePriceMinor: true,
+        adultPriceMinor: true,
         durationHours: true,
         destinationId: true,
         translations: true,
@@ -116,7 +116,7 @@ export async function GET(
         category: at.category,
         destination: at.destination?.name || 'General',
         destinationId: at.destinationId,
-        adultPrice: at.adultPrice ?? at.basePriceUSD,
+        adultPrice: (at.adultPriceMinor || at.basePriceMinor) / 100,
         durationHours: at.durationHours,
         isSameDestination,
       };
@@ -132,7 +132,7 @@ export async function GET(
         destinationId: tour.destinationId,
         status: tour.status,
         durationHours: tour.durationHours,
-        adultPrice: tour.adultPrice ?? tour.basePriceUSD,
+        adultPrice: (tour.adultPriceMinor || tour.basePriceMinor) / 100,
       },
       stats: {
         totalBookings: bookings.length,
@@ -248,7 +248,7 @@ export async function POST(
         where: {
           tourId: params.id,
           OR: [
-            { amountPaidOnline: { gt: 0 } },
+            { paidOnlineMinor: { gt: 0 } },
             { payments: { some: {} } },
           ],
         },

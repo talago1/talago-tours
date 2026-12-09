@@ -60,13 +60,16 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const title = String(body.title || '').trim();
-    const description = String(body.description || '').trim();
+    const rawTranslations = (body.translations && typeof body.translations === 'object' ? body.translations : {}) as Record<string, any>;
+    const enTrans = rawTranslations.en || {};
+    const title = String(body.title || enTrans.title || '').trim();
+    const description = String(body.description || enTrans.description || '').trim();
     const vertical = ALLOWED_VERTICALS.includes(body.vertical) ? body.vertical : 'EXPERIENCE';
     const type = body.type === 'PRIVATE' ? 'PRIVATE' : 'SHARED';
+    const targetStatus = body.status === 'DRAFT' ? 'DRAFT' : 'PENDING_REVIEW';
     const category = body.category ? String(body.category).trim() : vertical;
     const destinationId = body.destinationId ? String(body.destinationId).trim() : null;
-    const basePriceUSD = Number(body.basePriceUSD || 0);
+    const basePriceUSD = Number(body.basePriceUSD ?? body.adultPrice ?? 0);
     const durationHours = Math.max(1, Number(body.durationHours || 1));
     const maxCapacity = Math.max(1, Number(body.maxCapacity || 10));
     const coverImage = body.coverImage ? String(body.coverImage).trim() : null;
@@ -96,28 +99,29 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (!title || !description || !isFinite(basePriceUSD) || basePriceUSD <= 0) {
+    if (targetStatus === 'PENDING_REVIEW' && (!title || !description || !isFinite(basePriceUSD) || basePriceUSD <= 0)) {
       return NextResponse.json(
-        { error: 'Title, English description, and a valid positive price are required.' },
+        { error: 'Title, English description, and a valid positive price are required before submitting for approval.' },
         { status: 400 }
       );
     }
 
-    const baseSlug = slugify(title) || 'listing';
+    const baseSlug = slugify(title || 'draft-listing') || 'listing';
     const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 7)}`;
 
     const tour = await prisma.tour.create({
       data: {
         slug: uniqueSlug,
-        vertical,
+        vertical: vertical === 'STAY' ? 'STAY' : 'EXPERIENCE',
+        experienceType: body.experienceType ?? (vertical === 'TRANSFER' ? 'TRANSFER' : vertical === 'SERVICE' ? 'SERVICE' : vertical === 'STAY' ? null : 'TOUR'),
+        stayType: body.stayType ?? (vertical === 'STAY' ? 'HOTEL' : null),
         verticalSpecs,
         supplierId: profile.id,
         type,
-        status: 'PENDING_REVIEW',
-        basePriceUSD,
-        basePrice: basePriceUSD,
-        adultPrice: basePriceUSD,
-        priceAdult: basePriceUSD,
+        status: targetStatus,
+        confirmationMode: body.confirmationMode === 'REQUEST' ? 'REQUEST' : 'INSTANT',
+        basePriceMinor: Math.max(0, Math.round((isFinite(basePriceUSD) ? basePriceUSD : 0) * 100)),
+        adultPriceMinor: Math.max(0, Math.round((isFinite(basePriceUSD) ? basePriceUSD : 0) * 100)),
         durationHours,
         maxCapacity,
         destinationId: destinationId || undefined,
@@ -129,14 +133,22 @@ export async function POST(request: NextRequest) {
         highlights,
         inclusions,
         exclusions,
+        itinerary: Array.isArray(body.itinerary) ? body.itinerary : undefined,
+        tourOptions: Array.isArray(body.tourOptions) ? body.tourOptions : undefined,
+        bookingQuestions: Array.isArray(body.bookingQuestions) ? body.bookingQuestions : undefined,
         hotelPickupIncluded: Boolean(body.hotelPickupIncluded ?? true),
+        allowFullOnline: Boolean(body.allowFullOnline ?? true),
+        allowDeposit: Boolean(body.allowDeposit ?? false),
+        depositPercentage: Number(body.depositPercentage ?? 20),
         allowPayAtLocation: Boolean(body.allowPayAtLocation ?? true),
         operatorName: profile.companyName,
         operatorEmail: profile.contactEmail,
         operatorPhone: profile.contactPhone,
         translations: {
+          ...rawTranslations,
           en: {
-            title,
+            ...enTrans,
+            title: title || 'Untitled Draft',
             description,
             highlights,
             inclusions,
@@ -152,7 +164,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json({ listing: tour }, { status: 201 });
+    return NextResponse.json({ listing: tour, tour }, { status: 201 });
   } catch (err) {
     console.error('[POST /api/supplier/listings] Error:', err);
     return NextResponse.json({ error: 'Failed to submit listing' }, { status: 500 });

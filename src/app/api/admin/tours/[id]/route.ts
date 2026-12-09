@@ -246,13 +246,13 @@ export async function PUT(
       if (isNaN(numAdult) || numAdult <= 0) {
         return NextResponse.json({ error: 'Adult price must be a positive number', field: 'adultPrice' }, { status: 400 });
       }
-      updateData.adultPrice = numAdult;
-      updateData.priceAdult = numAdult; // keep legacy alias in sync
-      updateData.basePrice = numAdult;  // catalog legacy sync
+      const minor = Math.round(numAdult * 100);
+      updateData.adultPriceMinor = minor;
+      updateData.basePriceMinor = minor;
     }
 
     if (originalPrice !== undefined) {
-      updateData.originalPrice = originalPrice !== null && Number(originalPrice) > 0 ? Number(originalPrice) : null;
+      updateData.originalPriceMinor = originalPrice !== null && Number(originalPrice) > 0 ? Math.round(Number(originalPrice) * 100) : null;
     }
 
     if (costPerPerson !== undefined) {
@@ -260,23 +260,24 @@ export async function PUT(
     }
 
     if (privatePrice !== undefined) {
-      updateData.pricePrivate = privatePrice !== null && Number(privatePrice) > 0 ? Number(privatePrice) : null;
+      updateData.pricePrivateMinor = privatePrice !== null && Number(privatePrice) > 0 ? Math.round(Number(privatePrice) * 100) : null;
     }
 
     if (childPrice !== undefined) {
-      updateData.childPrice = childPrice !== null ? Number(childPrice) : null;
-      updateData.priceChild = childPrice !== null ? Number(childPrice) : null; // keep legacy alias in sync
+      updateData.childPriceMinor = childPrice !== null ? Math.round(Number(childPrice) * 100) : null;
     }
     if (childMinAge !== undefined) updateData.childMinAge = childMinAge !== null ? Number(childMinAge) : null;
     if (childMaxAge !== undefined) updateData.childMaxAge = childMaxAge !== null ? Number(childMaxAge) : null;
-    if (infantPrice !== undefined) updateData.infantPrice = infantPrice !== null ? Number(infantPrice) : null;
+    if (infantPrice !== undefined) updateData.infantPriceMinor = infantPrice !== null ? Math.round(Number(infantPrice) * 100) : null;
     if (infantMinAge !== undefined) updateData.infantMinAge = infantMinAge !== null ? Number(infantMinAge) : null;
     if (infantMaxAge !== undefined) updateData.infantMaxAge = infantMaxAge !== null ? Number(infantMaxAge) : null;
     if (status !== undefined) {
       if (status === 'ACTIVE') {
         const trans = (translations !== undefined ? translations : existing.translations) as Record<string, any> | null;
         const title = trans?.en?.title?.trim();
-        const resolvedPrice = adultPrice !== undefined ? Number(adultPrice) : (basePriceUSD !== undefined ? Number(basePriceUSD) : Number(existing.adultPrice || existing.basePriceUSD || 0));
+        const resolvedPrice = adultPrice !== undefined
+          ? Number(adultPrice)
+          : (basePriceUSD !== undefined ? Number(basePriceUSD) : ((existing.adultPriceMinor || existing.basePriceMinor || 0) / 100));
         const resolvedCover = (coverImage !== undefined ? coverImage : existing.coverImage)?.trim();
         const resolvedDest = destinationId !== undefined ? destinationId : existing.destinationId;
 
@@ -508,7 +509,7 @@ export async function PATCH(
       if (body.status === 'ACTIVE') {
         const trans = existing.translations as Record<string, any> | null;
         const title = trans?.en?.title?.trim();
-        const resolvedPrice = Number(existing.adultPrice || existing.basePriceUSD || 0);
+        const resolvedPrice = (existing.adultPriceMinor || existing.basePriceMinor || 0) / 100;
         const resolvedCover = existing.coverImage?.trim();
         const resolvedDest = existing.destinationId;
 
@@ -529,12 +530,18 @@ export async function PATCH(
         }
       }
       updateData.status = body.status;
+      if (body.status === 'REJECTED' && typeof body.rejectionReason === 'string') {
+        updateData.rejectionReason = body.rejectionReason.trim() || null;
+      }
+      if (body.status === 'ACTIVE') {
+        updateData.rejectionReason = null;
+      }
     }
     if (body.category !== undefined) {
       updateData.category = body.category;
     }
     if (body.originalPrice !== undefined) {
-      updateData.originalPrice = body.originalPrice;
+      updateData.originalPriceMinor = body.originalPrice != null ? Math.round(Number(body.originalPrice) * 100) : null;
     }
     if (body.isFeatured !== undefined) {
       updateData.isFeatured = Boolean(body.isFeatured);

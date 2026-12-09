@@ -344,11 +344,8 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
           vertical: 'EXPERIENCE',
           type: 'SHARED',
           status: 'ACTIVE',
-          basePriceUSD: 100,
-          basePrice: 100,
-          adultPrice: 100,
-          priceAdult: 100,
           basePriceMinor: 10000,
+          adultPriceMinor: 10000,
           currency: 'USD',
           durationHours: 4,
           maxCapacity: 50,
@@ -456,6 +453,80 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
       await prisma.customerProfile.deleteMany({ where: { email: testEmail } }).catch(() => {});
       if (tourId) {
         await prisma.tour.delete({ where: { id: tourId } }).catch(() => {});
+      }
+      await prisma.$disconnect();
+    }
+  });
+
+  test('S3 Creation Forms & AuthPanel: AuthPanel loads and Admin creates Experience + Stay listings', async ({ page, request }) => {
+    await page.goto('/auth', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('button', { name: 'Sign In', exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create Account', exact: true }).first()).toBeVisible();
+
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const createdIds: string[] = [];
+
+    try {
+      const [expRes, stayRes] = await Promise.all([
+        request.post('/api/admin/tours/create', {
+          headers: adminHeaders,
+          data: {
+            slug: `s3-exp-${suffix}`,
+            vertical: 'EXPERIENCE',
+            experienceType: 'TOUR',
+            type: 'SHARED',
+            status: 'DRAFT',
+            adultPrice: 85,
+            basePriceUSD: 85,
+            durationHours: 3,
+            maxCapacity: 15,
+            translations: {
+              en: { title: 'S3 Experience Draft', description: 'Guided city walk' },
+            },
+          },
+        }),
+        request.post('/api/admin/tours/create', {
+          headers: adminHeaders,
+          data: {
+            slug: `s3-stay-${suffix}`,
+            vertical: 'STAY',
+            stayType: 'VILLA',
+            type: 'PRIVATE',
+            status: 'DRAFT',
+            adultPrice: 140,
+            basePriceUSD: 140,
+            durationHours: 24,
+            maxCapacity: 6,
+            verticalSpecs: { stayType: 'VILLA', checkInTime: '15:00', checkOutTime: '11:00', minNights: 1, maxNights: 30, cleaningFeeMinor: 2500 },
+            translations: {
+              en: { title: 'S3 Villa Stay Draft', description: 'Private villa stay' },
+            },
+          },
+        }),
+      ]);
+
+      expect(expRes.status()).toBe(201);
+      expect(stayRes.status()).toBe(201);
+      const expJson = await expRes.json();
+      const stayJson = await stayRes.json();
+      createdIds.push(expJson.tour.id, stayJson.tour.id);
+
+      const saved = await prisma.tour.findMany({
+        where: { id: { in: createdIds } },
+        select: { id: true, vertical: true, experienceType: true, stayType: true, basePriceMinor: true },
+      });
+      expect(saved.length).toBe(2);
+      const expRow = saved.find((r) => r.id === expJson.tour.id);
+      const stayRow = saved.find((r) => r.id === stayJson.tour.id);
+      expect(expRow?.vertical).toBe('EXPERIENCE');
+      expect(expRow?.basePriceMinor).toBe(8500);
+      expect(stayRow?.vertical).toBe('STAY');
+      expect(stayRow?.stayType).toBe('VILLA');
+      expect(stayRow?.basePriceMinor).toBe(14000);
+    } finally {
+      if (createdIds.length > 0) {
+        await prisma.tour.deleteMany({ where: { id: { in: createdIds } } }).catch(() => {});
       }
       await prisma.$disconnect();
     }

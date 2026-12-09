@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import AuthPanel from '@/components/auth/AuthPanel';
 
 interface SupplierSummary {
   totalListings: number;
@@ -162,22 +163,19 @@ export default function SupplierPortalPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-[80vh] bg-[#070F1E] px-5 py-20 text-center text-white">
-        <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#0B1528] p-10 shadow-2xl">
-          <Building2 className="mx-auto h-12 w-12 text-[#00E5FF]" />
-          <p className="mt-4 text-xs font-black uppercase tracking-[0.24em] text-[#00E5FF]">
-            Supplier &amp; Host Portal
-          </p>
-          <h1 className="mt-3 text-3xl font-black">Partner with TALAGO Globally</h1>
-          <p className="mt-3 text-sm text-slate-400">
-            List your tours, boutique stays, airport transfers, or concierge services to travelers in 8 languages.
-          </p>
-          <Link
-            href="/auth?returnTo=/supplier"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5B00] to-[#E65200] px-7 py-3.5 text-xs font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-[#FF5B00]/25"
-          >
-            Sign In to Continue
-          </Link>
+      <main className="min-h-[80vh] bg-[#070F1E] px-5 py-16 text-white">
+        <div className="mx-auto max-w-md space-y-6">
+          <div className="text-center">
+            <Building2 className="mx-auto h-10 w-10 text-[#00E5FF]" />
+            <p className="mt-3 text-xs font-black uppercase tracking-[0.24em] text-[#00E5FF]">
+              Supplier &amp; Host Portal
+            </p>
+            <h1 className="mt-2 text-2xl font-black">Partner with TALAGO Globally</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              Sign in or create an account to register your supplier workspace.
+            </p>
+          </div>
+          <AuthPanel initialMode="REGISTER" returnTo="/supplier" />
         </div>
       </main>
     );

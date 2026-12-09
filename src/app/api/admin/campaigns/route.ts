@@ -11,9 +11,10 @@ export async function GET() {
         id: true,
         code: true,
         discountType: true,
-        discountValue: true,
+        discountMinor: true,
+        discountBps: true,
         currency: true,
-        minBookingValue: true,
+        minBookingMinor: true,
         maxUses: true,
         usedCount: true,
         expiresAt: true,
@@ -22,11 +23,10 @@ export async function GET() {
       },
     });
 
-    // Serialize Decimal fields to numbers for JSON serialization
     const serialized = campaigns.map((c) => ({
       ...c,
-      discountValue: Number(c.discountValue),
-      minBookingValue: Number(c.minBookingValue),
+      discountValue: c.discountType === 'PERCENTAGE' ? c.discountBps / 100 : c.discountMinor / 100,
+      minBookingValue: c.minBookingMinor / 100,
     }));
 
     return NextResponse.json({ campaigns: serialized });

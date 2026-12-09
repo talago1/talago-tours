@@ -68,9 +68,9 @@ export async function POST(request: NextRequest) {
     }
 
     const firstLine = booking.customerName.trim().split(' ');
-    const amountUsd = booking.amountPaidOnline && booking.amountPaidOnline > 0
-      ? booking.amountPaidOnline
-      : booking.totalPriceUSD;
+    const amountUsd = booking.paidOnlineMinor > 0
+      ? booking.paidOnlineMinor / 100
+      : booking.totalMinor / 100;
 
     const { convertedAmount: egpAmount } = await convertCurrency(amountUsd, 'USD', 'EGP');
     const amountCents = Math.round(egpAmount * 100);

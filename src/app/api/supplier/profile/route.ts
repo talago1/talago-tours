@@ -22,8 +22,9 @@ export async function GET(request: NextRequest) {
             slug: true,
             vertical: true,
             status: true,
-            basePriceUSD: true,
-            adultPrice: true,
+            basePriceMinor: true,
+            adultPriceMinor: true,
+            currency: true,
             ratingAverage: true,
             ratingCount: true,
             translations: true,
@@ -54,9 +55,9 @@ export async function GET(request: NextRequest) {
             customerName: true,
             travelDate: true,
             guestCount: true,
-            totalPriceUSD: true,
-            platformFeeUSD: true,
-            supplierNetUSD: true,
+            totalMinor: true,
+            platformFeeMinor: true,
+            supplierNetMinor: true,
             status: true,
             isCheckedIn: true,
           },
@@ -64,10 +65,10 @@ export async function GET(request: NextRequest) {
       : [];
 
     const confirmedBookings = bookings.filter((b) => b.status === 'CONFIRMED' || b.status === 'COMPLETED');
-    const grossRevenueUSD = confirmedBookings.reduce((sum, b) => sum + (b.totalPriceUSD || 0), 0);
+    const grossRevenueUSD = confirmedBookings.reduce((sum, b) => sum + b.totalMinor / 100, 0);
     const defaultFeePct = profile.commissionRate ?? DEFAULT_SETTINGS.modules.defaultPlatformFeePercent ?? 15;
     const netEarningsUSD = confirmedBookings.reduce(
-      (sum, b) => sum + (b.supplierNetUSD ?? b.totalPriceUSD * (1 - defaultFeePct / 100)),
+      (sum, b) => sum + (b.supplierNetMinor > 0 ? b.supplierNetMinor / 100 : (b.totalMinor / 100) * (1 - defaultFeePct / 100)),
       0
     );
     const totalPaidOrRequestedUSD = profile.payouts
@@ -75,8 +76,20 @@ export async function GET(request: NextRequest) {
       .reduce((sum, p) => sum + p.amountMinor / 100, 0);
 
     return NextResponse.json({
-      profile,
-      bookings,
+      profile: {
+        ...profile,
+        tours: profile.tours.map((t) => ({
+          ...t,
+          basePriceUSD: t.basePriceMinor / 100,
+          adultPrice: t.adultPriceMinor / 100,
+        })),
+      },
+      bookings: bookings.map((b) => ({
+        ...b,
+        totalPriceUSD: b.totalMinor / 100,
+        platformFeeUSD: b.platformFeeMinor / 100,
+        supplierNetUSD: b.supplierNetMinor / 100,
+      })),
       summary: {
         totalListings: profile.tours.length,
         totalBookings: bookings.length,

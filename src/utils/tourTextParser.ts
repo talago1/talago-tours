@@ -108,7 +108,8 @@ const KNOWN_FIELD_KEYS = [
   'EMERGENCY_CONTACT', 'SAFETY_GUIDELINES', 'FREE_CANCELLATION_HOURS', 'CANCELLATION_HOURS',
   'CANCELLATION_POLICY', 'CANCELLATION', 'BOOKING_QUESTIONS', 'SEO_TITLE', 'META_TITLE',
   'SEO_DESCRIPTION', 'META_DESCRIPTION', 'SEO_KEYWORDS', 'KEYWORDS', 'STATUS',
-  'INTERNAL_NOTES',
+  'INTERNAL_NOTES', 'VERTICAL', 'STAY_TYPE', 'CHECK_IN', 'CHECK_OUT',
+  'CLEANING_FEE', 'MIN_NIGHTS', 'MAX_NIGHTS', 'AMENITIES', 'HOUSE_RULES',
 ].join('|');
 
 /**
@@ -917,6 +918,32 @@ export function parseTourText(rawText: string): TourTextParseResult {
     resultData.internalNotes = internalNotes;
     resultData.translations.en.internalNotes = internalNotes;
     parsedSectionsCount++;
+  }
+
+  // Basic Stay support in Paste Import
+  const verticalRaw = (ex.getField('VERTICAL') || '').toUpperCase();
+  const stayTypeRaw = ex.getField('STAY_TYPE');
+  if (verticalRaw === 'STAY' || stayTypeRaw) {
+    resultData.vertical = 'STAY';
+    resultData.stayType = stayTypeRaw ? stayTypeRaw.toUpperCase() : 'HOTEL';
+    const checkIn = ex.getField('CHECK_IN') || '15:00';
+    const checkOut = ex.getField('CHECK_OUT') || '11:00';
+    const cleaningFee = parseNumber(ex.getField('CLEANING_FEE'), 0);
+    const minNights = parseNumber(ex.getField('MIN_NIGHTS'), 1);
+    const maxNights = parseNumber(ex.getField('MAX_NIGHTS'), 90);
+    const amenities = parseCommaList(ex.getField('AMENITIES'));
+    const houseRules = parseCommaList(ex.getField('HOUSE_RULES'));
+    resultData.verticalSpecs = {
+      ...(resultData.verticalSpecs || {}),
+      stayType: resultData.stayType,
+      checkInTime: checkIn,
+      checkOutTime: checkOut,
+      cleaningFeeMinor: Math.round(cleaningFee * 100),
+      minNights,
+      maxNights,
+      amenities,
+      houseRules,
+    };
   }
 
   // Calculate completeness score

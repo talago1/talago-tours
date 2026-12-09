@@ -91,7 +91,7 @@ export async function PATCH(
       // Award traveler loyalty points on first transition to COMPLETED
       if (oldStatus !== 'COMPLETED' && status === 'COMPLETED' && booking.customerProfileId) {
         try {
-          const earned = calculateEarnedPoints(booking.totalPriceUSD || 0);
+          const earned = calculateEarnedPoints(booking.totalMinor / 100);
           if (earned > 0) {
             const updatedProfile = await prisma.customerProfile.update({
               where: { id: booking.customerProfileId },

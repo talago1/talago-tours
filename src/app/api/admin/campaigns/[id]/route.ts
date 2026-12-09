@@ -26,8 +26,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({
       data: {
         ...updated,
-        discountValue: Number(updated.discountValue),
-        minBookingValue: Number(updated.minBookingValue),
+        discountValue:
+          updated.discountType === 'PERCENTAGE'
+            ? updated.discountBps / 100
+            : updated.discountMinor / 100,
+        minBookingValue: updated.minBookingMinor / 100,
       },
     });
   } catch (error: unknown) {

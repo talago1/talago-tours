@@ -9,8 +9,8 @@ const selectFieldsFull = {
   slug: true,
   vertical: true,
   verticalSpecs: true,
-  basePrice: true,
-  basePriceUSD: true,
+  basePriceMinor: true,
+  currency: true,
   duration: true,
   durationHours: true,
   maxCapacity: true,
@@ -28,11 +28,10 @@ const selectFieldsFull = {
   galleryImages: true,
   ratingAverage: true,
   ratingCount: true,
-  adultPrice: true,
-  originalPrice: true,
-  priceAdult: true,
-  childPrice: true,
-  infantPrice: true,
+  adultPriceMinor: true,
+  originalPriceMinor: true,
+  childPriceMinor: true,
+  infantPriceMinor: true,
   highlights: true,
   inclusions: true,
   exclusions: true,
@@ -62,7 +61,7 @@ const selectFieldsFull = {
     select: { companyName: true, verificationStatus: true, isSuperhost: true },
   },
   zone: {
-    select: { id: true, name: true, transferFee: true, pickupWindow: true, instructions: true, location: true },
+    select: { id: true, name: true, transferFeeMinor: true, pickupWindow: true, instructions: true, location: true },
   },
 };
 
@@ -71,16 +70,16 @@ const selectFieldsCard = {
   slug: true,
   coverImage: true,
   thumbnailUrl: true,
-  basePrice: true,
-  basePriceUSD: true,
+  basePriceMinor: true,
+  currency: true,
   duration: true,
   durationHours: true,
   translations: true,
   category: true,
   ratingAverage: true,
   ratingCount: true,
-  adultPrice: true,
-  originalPrice: true,
+  adultPriceMinor: true,
+  originalPriceMinor: true,
   hotelPickupIncluded: true,
   destination: { select: { id: true, name: true, slug: true } },
 };
@@ -113,13 +112,14 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Tour not found' }, { status: 404 });
       }
 
-      let availableZones: Array<{ id: string; name: string; transferFee: number; pickupWindow?: string | null; instructions?: string | null; location?: string | null }> = [];
+      let availableZones: Array<{ id: string; name: string; transferFee: number; transferFeeMinor: number; pickupWindow?: string | null; instructions?: string | null; location?: string | null }> = [];
       if (tour.destinationId) {
-        availableZones = await prisma.zone.findMany({
+        const rawZones = await prisma.zone.findMany({
           where: { destinationId: tour.destinationId, isActive: true },
-          select: { id: true, name: true, transferFee: true, pickupWindow: true, instructions: true, location: true },
-          orderBy: { transferFee: 'asc' },
+          select: { id: true, name: true, transferFeeMinor: true, pickupWindow: true, instructions: true, location: true },
+          orderBy: { transferFeeMinor: 'asc' },
         });
+        availableZones = rawZones.map((z) => ({ ...z, transferFee: z.transferFeeMinor / 100 }));
       }
 
       // Fetch global payment method controls
@@ -141,7 +141,19 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      return NextResponse.json({ ...tour, availableZones, paymentMethods });
+      return NextResponse.json({
+        ...tour,
+        basePrice: tour.basePriceMinor / 100,
+        basePriceUSD: tour.basePriceMinor / 100,
+        adultPrice: tour.adultPriceMinor / 100,
+        priceAdult: tour.adultPriceMinor / 100,
+        originalPrice: tour.originalPriceMinor != null ? tour.originalPriceMinor / 100 : null,
+        childPrice: tour.childPriceMinor != null ? tour.childPriceMinor / 100 : null,
+        infantPrice: tour.infantPriceMinor != null ? tour.infantPriceMinor / 100 : null,
+        zone: tour.zone ? { ...tour.zone, transferFee: tour.zone.transferFeeMinor / 100 } : null,
+        availableZones,
+        paymentMethods,
+      });
     }
 
     const search = (searchParams.get('search') || '').toLowerCase().trim();

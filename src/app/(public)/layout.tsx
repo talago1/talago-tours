@@ -67,11 +67,19 @@ export default async function PublicRouteLayout({ children }: { children: React.
     getCachedSocialLinks(),
     getCompanyProfile(),
   ]);
-  const companyName =
-    companyProfile?.identity?.tradingName?.trim() ||
+  const legalName =
     companyProfile?.identity?.legalName?.trim() ||
-    'Talago';
+    companyProfile?.identity?.tradingName?.trim() ||
+    '';
+  const rawFounded = companyProfile?.identity?.incorporationDate?.trim() || '';
+  const foundedMatch = rawFounded.match(/^(\d{4})/);
+  const foundedYear = foundedMatch ? Number(foundedMatch[1]) : null;
   const currentYear = new Date().getFullYear();
+  const copyrightText = legalName
+    ? foundedYear && foundedYear < currentYear
+      ? `© ${foundedYear}–${currentYear} ${legalName}`
+      : `© ${currentYear} ${legalName}`
+    : `© ${currentYear} Talago`;
 
   const validLinks = [
     { label: 'Instagram', href: socialLinks.instagram },
@@ -113,7 +121,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
           {/* Bottom Bar */}
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 sm:flex-row">
             <p className="text-xs text-slate-500">
-              &copy; {currentYear} {companyName}
+              {copyrightText}
             </p>
             {validLinks.length > 0 && (
               <div className="flex items-center gap-6">

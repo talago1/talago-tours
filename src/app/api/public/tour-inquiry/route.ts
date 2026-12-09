@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
           childrenCount: 0,
           infantsCount: 0,
           guestCount: adults,
-          totalPriceUSD: 0,
+          totalMinor: 0,
           status: BookingStatus.INTERESTED,
           source: 'INQUIRY',
           notes: message,

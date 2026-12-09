@@ -83,9 +83,9 @@ export async function GET(request: NextRequest) {
         travelDate: true,
         createdAt: true,
         status: true,
-        totalPriceUSD: true,
-        amountPaidOnline: true,
-        amountDueOnArrival: true,
+        totalMinor: true,
+        paidOnlineMinor: true,
+        dueOnArrivalMinor: true,
         tourId: true,
         tourTitleSnapshot: true,
         tour: {
@@ -120,13 +120,13 @@ export async function GET(request: NextRequest) {
 
     bookings.forEach((b) => {
       statusCounts[b.status] = (statusCounts[b.status] || 0) + 1;
-      totalAmountUSD += b.totalPriceUSD || 0;
-      paidOnlineUSD += b.amountPaidOnline || 0;
-      dueOnArrivalUSD += b.amountDueOnArrival || 0;
+      totalAmountUSD += b.totalMinor / 100;
+      paidOnlineUSD += b.paidOnlineMinor / 100;
+      dueOnArrivalUSD += b.dueOnArrivalMinor / 100;
 
       if (b.customerEmail) customerEmails.add(b.customerEmail.toLowerCase().trim());
 
-      const hasFinancial = Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0));
+      const hasFinancial = Boolean(b.payments.length > 0 || b.paidOnlineMinor > 0);
       if (hasFinancial) {
         financialRecordsToRetain += 1;
       } else {
@@ -168,8 +168,8 @@ export async function GET(request: NextRequest) {
         travelDate: b.travelDate.toISOString().split('T')[0],
         createdAt: b.createdAt.toISOString().split('T')[0],
         status: b.status,
-        totalPriceUSD: b.totalPriceUSD,
-        hasFinancialRecord: Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0)),
+        totalPriceUSD: b.totalMinor / 100,
+        hasFinancialRecord: Boolean(b.payments.length > 0 || b.paidOnlineMinor > 0),
       })),
     });
   } catch (error: any) {
@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
         id: true,
         bookingReference: true,
         status: true,
-        amountPaidOnline: true,
+        paidOnlineMinor: true,
         payments: { select: { id: true } },
       },
     });
@@ -291,7 +291,7 @@ export async function POST(request: NextRequest) {
       const eligibleIds: string[] = [];
 
       matchingBookings.forEach((b) => {
-        const hasPayment = Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0));
+        const hasPayment = Boolean(b.payments.length > 0 || b.paidOnlineMinor > 0);
         if (hasPayment) {
           retainedIds.push(b.id);
         } else {

@@ -80,8 +80,8 @@ export async function validatePromoConstraints(
   }
 
   // Minimum booking value — only enforced when caller provides a value
+  const minValue = (promo.minBookingMinor ?? 0) / 100;
   if (options.bookingValue !== undefined) {
-    const minValue = Number(promo.minBookingValue);
     if (minValue > 0 && options.bookingValue < minValue) {
       return {
         valid: false,
@@ -91,15 +91,19 @@ export async function validatePromoConstraints(
     }
   }
 
+  const discountValue = promo.discountType === 'PERCENTAGE'
+    ? (promo.discountBps ?? 0) / 100
+    : (promo.discountMinor ?? 0) / 100;
+
   return {
     valid: true,
     discount: {
       id: promo.id,
       type: promo.discountType === 'PERCENTAGE' ? 'percentage' : 'fixed',
-      value: Number(promo.discountValue),
+      value: discountValue,
       code: promo.code,
       currency: promo.currency,
-      minBookingValue: Number(promo.minBookingValue),
+      minBookingValue: minValue,
     },
   };
 }

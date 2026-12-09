@@ -32,7 +32,8 @@ export async function GET() {
           slug: true,
           vertical: true,
           status: true,
-          basePriceUSD: true,
+          basePriceMinor: true,
+          currency: true,
           translations: true,
           createdAt: true,
           supplier: { select: { companyName: true, verificationStatus: true } },
@@ -41,7 +42,15 @@ export async function GET() {
       }),
     ]);
 
-    return NextResponse.json({ suppliers, affiliates, payouts, supplierListings });
+    return NextResponse.json({
+      suppliers,
+      affiliates,
+      payouts: payouts.map((p) => ({ ...p, amountUSD: p.amountMinor / 100 })),
+      supplierListings: supplierListings.map((l) => ({
+        ...l,
+        basePriceUSD: l.basePriceMinor / 100,
+      })),
+    });
   } catch (err) {
     console.error('[GET /api/admin/marketplace] Error:', err);
     return NextResponse.json({ error: 'Failed to load marketplace data' }, { status: 500 });

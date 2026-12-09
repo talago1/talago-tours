@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import AuthPanel from '@/components/auth/AuthPanel';
 
 export default function AffiliatePortalPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -122,22 +123,19 @@ export default function AffiliatePortalPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-[80vh] bg-[#070F1E] px-5 py-20 text-center text-white">
-        <div className="mx-auto max-w-xl rounded-3xl border border-white/10 bg-[#0B1528] p-10 shadow-2xl">
-          <TrendingUp className="mx-auto h-12 w-12 text-[#FFD700]" />
-          <p className="mt-4 text-xs font-black uppercase tracking-[0.24em] text-[#00E5FF]">
-            Travel Agent &amp; Affiliate Program
-          </p>
-          <h1 className="mt-3 text-3xl font-black">Earn Commissions Worldwide</h1>
-          <p className="mt-3 text-sm text-slate-400">
-            Share curated experiences, stays, and transfers with your clients and earn recurring commission on every confirmed booking.
-          </p>
-          <Link
-            href="/auth?returnTo=/affiliate"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF5B00] to-[#E65200] px-7 py-3.5 text-xs font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-[#FF5B00]/25"
-          >
-            Sign In to Join
-          </Link>
+      <main className="min-h-[80vh] bg-[#070F1E] px-5 py-16 text-white">
+        <div className="mx-auto max-w-md space-y-6">
+          <div className="text-center">
+            <TrendingUp className="mx-auto h-10 w-10 text-[#FFD700]" />
+            <p className="mt-3 text-xs font-black uppercase tracking-[0.24em] text-[#00E5FF]">
+              Travel Agent &amp; Affiliate Program
+            </p>
+            <h1 className="mt-2 text-2xl font-black">Earn Commissions Worldwide</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              Sign in or create an account to join the affiliate partner program.
+            </p>
+          </div>
+          <AuthPanel initialMode="REGISTER" returnTo="/affiliate" />
         </div>
       </main>
     );

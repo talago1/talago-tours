@@ -51,11 +51,9 @@ model PromoCode {
   id              String       @id @default(uuid())
   code            String       @unique
   discountType    DiscountType
-  discountValue   Decimal
-  discountMinor   Int?
-  discountBps     Int?
+  discountMinor   Int          @default(0)
+  discountBps     Int          @default(0)
   currency        String       @default("USD")
-  minBookingValue Decimal      @default(0)
   minBookingMinor Int          @default(0)
   maxUses         Int
   usedCount       Int          @default(0)
@@ -136,7 +134,6 @@ model Destination {
 model Zone {
   id               String   @id @default(cuid())
   name             String   @unique
-  transferFee      Float    @default(0)
   transferFeeMinor Int      @default(0)
   currency         String   @default("USD")
   pickupOffset     Float?
@@ -164,8 +161,6 @@ model Tour {
   supplierId     String?
   type           TourType
   confirmationMode ConfirmationMode @default(INSTANT)
-  basePriceUSD   Float
-  basePrice      Float?
   basePriceMinor Int             @default(0)
   currency       String          @default("USD")
   durationHours  Int
@@ -222,7 +217,7 @@ model Tour {
   allowDeposit       Boolean @default(false)
   depositPercentage  Int     @default(0)
   depositType        String  @default("PERCENTAGE") // 'PERCENTAGE' | 'FIXED'
-  depositAmount      Float?                           // fixed-amount deposit in USD (used when depositType = 'FIXED')
+  depositAmountMinor Int?                             // fixed-amount deposit in minor units
   allowPayAtLocation Boolean @default(false)
   // Catalog Display
   showExcerptOnCard Boolean @default(true)
@@ -247,20 +242,18 @@ model Tour {
   meetingPointImageUrl      String?
   cancellationPolicy        String?
 
-  // Detailed Pricing Tiers
-  adultPrice Float
-  priceAdult Float?
-  originalPrice Float?
+  // Detailed Pricing Tiers (integer minor units)
+  adultPriceMinor    Int  @default(0)
+  originalPriceMinor Int?
 
-  childPrice  Float?
-  priceChild  Float?
-  childMinAge Int?   @default(3)
-  childMaxAge Int?   @default(11)
+  childPriceMinor Int?
+  childMinAge     Int? @default(3)
+  childMaxAge     Int? @default(11)
 
-  infantPrice  Float?
-  infantMinAge Int?  @default(0)
-  infantMaxAge Int?  @default(2)
-  pricePrivate Float?
+  infantPriceMinor  Int?
+  infantMinAge      Int? @default(0)
+  infantMaxAge      Int? @default(2)
+  pricePrivateMinor Int?
 
   ageRestrictionsNotes String?
 
@@ -371,7 +364,6 @@ model Booking {
   adultsCount      Int     @default(0)
   childrenCount    Int     @default(0)
   infantsCount     Int     @default(0)
-  totalPriceUSD    Float
   customerName            String  @default("")
   customerEmail           String  @default("")
   customerPhone           String  @default("")
@@ -413,12 +405,9 @@ model Booking {
   confirmationMode ConfirmationMode @default(INSTANT)
   requestExpiresAt DateTime?
 
-  // Payment & settlement ledger (minor units + ISO currency, S2)
+  // Payment & settlement ledger (minor units + ISO currency)
   paymentScheme            String?
-  amountPaidOnline         Float?
-  amountDueOnArrival       Float?
-  platformFeeUSD           Float?
-  supplierNetUSD           Float?
+  totalMinor               Int                  @default(0)
   subtotalMinor            Int                  @default(0)
   discountMinor            Int                  @default(0)
   paidOnlineMinor          Int                  @default(0)
@@ -706,7 +695,6 @@ model TripExpense {
   departureDateGroup String          // YYYY-MM-DD
   tourId             String
   category           ExpenseCategory
-  amount             Decimal         @db.Decimal(10, 2)
   amountMinor        Int             @default(0)
   currency           ExpenseCurrency
   notes              String?
@@ -855,12 +843,11 @@ model TourAvailability {
   externalEventUid   String?
   /// Override capacity for this date (null = use tour.maxCapacity)
   capacityOverride   Int?
-  /// Override adult price for this date (null = use tour.adultPrice)
-  adultPriceOverride Float?
-  /// Override child price for this date
-  childPriceOverride Float?
-  priceOverrideMinor Int?
-  currency           String             @default("USD")
+  /// Override adult price for this date in minor units (null = use tour.adultPriceMinor)
+  priceOverrideMinor      Int?
+  /// Override child price for this date in minor units
+  childPriceOverrideMinor Int?
+  currency                String             @default("USD")
   /// Internal note visible only to admins
   notes              String?
   createdAt          DateTime           @default(now())

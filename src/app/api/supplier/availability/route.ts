@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
         id: true,
         slug: true,
         vertical: true,
-        basePriceUSD: true,
+        basePriceMinor: true,
         maxCapacity: true,
         translations: true,
         externalIcalUrl: true,
@@ -91,6 +91,10 @@ export async function POST(request: NextRequest) {
     const resolvedStatus = validStatuses.includes(normalizedInput) ? normalizedInput : 'AVAILABLE';
     const parsedDate = new Date(`${date}T00:00:00.000Z`);
 
+    const priceOverrideMinor = adultPriceOverride != null && adultPriceOverride !== ''
+      ? Math.round(Number(adultPriceOverride) * 100)
+      : null;
+
     const rule = await prisma.tourAvailability.upsert({
       where: { tourId_date: { tourId, date: parsedDate } },
       create: {
@@ -98,14 +102,14 @@ export async function POST(request: NextRequest) {
         date: parsedDate,
         status: resolvedStatus as any,
         source: 'MANUAL',
-        adultPriceOverride: adultPriceOverride != null && adultPriceOverride !== '' ? Number(adultPriceOverride) : null,
+        priceOverrideMinor,
         capacityOverride: capacityOverride != null && capacityOverride !== '' ? Number(capacityOverride) : null,
       },
       update: {
         status: resolvedStatus as any,
         source: 'MANUAL',
         externalEventUid: null,
-        adultPriceOverride: adultPriceOverride != null && adultPriceOverride !== '' ? Number(adultPriceOverride) : null,
+        priceOverrideMinor,
         capacityOverride: capacityOverride != null && capacityOverride !== '' ? Number(capacityOverride) : null,
       },
     });

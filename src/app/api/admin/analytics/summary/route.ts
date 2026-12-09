@@ -19,19 +19,19 @@ const getCachedSummaryQueries = unstable_cache(
     return Promise.all([
       prisma.booking.aggregate({
         where,
-        _sum: { totalPriceUSD: true, guestCount: true },
+        _sum: { totalMinor: true, guestCount: true },
         _count: true,
       }),
       prisma.booking.groupBy({
         by: ['channel'],
         where,
-        _sum: { totalPriceUSD: true },
+        _sum: { totalMinor: true },
         _count: true,
       }),
       prisma.booking.groupBy({
         by: ['tourId'],
         where,
-        _sum: { totalPriceUSD: true, guestCount: true },
+        _sum: { totalMinor: true, guestCount: true },
         _count: true,
       }),
       prisma.payment.aggregate({
@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
     const [aggregation, channelGroups, tourGroups, transactionAggregation, abandonedCounts] =
       await getCachedSummaryQueries(startDate.toISOString(), endDate.toISOString());
 
-    const grossRevenueUSD = aggregation._sum.totalPriceUSD ?? 0;
+    const grossRevenueUSD = (aggregation._sum.totalMinor ?? 0) / 100;
     const onlineCapturedRevenueUSD = Math.round(((transactionAggregation._sum.amountMinor ?? 0) / 100) * 100) / 100;
 
     const [checkoutStarts, abandonedCheckouts, recoveredCheckouts] = abandonedCounts;
@@ -128,7 +128,7 @@ export async function GET(request: NextRequest) {
       const bucket = verticalAgg[v] || verticalAgg.EXPERIENCE;
       bucket.bookingsCount += typeof g._count === 'number' ? g._count : 0;
       bucket.passengerCount += g._sum.guestCount ?? 0;
-      bucket.totalRevenueUSD += g._sum.totalPriceUSD ?? 0;
+      bucket.totalRevenueUSD += (g._sum.totalMinor ?? 0) / 100;
     }
 
     const verticalBreakdown: VerticalSummary[] = (['EXPERIENCE', 'STAY', 'TRANSFER', 'SERVICE'] as ListingVerticalKey[]).map((v) => {
@@ -159,8 +159,8 @@ export async function GET(request: NextRequest) {
     const topTourGroup = await prisma.booking.groupBy({
       by: ['tourId'],
       where,
-      _sum: { totalPriceUSD: true },
-      orderBy: { _sum: { totalPriceUSD: 'desc' } },
+      _sum: { totalMinor: true },
+      orderBy: { _sum: { totalMinor: 'desc' } },
       take: 1,
     });
 
@@ -178,7 +178,7 @@ export async function GET(request: NextRequest) {
     const channelBreakdown: ChannelSummary[] = channelGroups.map((g) => ({
       channel: g.channel as ChannelSummary['channel'],
       _count: g._count,
-      totalRevenueUSD: g._sum.totalPriceUSD ?? 0,
+      totalRevenueUSD: (g._sum.totalMinor ?? 0) / 100,
     }));
 
     const allChannels: ChannelSummary['channel'][] = [

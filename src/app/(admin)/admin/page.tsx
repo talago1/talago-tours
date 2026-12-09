@@ -84,7 +84,7 @@ export default async function AdminControlDeskPage() {
     // Total revenue (confirmed + completed)
     prisma.booking.aggregate({
       where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
-      _sum: { totalPriceUSD: true },
+      _sum: { totalMinor: true },
     }),
 
     // Revenue last 30 days
@@ -93,7 +93,7 @@ export default async function AdminControlDeskPage() {
         status: { in: ['CONFIRMED', 'COMPLETED'] },
         createdAt: { gte: thirtyDaysAgo },
       },
-      _sum: { totalPriceUSD: true },
+      _sum: { totalMinor: true },
     }),
 
     // Recent bookings
@@ -105,7 +105,7 @@ export default async function AdminControlDeskPage() {
         bookingReference: true,
         customerName: true,
         guestCount: true,
-        totalPriceUSD: true,
+        totalMinor: true,
         status: true,
         createdAt: true,
         travelDate: true,
@@ -120,7 +120,7 @@ export default async function AdminControlDeskPage() {
       by: ['tourId'],
       where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
       _count: { id: true },
-      _sum: { totalPriceUSD: true },
+      _sum: { totalMinor: true },
       orderBy: { _count: { id: 'desc' } },
       take: 5,
     }),
@@ -143,7 +143,7 @@ export default async function AdminControlDeskPage() {
     prisma.booking.groupBy({
       by: ['destinationNameSnapshot'],
       where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
-      _sum: { totalPriceUSD: true },
+      _sum: { totalMinor: true },
     }),
 
     // Today confirmed count
@@ -159,15 +159,15 @@ export default async function AdminControlDeskPage() {
   // Computed Metrics
   // ---------------------------------------------------------------------------
 
-  const totalRevenue = revenueAggregate._sum.totalPriceUSD ?? 0;
-  const monthlyRevenueTotal = monthlyRevenue._sum.totalPriceUSD ?? 0;
+  const totalRevenue = (revenueAggregate._sum.totalMinor ?? 0) / 100;
+  const monthlyRevenueTotal = (monthlyRevenue._sum.totalMinor ?? 0) / 100;
   const avgBookingValue = totalBookingsCount > 0 ? totalRevenue / totalBookingsCount : 0;
 
   // Destination revenue breakdown
   const destRevenueMap = new Map<string, number>();
   for (const row of destinationRevenue) {
     const destName = row.destinationNameSnapshot || 'Uncategorized';
-    destRevenueMap.set(destName, (destRevenueMap.get(destName) ?? 0) + (row._sum.totalPriceUSD ?? 0));
+    destRevenueMap.set(destName, (destRevenueMap.get(destName) ?? 0) + ((row._sum.totalMinor ?? 0) / 100));
   }
   const destRevenueEntries = Array.from(destRevenueMap.entries())
     .sort((a, b) => b[1] - a[1])
@@ -352,7 +352,7 @@ export default async function AdminControlDeskPage() {
               )}
               {topTours.map((tour, index) => {
                 const tourName = (tour.tourId ? tourNameMap.get(tour.tourId) : null) ?? 'Historical Experience';
-                const revenue = tour._sum.totalPriceUSD ?? 0;
+                const revenue = (tour._sum.totalMinor ?? 0) / 100;
                 const count = tour._count.id;
                 const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
                 return (
@@ -474,7 +474,7 @@ export default async function AdminControlDeskPage() {
                       })}
                     </td>
                     <td className="px-4 py-4">{booking.guestCount}</td>
-                    <td className="px-4 py-4">${booking.totalPriceUSD.toFixed(0)}</td>
+                    <td className="px-4 py-4">${(booking.totalMinor / 100).toFixed(0)}</td>
                     <td className="px-4 py-4">
                       <span className="rounded-full bg-white/5 px-2.5 py-1 text-xs font-bold text-slate-400">
                         {booking.channel}

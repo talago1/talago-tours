@@ -45,20 +45,29 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A promo code with this name already exists' }, { status: 409 });
     }
 
+    const parsedValue = parseFloat(discountValue);
     const promo = await prisma.promoCode.create({
       data: {
         code: code.trim().toUpperCase(),
         discountType,
-        discountValue: parseFloat(discountValue),
+        discountMinor: discountType === 'FIXED_AMOUNT' ? Math.round(parsedValue * 100) : 0,
+        discountBps: discountType === 'PERCENTAGE' ? Math.round(parsedValue * 100) : 0,
         currency: currency || 'USD',
-        minBookingValue: parseFloat(minBookingValue || 0),
+        minBookingMinor: Math.round(parseFloat(minBookingValue || 0) * 100),
         maxUses: parseInt(maxUses),
         expiresAt: new Date(expiresAt),
         isActive: isActive !== false,
       },
     });
 
-    return NextResponse.json(promo, { status: 201 });
+    return NextResponse.json(
+      {
+        ...promo,
+        discountValue: promo.discountType === 'PERCENTAGE' ? promo.discountBps / 100 : promo.discountMinor / 100,
+        minBookingValue: promo.minBookingMinor / 100,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('[POST /api/admin/promo-codes]', error);
     return NextResponse.json({ error: 'Failed to create promo code' }, { status: 500 });

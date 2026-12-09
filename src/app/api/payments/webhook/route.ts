@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
               weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
             }),
             guestCount: booking.guestCount,
-            totalPriceUSD: booking.totalPriceUSD,
+            totalPriceUSD: booking.totalMinor / 100,
             confirmationUrl: `${SITE_URL}/booking/${booking.accessToken}`,
           });
         } catch (emailErr) {

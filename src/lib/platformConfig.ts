@@ -182,3 +182,34 @@ export function convertMinorFromBase(
     rate,
   };
 }
+
+export interface AuthMethodsConfig {
+  emailPassword: boolean;
+  google: boolean;
+  telegram: boolean;
+  magicLink: boolean;
+  whatsappOtp: boolean;
+  emailVerificationRequired: boolean;
+  phoneVerificationRequired: boolean;
+}
+
+export const DEFAULT_AUTH_METHODS: AuthMethodsConfig = {
+  emailPassword: true,
+  google: true,
+  telegram: true,
+  magicLink: true,
+  whatsappOtp: true,
+  emailVerificationRequired: false,
+  phoneVerificationRequired: false,
+};
+
+export async function getAuthMethodsConfig(): Promise<AuthMethodsConfig> {
+  const row = await prisma.systemSetting.findUnique({ where: { key: 'auth_methods' } });
+  if (!row?.value) return DEFAULT_AUTH_METHODS;
+  try {
+    const parsed = JSON.parse(row.value) as Partial<AuthMethodsConfig>;
+    return { ...DEFAULT_AUTH_METHODS, ...parsed };
+  } catch {
+    return DEFAULT_AUTH_METHODS;
+  }
+}

@@ -96,8 +96,8 @@ export async function POST(request: NextRequest) {
         data: {
           internalNotes: `[Reconciled from ${item.source}] sourceUrl=${item.sourceUrl || ''}; verifiedAt=${new Date().toISOString()}; previousNotes=${existing.internalNotes || ''}`.slice(0, 500),
           // Only update pricing if existing price was 0 or missing, never overwrite confirmed prices
-          basePriceUSD: (existing.basePriceUSD && existing.basePriceUSD > 0) ? existing.basePriceUSD : (item.priceFrom || existing.basePriceUSD || 25),
-          adultPrice: (existing.adultPrice && existing.adultPrice > 0) ? existing.adultPrice : (item.priceFrom || existing.adultPrice || 25),
+          basePriceMinor: existing.basePriceMinor > 0 ? existing.basePriceMinor : Math.round((item.priceFrom || 25) * 100),
+          adultPriceMinor: existing.adultPriceMinor > 0 ? existing.adultPriceMinor : Math.round((item.priceFrom || 25) * 100),
         }
       });
 
@@ -130,8 +130,8 @@ export async function POST(request: NextRequest) {
           slug,
           type: item.groupType === 'Private' ? 'PRIVATE' : 'SHARED',
           status: 'DRAFT', // NEVER published automatically!
-          basePriceUSD: item.priceFrom || 30,
-          adultPrice: item.priceFrom || 30,
+          basePriceMinor: Math.round((item.priceFrom || 30) * 100),
+          adultPriceMinor: Math.round((item.priceFrom || 30) * 100),
           durationHours: item.durationHours || 4,
           maxCapacity: 15,
           destinationId: dest?.id,

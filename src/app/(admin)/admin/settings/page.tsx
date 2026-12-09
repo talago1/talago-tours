@@ -38,6 +38,7 @@ import CompanyLegalProfileDashboard from '@/components/admin/CompanyLegalProfile
 import LanguageManagerDashboard from '@/components/admin/LanguageManagerDashboard';
 import TourServicesDashboard from '@/components/admin/TourServicesDashboard';
 import HomepageCollectionsDashboard from '@/components/admin/HomepageCollectionsDashboard';
+import AuthMethodsSettingsCard from '@/components/admin/AuthMethodsSettingsCard';
 
 type ActiveSection = 'company' | 'contact' | 'financial' | 'paymentMethods' | 'system' | 'banners' | 'notifications' | 'modules' | 'ai' | 'seo' | 'languages' | 'services' | 'homepage';
 
@@ -891,6 +892,8 @@ export default function AdminSettingsPage() {
                       />
                     </button>
                   </div>
+
+                  <AuthMethodsSettingsCard />
                 </div>
               </div>
             )}
@@ -2213,6 +2216,8 @@ export default function AdminSettingsPage() {
                       />
                     </button>
                   </div>
+
+                  <AuthMethodsSettingsCard />
                 </div>
               </div>
             )}

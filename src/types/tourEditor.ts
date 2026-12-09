@@ -409,6 +409,10 @@ export interface TourEditorData {
   durationDisplay?: string;
   pickupTimes: string[];
   instantConfirmation: boolean;
+  confirmationMode?: 'INSTANT' | 'REQUEST';
+  experienceType?: 'TRIP' | 'TOUR' | 'TRANSFER' | 'SERVICE' | null;
+  stayType?: string | null;
+  allowFullOnline?: boolean;
   cutoffHours: number;
 
   // Logistics
@@ -528,6 +532,8 @@ export function createDefaultTourEditorData(): TourEditorData {
     durationHours: 4,
     pickupTimes: [],
     instantConfirmation: true,
+    confirmationMode: 'INSTANT',
+    allowFullOnline: true,
     cutoffHours: 12,
     hotelPickupIncluded: true,
     pickupType: 'hotel',

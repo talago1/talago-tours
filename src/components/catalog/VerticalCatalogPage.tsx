@@ -180,8 +180,8 @@ async function CatalogContent({
         coverImage: true,
         galleryImages: true,
         thumbnailUrl: true,
-        basePriceUSD: true,
-        basePrice: true,
+        basePriceMinor: true,
+        currency: true,
         duration: true,
         durationHours: true,
         translations: true,
@@ -190,9 +190,8 @@ async function CatalogContent({
         category: true,
         ratingAverage: true,
         ratingCount: true,
-        priceAdult: true,
-        adultPrice: true,
-        originalPrice: true,
+        adultPriceMinor: true,
+        originalPriceMinor: true,
         isBestSeller: true,
         isFeatured: true,
         isNew: true,
@@ -214,7 +213,7 @@ async function CatalogContent({
   ]);
 
   // Multi-entity search matching: tour titles/excerpts, destination name, or category
-  const tours = filters.search
+  const tours = (filters.search
     ? allTours.filter((t) => {
         const lower = filters.search!.toLowerCase().trim();
         const tData = (t.translations as Record<string, { title?: string; shortDescription?: string; overview?: string }>) || {};
@@ -227,7 +226,14 @@ async function CatalogContent({
         const matchesCategory = t.category?.toLowerCase().includes(lower);
         return matchesTitleOrDesc || matchesDestination || matchesCategory;
       })
-    : allTours;
+    : allTours).map((t) => ({
+      ...t,
+      basePriceUSD: t.basePriceMinor / 100,
+      basePrice: t.basePriceMinor / 100,
+      priceAdult: t.adultPriceMinor / 100,
+      adultPrice: t.adultPriceMinor / 100,
+      originalPrice: t.originalPriceMinor != null ? t.originalPriceMinor / 100 : null,
+    }));
 
   const filteredCount = tours.length;
 

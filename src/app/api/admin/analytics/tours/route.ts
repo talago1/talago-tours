@@ -24,7 +24,7 @@ const getCachedTourAnalyticsQueries = unstable_cache(
       prisma.booking.groupBy({
         by: ['tourId'],
         where: bookingWhere,
-        _sum: { totalPriceUSD: true, guestCount: true },
+        _sum: { totalMinor: true, guestCount: true },
         _count: true,
       }),
       prisma.booking.groupBy({
@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
       const bookingData = bookingMap.get(tourId);
       const leadsCount = leadMap.get(tourId) ?? 0;
       const confirmedBookingsCount = bookingData?._count ?? 0;
-      const revenueUSD = bookingData?._sum.totalPriceUSD ?? 0;
+      const revenueUSD = (bookingData?._sum.totalMinor ?? 0) / 100;
       const passengerCount = bookingData?._sum.guestCount ?? 0;
 
       const conversionRate = leadsCount > 0

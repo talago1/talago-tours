@@ -144,11 +144,11 @@ export async function GET(request: NextRequest) {
         language: true,
         travelDate: true,
         guestCount: true,
-        totalPriceUSD: true,
+        totalMinor: true,
         currency: true,
         paymentScheme: true,
-        amountDueOnArrival: true,
-        amountPaidOnline: true,
+        dueOnArrivalMinor: true,
+        paidOnlineMinor: true,
         createdAt: true,
         hotelName: true,
         roomNumber: true,
@@ -245,7 +245,7 @@ export async function GET(request: NextRequest) {
         tourSlug: r.tour?.slug || r.tourSlugSnapshot || null,
         adults: r.adultsCount || 1,
         children: r.childrenCount || 0,
-        totalEstimatedPrice: r.totalPriceUSD,
+        totalEstimatedPrice: r.totalMinor / 100,
         currency: r.currency,
         status: r.status,
         createdAt: r.createdAt.toISOString(),
@@ -272,6 +272,9 @@ export async function GET(request: NextRequest) {
           ?._cancellationRequest?.status === 'PENDING_REVIEW';
       return {
         ...bookingFields,
+        totalPriceUSD: b.totalMinor / 100,
+        amountDueOnArrival: b.dueOnArrivalMinor / 100,
+        amountPaidOnline: b.paidOnlineMinor / 100,
         tour: tour
           ? {
               slug: tour.slug,

@@ -162,9 +162,9 @@ export async function POST(request: NextRequest) {
           status: true,
           paymentStatus: true,
           paymentScheme: true,
-          totalPriceUSD: true,
-          amountPaidOnline: true,
-          amountDueOnArrival: true,
+          totalMinor: true,
+          paidOnlineMinor: true,
+          dueOnArrivalMinor: true,
           currency: true,
         },
       });
@@ -184,9 +184,9 @@ export async function POST(request: NextRequest) {
           accessToken: existingByReservationId.accessToken,
           confirmationUrl: `/booking/${existingByReservationId.accessToken}`,
           paymentScheme: existingByReservationId.paymentScheme,
-          totalPrice: existingByReservationId.totalPriceUSD,
-          amountPaidOnline: existingByReservationId.amountPaidOnline,
-          amountDueOnArrival: existingByReservationId.amountDueOnArrival,
+          totalPrice: existingByReservationId.totalMinor / 100,
+          amountPaidOnline: existingByReservationId.paidOnlineMinor / 100,
+          amountDueOnArrival: existingByReservationId.dueOnArrivalMinor / 100,
           currency: existingByReservationId.currency,
           status: existingByReservationId.status,
           isExisting: true,
@@ -205,9 +205,9 @@ export async function POST(request: NextRequest) {
           status: true,
           paymentStatus: true,
           paymentScheme: true,
-          totalPriceUSD: true,
-          amountPaidOnline: true,
-          amountDueOnArrival: true,
+          totalMinor: true,
+          paidOnlineMinor: true,
+          dueOnArrivalMinor: true,
           currency: true,
         },
       });
@@ -227,9 +227,9 @@ export async function POST(request: NextRequest) {
           accessToken: existingByKey.accessToken,
           confirmationUrl: `/booking/${existingByKey.accessToken}`,
           paymentScheme: existingByKey.paymentScheme,
-          totalPrice: existingByKey.totalPriceUSD,
-          amountPaidOnline: existingByKey.amountPaidOnline,
-          amountDueOnArrival: existingByKey.amountDueOnArrival,
+          totalPrice: existingByKey.totalMinor / 100,
+          amountPaidOnline: existingByKey.paidOnlineMinor / 100,
+          amountDueOnArrival: existingByKey.dueOnArrivalMinor / 100,
           currency: existingByKey.currency,
           status: existingByKey.status,
           isExisting: true,
@@ -420,11 +420,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const effectiveAdultPrice = tour.priceAdult ?? tour.adultPrice;
-    const effectiveChildPrice = tour.priceChild ?? tour.childPrice ?? effectiveAdultPrice;
-    const effectiveInfantPrice = tour.infantPrice ?? 0;
+    const effectiveAdultPrice = (tour.adultPriceMinor || tour.basePriceMinor) / 100;
+    const effectiveChildPrice = (tour.childPriceMinor ?? tour.adultPriceMinor ?? tour.basePriceMinor) / 100;
+    const effectiveInfantPrice = (tour.infantPriceMinor ?? 0) / 100;
     // Resolve custom per-tour pickup area surcharge or zone transfer fee
-    let zoneTransferFee = tour.zone?.transferFee ?? 0;
+    let zoneTransferFee = (tour.zone?.transferFeeMinor ?? 0) / 100;
     const requestedZoneId = formData.zoneId;
     const requestedAreaName = formData.selectedZoneName;
 
@@ -438,7 +438,7 @@ export async function POST(request: NextRequest) {
     } else if (requestedZoneId) {
       const customZone = await prisma.zone.findUnique({ where: { id: requestedZoneId } });
       if (customZone) {
-        zoneTransferFee = customZone.transferFee;
+        zoneTransferFee = customZone.transferFeeMinor / 100;
       }
     }
 
@@ -821,7 +821,6 @@ export async function POST(request: NextRequest) {
         adultsCount: finalAdultsCount,
         childrenCount: finalChildrenCount,
         infantsCount: finalInfantsCount,
-        totalPriceUSD: effectiveFinalTotal,
         customerName: leadName.trim(),
         customerEmail: email.trim(),
         customerPhone: phone.trim(),
@@ -836,10 +835,7 @@ export async function POST(request: NextRequest) {
         selectedAddons: validatedSelectedAddons.length > 0 ? validatedSelectedAddons : undefined,
         bookingAnswers: normalizedBookingAnswers && typeof normalizedBookingAnswers === 'object' && Object.keys(normalizedBookingAnswers).length > 0 ? normalizedBookingAnswers : undefined,
         paymentScheme,
-        amountPaidOnline: effectiveAmountPaidOnline,
-        amountDueOnArrival: effectiveAmountDueOnArrival,
-        platformFeeUSD: tour.supplierId ? effectiveSettlement.platformFeeMinor / 100 : null,
-        supplierNetUSD: tour.supplierId ? effectiveSettlement.supplierNetMinor / 100 : null,
+        totalMinor: effectiveSettlement.totalMinor,
         subtotalMinor: baseExpOrStay.subtotalMinor,
         discountMinor: promoDiscountMinor + loyaltyDiscountMinor,
         paidOnlineMinor: effectiveSettlement.paidOnlineMinor,
@@ -1171,9 +1167,9 @@ export async function POST(request: NextRequest) {
             status: true,
             paymentStatus: true,
             paymentScheme: true,
-            totalPriceUSD: true,
-            amountPaidOnline: true,
-            amountDueOnArrival: true,
+            totalMinor: true,
+            paidOnlineMinor: true,
+            dueOnArrivalMinor: true,
             currency: true,
           },
         });
@@ -1185,9 +1181,9 @@ export async function POST(request: NextRequest) {
             accessToken: existingByKey.accessToken,
             confirmationUrl: `/booking/${existingByKey.accessToken}`,
             paymentScheme: existingByKey.paymentScheme,
-            totalPrice: existingByKey.totalPriceUSD,
-            amountPaidOnline: existingByKey.amountPaidOnline,
-            amountDueOnArrival: existingByKey.amountDueOnArrival,
+            totalPrice: existingByKey.totalMinor / 100,
+            amountPaidOnline: existingByKey.paidOnlineMinor / 100,
+            amountDueOnArrival: existingByKey.dueOnArrivalMinor / 100,
             currency: existingByKey.currency,
             status: existingByKey.status,
             isExisting: true,

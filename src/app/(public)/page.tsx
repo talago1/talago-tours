@@ -36,8 +36,8 @@ const HOMEPAGE_TOUR_SELECT = {
   coverImage: true,
   galleryImages: true,
   thumbnailUrl: true,
-  basePriceUSD: true,
-  basePrice: true,
+  basePriceMinor: true,
+  currency: true,
   duration: true,
   durationHours: true,
   translations: true,
@@ -46,9 +46,8 @@ const HOMEPAGE_TOUR_SELECT = {
   category: true,
   ratingAverage: true,
   ratingCount: true,
-  priceAdult: true,
-  adultPrice: true,
-  originalPrice: true,
+  adultPriceMinor: true,
+  originalPriceMinor: true,
   isBestSeller: true,
   isFeatured: true,
   isRecommended: true,
@@ -149,7 +148,27 @@ const getCachedHomepageData = unstable_cache(
       getHomepageCollections(),
       getHomepageSections(),
     ]);
-    return { tours, stayTours, experienceTours, transferServiceTours, destinations, bannerSetting, modulesSetting, activeTourCount, reviews, collections, homepageSections };
+    const mapCard = <T extends { basePriceMinor: number; adultPriceMinor: number; originalPriceMinor: number | null }>(t: T) => ({
+      ...t,
+      basePriceUSD: t.basePriceMinor / 100,
+      basePrice: t.basePriceMinor / 100,
+      priceAdult: t.adultPriceMinor / 100,
+      adultPrice: t.adultPriceMinor / 100,
+      originalPrice: t.originalPriceMinor != null ? t.originalPriceMinor / 100 : null,
+    });
+    return {
+      tours: tours.map(mapCard),
+      stayTours: stayTours.map(mapCard),
+      experienceTours: experienceTours.map(mapCard),
+      transferServiceTours: transferServiceTours.map(mapCard),
+      destinations,
+      bannerSetting,
+      modulesSetting,
+      activeTourCount,
+      reviews,
+      collections,
+      homepageSections,
+    };
   },
   ['homepage-data-v3'],
   { revalidate: 60, tags: ['tours', 'destinations', 'homepage', 'settings'] }
@@ -222,7 +241,7 @@ export default async function HomePage({
       slug: t.slug,
       category: t.category,
       destinationName: t.destination?.name,
-      price: t.adultPrice || t.basePriceUSD || t.priceAdult || null,
+      price: (t.adultPriceMinor || t.basePriceMinor || 0) / 100 || null,
     };
   });
 

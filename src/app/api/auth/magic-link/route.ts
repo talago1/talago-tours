@@ -22,6 +22,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { sendMagicLinkEmail } from '@/lib/email';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
+import { getAuthMethodsConfig } from '@/lib/platformConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,13 @@ const WINDOW_MS = 10 * 60 * 1000;
 const NO_STORE = { 'cache-control': 'no-store, private' };
 
 export async function POST(request: NextRequest) {
+  const authCfg = await getAuthMethodsConfig();
+  if (!authCfg.magicLink) {
+    return NextResponse.json(
+      { error: 'Magic link sign-in is currently disabled.' },
+      { status: 403, headers: NO_STORE }
+    );
+  }
   // 1. Rate limiting
   const limit = rateLimit(clientKey(request, 'auth-magic-link'), LIMIT, WINDOW_MS);
   if (!limit.allowed) {

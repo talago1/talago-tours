@@ -53,8 +53,8 @@ export async function GET(
     where: { id: tourId },
     select: {
       maxCapacity: true,
-      adultPrice: true,
-      childPrice: true,
+      adultPriceMinor: true,
+      childPriceMinor: true,
       cutoffHours: true,
       status: true,
     },
@@ -113,7 +113,7 @@ export async function GET(
 
     // Past/cutoff check
     if (date.getTime() - now.getTime() < cutoffMs) {
-      result[key] = { status: 'CLOSED', remaining: 0, adultPrice: tour.adultPrice };
+      result[key] = { status: 'CLOSED', remaining: 0, adultPrice: tour.adultPriceMinor / 100 };
       continue;
     }
 
@@ -122,8 +122,11 @@ export async function GET(
       result[key] = {
         status: override.status,
         remaining: 0,
-        adultPrice: override.adultPriceOverride ?? tour.adultPrice,
-        childPrice: override.childPriceOverride ?? tour.childPrice,
+        adultPrice: (override.priceOverrideMinor ?? tour.adultPriceMinor) / 100,
+        childPrice:
+          (override.childPriceOverrideMinor ?? tour.childPriceMinor) != null
+            ? (override.childPriceOverrideMinor ?? tour.childPriceMinor)! / 100
+            : null,
       };
       continue;
     }
@@ -139,7 +142,7 @@ export async function GET(
     });
 
     if (isBlackedOut) {
-      result[key] = { status: 'BLACKOUT', remaining: 0, adultPrice: tour.adultPrice };
+      result[key] = { status: 'BLACKOUT', remaining: 0, adultPrice: tour.adultPriceMinor / 100 };
       continue;
     }
 
@@ -154,7 +157,7 @@ export async function GET(
         return dayMatch && fromOk && untilOk;
       });
       if (!runs) {
-        result[key] = { status: 'CLOSED', remaining: 0, adultPrice: tour.adultPrice };
+        result[key] = { status: 'CLOSED', remaining: 0, adultPrice: tour.adultPriceMinor / 100 };
         continue;
       }
     }
@@ -164,8 +167,11 @@ export async function GET(
     const booked = bookedByDate.get(key) ?? 0;
     const remaining = Math.max(0, capacity - booked);
 
-    const adultPrice = override?.adultPriceOverride ?? tour.adultPrice;
-    const childPrice = override?.childPriceOverride ?? tour.childPrice;
+    const adultPrice = (override?.priceOverrideMinor ?? tour.adultPriceMinor) / 100;
+    const childPrice =
+      (override?.childPriceOverrideMinor ?? tour.childPriceMinor) != null
+        ? (override?.childPriceOverrideMinor ?? tour.childPriceMinor)! / 100
+        : null;
 
     result[key] = {
       status: remaining === 0 ? 'SOLD_OUT' : 'AVAILABLE',

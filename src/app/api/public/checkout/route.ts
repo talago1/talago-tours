@@ -128,7 +128,7 @@ export async function POST(
       ? existingPayment.amountMinor / 100
       : booking.paidOnlineMinor > 0
       ? booking.paidOnlineMinor / 100
-      : booking.totalPriceUSD;
+      : booking.totalMinor / 100;
 
     if (amountToPay <= 0) {
       return NextResponse.json(

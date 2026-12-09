@@ -16,8 +16,8 @@ const tourDetailSelect = {
   slug: true,
   vertical: true,
   verticalSpecs: true,
-  basePrice: true,
-  basePriceUSD: true,
+  basePriceMinor: true,
+  currency: true,
   duration: true,
   durationHours: true,
   maxCapacity: true,
@@ -44,12 +44,10 @@ const tourDetailSelect = {
   ratingAverage: true,
   ratingCount: true,
   isNew: true,
-  adultPrice: true,
-  priceAdult: true,
-  originalPrice: true,
-  childPrice: true,
-  priceChild: true,
-  infantPrice: true,
+  adultPriceMinor: true,
+  originalPriceMinor: true,
+  childPriceMinor: true,
+  infantPriceMinor: true,
   pickupTime: true,
   pickupTimes: true,
   pickupType: true,
@@ -145,10 +143,9 @@ const getCachedTourBundle = cache(async (slugOrId: string) => {
           slug: true,
           coverImage: true,
           thumbnailUrl: true,
-          basePrice: true,
-          basePriceUSD: true,
-          adultPrice: true,
-          priceAdult: true,
+          basePriceMinor: true,
+          adultPriceMinor: true,
+          currency: true,
           duration: true,
           durationHours: true,
           ratingAverage: true,
@@ -194,7 +191,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     english?.description ||
     'Curated experience on Talago.';
 
-  const price = tour?.priceAdult ?? tour?.adultPrice ?? tour?.basePrice ?? null;
+  const price = tour ? (tour.adultPriceMinor || tour.basePriceMinor || 0) / 100 : null;
 
   return buildTourDetailSEO({
     title,
@@ -222,7 +219,7 @@ export default async function TourDetailPage({ params }: Props) {
   const relatedTours = rawRelated.map((rt) => {
     const rTrans = rt.translations as Record<string, { title?: string }> | null;
     const rTitle = rTrans?.en?.title || 'Tour Experience';
-    const effectivePrice = rt.priceAdult ?? rt.adultPrice ?? rt.basePrice ?? rt.basePriceUSD ?? 0;
+    const effectivePrice = (rt.adultPriceMinor || rt.basePriceMinor || 0) / 100;
     return {
       id: rt.id,
       slug: rt.slug,
@@ -345,7 +342,7 @@ export default async function TourDetailPage({ params }: Props) {
       ? reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / effectiveReviewCount
       : 0;
 
-  const basePrice = tour.basePrice ? Number(tour.basePrice) : (tour.basePriceUSD ?? 0);
+  const basePrice = (tour.basePriceMinor || 0) / 100;
 
   // Gather all available images for the hero slider — safe cast
   const galleryArray = Array.isArray(tour.galleryImages) ? (tour.galleryImages as string[]) : [];
@@ -358,7 +355,7 @@ export default async function TourDetailPage({ params }: Props) {
   ].filter((x): x is string => typeof x === 'string' && x.length > 0);
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
-  const effectivePrice = tour.priceAdult ?? tour.adultPrice ?? basePrice;
+  const effectivePrice = tour.adultPriceMinor > 0 ? tour.adultPriceMinor / 100 : basePrice;
 
   const breadcrumbSchema = {
     '@type': 'BreadcrumbList',
@@ -524,9 +521,9 @@ export default async function TourDetailPage({ params }: Props) {
           meetingPointMapUrl: tour.meetingPointMapUrl,
           meetingPointImageUrl: tour.meetingPointImageUrl,
           images: allImages,
-          adultPrice: tour.priceAdult ?? tour.adultPrice ?? basePrice,
-          childPrice: tour.priceChild ?? tour.childPrice ?? null,
-          infantPrice: tour.infantPrice ?? null,
+          adultPrice: tour.adultPriceMinor > 0 ? tour.adultPriceMinor / 100 : basePrice,
+          childPrice: tour.childPriceMinor != null ? tour.childPriceMinor / 100 : null,
+          infantPrice: tour.infantPriceMinor != null ? tour.infantPriceMinor / 100 : null,
           pickupTime: tour.pickupTime,
           pickupTimes: effectivePickupTimes,
           cancellationPolicy: tour.cancellationPolicy,

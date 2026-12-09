@@ -1,7 +1,8 @@
 # Talago — Master Plan (lean)
 
-Steps run in order. Each step ends with ONE full `npm run check` and a short report
-(AGENTS.md §1). Work on a branch per step. New ideas go to `docs/BACKLOG.md`.
+Steps run in order. Each step ends with ONE full `npm run check` and a 3-line summary
+(AGENTS.md §1). Run in batches: S3+S4 together, then S5+S6+S7 together, then S8. The owner
+tests the running app between batches. Work on a branch per step. New ideas go to `docs/BACKLOG.md`.
 Phase 0 (reset and baseline checks) is done. The old `phase/1a-schema` branch and
 `docs/SCHEMA_V2.md` are abandoned: delete them. Current step: **S1**.
 
@@ -90,6 +91,20 @@ payment-method rules, and deposit/commission/settlement in both linked and indep
 
 Goal: simple, type-specific, step-by-step forms in Admin and Supplier (same components).
 
+- [ ] **Money cleanup first:** delete every legacy Float/Decimal money column and its
+      dual-write (`Tour`, `Booking`, `PromoCode`, `Zone`, `TripExpense`, `TourAvailability`).
+      Editor, catalog, promo codes, zones and expenses use integer minor units only.
+- [ ] **Auth rebuild (delete the old UI, write one clean `AuthPanel`)** used on `/auth`, the
+      sign-in modal, supplier and affiliate registration, and booking step 1:
+      email + password (normal password rules, strength hint, rate limits); Google with a clean
+      consent experience (use Google Identity Services with Supabase `signInWithIdToken` so the
+      database/Supabase domain is never shown; app name "Talago"); Telegram; magic link.
+      Registration collects name, phone, email and an optional password; an existing email
+      prompts sign-in. Verification is built but OFF in dev via `emailVerificationRequired` and
+      `phoneVerificationRequired` flags; dev registration auto-confirms the email server-side.
+      Email and WhatsApp senders are provider-ready (only API keys missing). Each method has an
+      Admin on/off switch.
+
 - [ ] Start screen: choose **Experience** or **Stay**, then the type
       (Trip / Tour / Transfer / Service, or Stay type).
 - [ ] Experience wizard modeled on GetYourGuide / Viator / Tripadvisor: basics, location,
@@ -166,6 +181,8 @@ listing of each kind (after admin approval).
 - [ ] Content control per AGENTS.md §5 by extending existing screens: text overrides with
       per-language editing and AI translation, pages/sections, menus, banners, notification
       templates, media gallery with folders, draft → publish → rollback.
+- [ ] Company profile in Admin Settings (legal name, founded year, registration and tax numbers,
+      licenses, address, contact) feeds the footer, legal pages, invoices and emails.
 - [ ] Admin parity: every capability in `docs/PROTECTED_FEATURES.md` exists or is marked
       "retired by owner".
 
