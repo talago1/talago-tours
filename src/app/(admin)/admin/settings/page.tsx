@@ -1548,7 +1548,7 @@ export default function AdminSettingsPage() {
                                 banners: { ...prev.banners, toursHeroRatingValue: e.target.value },
                               }))
                             }
-                            placeholder="Rating: 4.9/5"
+                            placeholder="Rating value (optional override)"
                             className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none placeholder:text-slate-600 focus:border-[#FFD700]"
                           />
                           <input
@@ -1560,7 +1560,7 @@ export default function AdminSettingsPage() {
                                 banners: { ...prev.banners, toursHeroRatingLabel: e.target.value },
                               }))
                             }
-                            placeholder="Rating label: e.g. Verified local operator"
+                            placeholder="Rating label: e.g. Verified Reviews"
                             className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none placeholder:text-slate-600 focus:border-[#FFD700]"
                           />
                         </div>

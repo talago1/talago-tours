@@ -27,6 +27,7 @@ import { resolveCategoryFilter } from '@/utils/tourCategory';
 import TourSearchHeaderWrapper from '@/components/public/TourSearchHeaderWrapper';
 import ToursGrid from './ToursGrid';
 import ToursHero from './ToursHero';
+import StaysCatalogView from './StaysCatalogView';
 
 const experiencesBaseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago.com';
 import { getToursMetadata } from '@/lib/seoMetadata';
@@ -59,6 +60,9 @@ interface CatalogPageProps {
     vertical?: string;
     experienceType?: string;
     type?: string;
+    stayType?: string;
+    rooms?: string;
+    amenity?: string;
     /** Legacy alias — the homepage hero and quick pills used to emit this. */
     category?: string;
     search?: string;
@@ -234,28 +238,36 @@ async function CatalogContent({
     { key: 'SERVICE', label: 'Services', href: '/experiences?experienceType=SERVICE' },
   ];
 
+  if (fixedVertical === 'STAY') {
+    return (
+      <StaysCatalogView
+        stays={tours}
+        destinations={destinations}
+        initialFilters={filters}
+      />
+    );
+  }
+
   return (
     <div id="catalog" className="scroll-mt-8">
-      {fixedVertical === 'EXPERIENCE' && (
-        <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory">
-          {experienceTypePills.map((pill) => {
-            const isActive = expType === pill.key || (!expType && pill.key === '');
-            return (
-              <Link
-                key={pill.key || 'all'}
-                href={pill.href}
-                className={`snap-start shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-                  isActive
-                    ? 'bg-[#00E5FF] text-[#070F1E] shadow-md shadow-[#00E5FF]/20'
-                    : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:border-[#00E5FF]/40 hover:text-white'
-                }`}
-              >
-                {pill.label}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory">
+        {experienceTypePills.map((pill) => {
+          const isActive = expType === pill.key || (!expType && pill.key === '');
+          return (
+            <Link
+              key={pill.key || 'all'}
+              href={pill.href}
+              className={`snap-start shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                isActive
+                  ? 'bg-[#00E5FF] text-[#070F1E] shadow-md shadow-[#00E5FF]/20'
+                  : 'border border-white/10 bg-[#0B1528] text-slate-300 hover:border-[#00E5FF]/40 hover:text-white'
+              }`}
+            >
+              {pill.label}
+            </Link>
+          );
+        })}
+      </div>
       <TourSearchHeaderWrapper
         destinations={destinations}
         totalCount={totalCount}
@@ -269,6 +281,14 @@ async function CatalogContent({
 }
 
 export default async function VerticalCatalogPage({ fixedVertical, searchParams }: CatalogPageProps) {
+  if (fixedVertical === 'STAY') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#070F1E]" />}>
+        <CatalogContent fixedVertical="STAY" searchParams={searchParams} />
+      </Suspense>
+    );
+  }
+
   const { totalCount, bannerSetting } = await getCachedCatalogMeta();
 
   const bannerData = bannerSetting

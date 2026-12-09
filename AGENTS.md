@@ -116,7 +116,9 @@ For any other missing decision, choose the simplest default that fits this file,
    server-side from the database. Client numbers are display only.
 3. **Money is integer minor units + ISO currency** for everything you create or touch.
 4. **No fake data anywhere users can see:** no invented reviews, ratings, "X booked today",
-   "only N left" (unless real capacity), countdowns, or fake "verified" claims.
+   "only N left" (unless real capacity), countdowns, or fake "verified" claims. This includes
+   hardcoded rating badges (such as "4.9/5"), "verified" labels, and promises ("instant
+   confirmation", "flexible cancellation", "24/7 support") that are not backed by data or settings.
 5. **Nothing business-specific hardcoded in UI:** prices, fees, destinations, badges,
    currencies, policies, payment methods come from the database or typed config.
 6. **Fail closed.** Every route touching user, supplier, affiliate or admin data checks
@@ -245,7 +247,10 @@ Keep the current visual design. Fix structure, not looks. Tailwind with shared t
 first; RTL-safe (logical properties); loading, empty and error states on every screen; AA
 contrast. Traveler header: logo, Experiences, Stays, language/currency, sign-in/account, and a
 "Become a partner" link. Footer: short and global (company, support, legal, partners,
-language/currency). One route family per vertical: `/experiences` and `/stays`. No duplicate
+language/currency). Company name and year come from the company profile setting
+(`© {current year} {company}`, fallback `Talago`); never a hardcoded legal name or year.
+`/experiences` and `/stays` are two distinct pages, each with its own headline, copy and search
+fields (stays search by dates and guests). One route family per vertical: `/experiences` and `/stays`. No duplicate
 or chained pages, no cart.
 
 Language: admin chooses enabled languages. Tier 1 translated and reviewed: `en`, `ar`, `ru`,

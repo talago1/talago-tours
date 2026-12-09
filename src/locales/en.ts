@@ -135,11 +135,11 @@ export const en = {
 
     section: 'Signature Portfolio',
     heading: 'Curated Masterpiece Experiences',
-    pageBadge: 'Signature Journeys',
+    pageBadge: 'Explore Experiences',
     pageTitle: 'Experience Library',
-    pageDesc: 'Filter through our custom-designed sea charters and desert quad bike routes, configured to premium hospitality standards.',
+    pageDesc: 'Discover and book curated trips, tours, transfers, and local services worldwide.',
     browseAll: 'Browse All Experiences',
-    verifiedGuests: 'Verified Local Operator',
+    verifiedGuests: 'Verified Reviews',
     all: 'All',
     sea: 'Sea',
     safari: 'Safari',
@@ -201,7 +201,7 @@ export const en = {
     flexibleProtection: 'Flexible Protection',
     innerCircle: 'Join The Inner Circle',
     newsletterDesc: 'Receive curated travel inspiration, exclusive seasonal drops, and early access to unique global adventures.',
-    copyright: '© 2026 TALAGO. All rights reserved.',
+    copyright: '© TALAGO. All rights reserved.',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     safety: 'Safety Standards'

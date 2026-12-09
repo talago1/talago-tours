@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Compass, ShieldCheck, Globe, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Compass, ShieldCheck, Globe } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 export function FooterBrandColumn() {
@@ -14,23 +14,8 @@ export function FooterBrandColumn() {
       </Link>
       <p className="mt-5 max-w-md text-sm leading-7 text-slate-400">
         {dict.footer?.tagline ||
-          'Discover and book curated experiences and stays worldwide with transparent pricing and flexible cancellation.'}
+          'A global marketplace to discover and book curated experiences and stays.'}
       </p>
-
-      <div className="mt-6 space-y-2.5 text-xs text-slate-400">
-        <div className="flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5 text-[#00E5FF]" />
-          <span>Global Experiences &amp; Verified Stays</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 text-[#FFD700]" />
-          <span>Instant Confirmation &amp; Digital Vouchers</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Flexible Cancellation &amp; 24/7 Support</span>
-        </div>
-      </div>
     </div>
   );
 }

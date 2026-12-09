@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     <!-- Footer -->
     <div style="margin-top:28px;text-align:center;color:rgba(255,255,255,0.3);font-size:12px;line-height:1.7;">
-      <p style="margin:0 0 8px;">© 2016 TALAGO Experiences Ltd. All rights reserved.</p>
+      <p style="margin:0 0 8px;">&copy; ${new Date().getFullYear()} Talago</p>
       <p style="margin:0;">
         You're receiving this because you subscribed at talago.com.
         <a href="${SITE_URL}/api/newsletter/unsubscribe?email=${encodeURIComponent(email)}"

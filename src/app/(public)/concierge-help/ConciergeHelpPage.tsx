@@ -93,8 +93,8 @@ export default function ConciergeHelpPage() {
             <div className="flex justify-center">
               <div className="rounded-3xl border border-white/10 bg-[#070F1E]/60 p-6 text-center">
                 <Star className="mx-auto mb-3 h-8 w-8 text-[#FFD700]" />
-                <p className="text-lg font-black text-white">4.9/5</p>
-                <p className="text-xs text-slate-500">Guest Satisfaction</p>
+                <p className="text-lg font-black text-white">Concierge</p>
+                <p className="text-xs text-slate-500">Traveler Support</p>
               </div>
             </div>
           </div>

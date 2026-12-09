@@ -81,7 +81,7 @@ function layout(content: string): string {
 
     <!-- Footer -->
     <div style="margin-top:28px;text-align:center;color:rgba(255,255,255,0.3);font-size:12px;line-height:1.8;">
-      <p style="margin:0 0 4px;">© 2016 TALAGO Experiences Ltd. All rights reserved.</p>
+      <p style="margin:0 0 4px;">&copy; ${new Date().getFullYear()} Talago</p>
       <p style="margin:0;">
         <a href="${SITE_URL}" style="color:#0ea5e9;text-decoration:none;">talago.com</a>
         &nbsp;·&nbsp;Global Tours, Activities &amp; Experiences

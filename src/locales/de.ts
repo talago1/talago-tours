@@ -137,7 +137,7 @@ export const de: typeof en = {
 
     section: 'Einzigartiges Portfolio',
     heading: 'Kuratierte Meisterwerk-Erlebnisse',
-    pageBadge: 'Signature Journeys',
+    pageBadge: 'Explore Experiences',
     pageTitle: 'Erlebnisbibliothek',
     pageDesc: 'Stöbern Sie durch unsere individuell gestalteten Seecharter und Quad-Strecken durch die Wüste, ausgelegt auf Premium-Gastfreundschaft.',
     browseAll: 'Alle Erlebnisse',

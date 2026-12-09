@@ -81,6 +81,11 @@ const REGEX_RULES = [
     onlyIn: ['src/locales', 'src/components', 'src/app'],
     excludeFiles: ['src/components/checkout/CountryCodeSelector.tsx'],
   },
+  {
+    name: 'Hardcoded rating badge, "Verified Local Operator", or hardcoded copyright year (AGENTS.md §2 & §8)',
+    regex: /(\b[45]\.\d\/5\b|Verified Local Operator|(?:©|&copy;)\s*20\d{2})/i,
+    onlyIn: ['src'],
+  },
 ];
 
 function isExcluded(relPath) {

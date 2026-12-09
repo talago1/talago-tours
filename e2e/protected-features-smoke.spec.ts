@@ -314,6 +314,12 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
       } else if (route.path === '/experiences') {
         await page.screenshot({ path: 'docs/design-system/reference/s1-experiences-empty.png', fullPage: true });
       } else if (route.path === '/stays') {
+        await expect(page.getByRole('heading', { name: /Stays & Accommodations/i })).toBeVisible();
+        await expect(page.locator('input[name="checkIn"]')).toBeVisible();
+        await expect(page.locator('input[name="checkOut"]')).toBeVisible();
+        await expect(page.locator('input[name="guests"]')).toBeVisible();
+        await expect(page.getByText('No stays yet')).toBeVisible();
+        await expect(page.getByText('Trips & Tours')).toHaveCount(0);
         await page.screenshot({ path: 'docs/design-system/reference/s1-stays-empty.png', fullPage: true });
       }
     }

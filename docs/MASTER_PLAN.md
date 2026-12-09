@@ -124,6 +124,7 @@ green.
       Telegram, name, phone, email, listing questions), (2) payment methods enabled for the
       listing. Draft survives the sign-in redirect. Confirmation with QR and message.
 - [ ] Account (bookings, tickets, messages, wishlist, loyalty), booking chat, notifications.
+- [ ] Add the `ar` locale (Tier 1) with RTL layout; verify RTL on home, listing and booking.
 - [ ] SEO basics: metadata, sitemap, structured data from real data only.
 
 **Gate:** e2e: experience booking with each payment method, stay booking (instant and request),

@@ -9,6 +9,7 @@ import Navbar from '@/components/layout/Navbar';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import AffiliateTracker from '@/components/layout/AffiliateTracker';
 import FooterContent, { FooterBrandColumn } from '@/components/layout/FooterContent';
+import { getCompanyProfile } from '@/lib/companyProfile';
 
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
 
@@ -62,7 +63,15 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicRouteLayout({ children }: { children: React.ReactNode }) {
-  const socialLinks = await getCachedSocialLinks();
+  const [socialLinks, companyProfile] = await Promise.all([
+    getCachedSocialLinks(),
+    getCompanyProfile(),
+  ]);
+  const companyName =
+    companyProfile?.identity?.tradingName?.trim() ||
+    companyProfile?.identity?.legalName?.trim() ||
+    'Talago';
+  const currentYear = new Date().getFullYear();
 
   const validLinks = [
     { label: 'Instagram', href: socialLinks.instagram },
@@ -104,7 +113,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
           {/* Bottom Bar */}
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 sm:flex-row">
             <p className="text-xs text-slate-500">
-              &copy; 2016 TALAGO Experiences Ltd. All rights reserved.
+              &copy; {currentYear} {companyName}
             </p>
             {validLinks.length > 0 && (
               <div className="flex items-center gap-6">
