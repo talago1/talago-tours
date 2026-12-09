@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
+import { isFeatureEnabled } from '@/core/flags/featureFlags';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,13 @@ function safePath(raw: string | null): string {
 }
 
 export async function GET(request: NextRequest) {
+  if (!(await isFeatureEnabled('auth.telegram'))) {
+    return NextResponse.json(
+      { error: 'Telegram authentication is currently disabled' },
+      { status: 403 }
+    );
+  }
+
   const limit = rateLimit(clientKey(request, 'auth-telegram-authorize'), LIMIT, WINDOW_MS);
   if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
 

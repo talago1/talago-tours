@@ -23,5 +23,5 @@ export const DEFAULT_MANAGED_LANGUAGES: ManagedLanguage[] = [
   { code: 'it', displayName: 'Italian', nativeName: 'Italiano', flag: '🇮🇹', direction: 'ltr', isActive: true, includeInTranslations: true, isSource: false, order: 4 },
   { code: 'pl', displayName: 'Polish', nativeName: 'Polski', flag: '🇵🇱', direction: 'ltr', isActive: true, includeInTranslations: true, isSource: false, order: 5 },
   { code: 'es', displayName: 'Spanish', nativeName: 'Español', flag: '🇪🇸', direction: 'ltr', isActive: true, includeInTranslations: true, isSource: false, order: 6 },
-  { code: 'uk', displayName: 'Ukrainian', nativeName: 'Українська', flag: '🇺🇦', direction: 'ltr', isActive: true, includeInTranslations: true, isSource: false, order: 7 },
+  { code: 'uk', displayName: 'Ukrainian', nativeName: 'Українська', flag: '🇺🇦', direction: 'ltr', isActive: false, includeInTranslations: false, isSource: false, order: 7 },
 ];

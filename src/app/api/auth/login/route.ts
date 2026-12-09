@@ -3,11 +3,19 @@ import { createClient } from '@supabase/supabase-js';
 import { prisma } from '@/lib/prisma';
 import { createSessionToken, setSessionCookie, TalagoSessionUser } from '@/server/auth';
 import { adoptOwnedBookings } from '@/server/customerBookings';
+import { isFeatureEnabled } from '@/core/flags/featureFlags';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!(await isFeatureEnabled('auth.email_password'))) {
+      return NextResponse.json(
+        { error: 'Email and password login is currently disabled' },
+        { status: 403 }
+      );
+    }
+
     const { email, password } = await request.json();
 
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
@@ -82,12 +90,14 @@ export async function POST(request: NextRequest) {
           },
         });
 
-    // Adopt any bookings matching this customer's email or phone
-    adoptOwnedBookings({
-      profileId: profile.id,
-      emails: [cleanEmail],
-      phones: phone ? [phone] : [],
-    }).catch(() => {});
+    // Only link bookings after verified email ownership (never on unverified phone)
+    if (profile.emailVerifiedAt) {
+      adoptOwnedBookings({
+        profileId: profile.id,
+        emails: [cleanEmail],
+        phones: [],
+      }).catch(() => {});
+    }
 
     const sessionUser: TalagoSessionUser = {
       id: profile.id,

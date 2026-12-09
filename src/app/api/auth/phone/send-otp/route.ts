@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
+import { isFeatureEnabled } from '@/core/flags/featureFlags';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,13 @@ function sanitizePhoneForWhatsApp(phone: string): string {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await isFeatureEnabled('auth.phone'))) {
+    return NextResponse.json(
+      { error: 'Phone authentication is currently disabled' },
+      { status: 403, headers: NO_STORE }
+    );
+  }
+
   const limit = rateLimit(clientKey(request, 'auth-phone-send-otp'), LIMIT, WINDOW_MS);
   if (!limit.allowed) {
     return tooManyRequests(limit.retryAfterSeconds);

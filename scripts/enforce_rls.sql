@@ -102,3 +102,48 @@ CREATE POLICY "reviews_admin_manage" ON "reviews" FOR ALL USING (
   auth.jwt() ->> 'role' = 'admin' OR
   (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
 );
+
+-- ─── Milestone 1 Foundation Tables (RLS enabled, zero anon read policies) ───
+ALTER TABLE "user_role_assignments" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_user_role_assignments" ON "user_role_assignments";
+CREATE POLICY "m1_service_only_user_role_assignments" ON "user_role_assignments" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "role_permissions" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_role_permissions" ON "role_permissions";
+CREATE POLICY "m1_service_only_role_permissions" ON "role_permissions" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "supplier_profiles" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_supplier_profiles" ON "supplier_profiles";
+CREATE POLICY "m1_service_only_supplier_profiles" ON "supplier_profiles" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "affiliate_profiles" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_affiliate_profiles" ON "affiliate_profiles";
+CREATE POLICY "m1_service_only_affiliate_profiles" ON "affiliate_profiles" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "auth_challenges" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_auth_challenges" ON "auth_challenges";
+CREATE POLICY "m1_service_only_auth_challenges" ON "auth_challenges" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "countries" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_countries" ON "countries";
+CREATE POLICY "m1_service_only_countries" ON "countries" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "regions" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_regions" ON "regions";
+CREATE POLICY "m1_service_only_regions" ON "regions" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "cities" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_cities" ON "cities";
+CREATE POLICY "m1_service_only_cities" ON "cities" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "feature_flags" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_feature_flags" ON "feature_flags";
+CREATE POLICY "m1_service_only_feature_flags" ON "feature_flags" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "audit_logs" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_audit_logs" ON "audit_logs";
+CREATE POLICY "m1_service_only_audit_logs" ON "audit_logs" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "secret_credentials" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m1_service_only_secret_credentials" ON "secret_credentials";
+CREATE POLICY "m1_service_only_secret_credentials" ON "secret_credentials" FOR ALL USING (auth.role() = 'service_role');

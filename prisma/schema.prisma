@@ -81,6 +81,7 @@ model Destination {
   countryCode String   @default("EG")
   region      String?
   city        String?
+  cityId      String?
   latitude    Float?
   longitude   Float?
   timezone    String   @default("Africa/Cairo")
@@ -88,10 +89,12 @@ model Destination {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  tours Tour[]
-  zones Zone[]
+  cityRef City?  @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  tours   Tour[]
+  zones   Zone[]
 
   @@index([slug])
+  @@index([cityId])
 }
 
 
@@ -471,10 +474,22 @@ model CustomerProfile {
   telegramPhoneVerified Boolean   @default(false)
   telegramBotAccess     Boolean   @default(false)
   telegramConnectedAt   DateTime?
+  emailVerifiedAt       DateTime?
+  phoneVerifiedAt       DateTime?
+  preferredLocale       String    @default("en")
+  preferredCurrency     String    @default("USD")
+  archivedAt            DateTime?
+
+  roles            UserRoleAssignment[]
+  supplierProfile  SupplierProfile?
+  affiliateProfile AffiliateProfile?
+  authChallenges   AuthChallenge[]
+  auditLogs        AuditLog[]
 
   @@index([email])
   @@index([telegramId])
   @@index([phoneNormalized])
+  @@index([archivedAt])
 }
 
 model TourTimeSlot {
@@ -858,6 +873,240 @@ model ExternalReviewProfile {
   @@index([platform])
   @@index([isActive])
   @@map("external_review_profiles")
+}
+
+// ─── Milestone 1: Core Foundation (RBAC, Auth Challenges, Geography, Flags, Secrets, Audit) ───
+
+enum PlatformRole {
+  CUSTOMER
+  SUPPLIER
+  AFFILIATE
+  ADMIN
+  STAFF
+}
+
+enum PartnerApplicationStatus {
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  SUSPENDED
+  REJECTED
+}
+
+enum AuthChallengeChannel {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  PHONE_OTP
+  WHATSAPP_OTP
+}
+
+enum FeatureFlagScope {
+  PORTAL
+  DOMAIN
+  AUTH
+  CHANNEL
+  AI
+  MODULE
+}
+
+model UserRoleAssignment {
+  id         String       @id @default(cuid())
+  userId     String
+  role       PlatformRole
+  isActive   Boolean      @default(true)
+  grantedBy  String?
+  grantedAt  DateTime     @default(now())
+  archivedAt DateTime?
+
+  user CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role, isActive])
+  @@map("user_role_assignments")
+}
+
+model RolePermission {
+  id         String       @id @default(cuid())
+  role       PlatformRole
+  permission String
+  isGranted  Boolean      @default(true)
+  updatedBy  String?
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([role, permission])
+  @@index([role, isGranted])
+  @@map("role_permissions")
+}
+
+model SupplierProfile {
+  id                String                   @id @default(cuid())
+  userId            String                   @unique
+  businessName      String
+  legalName         String?
+  contactEmail      String?
+  contactPhone      String?
+  countryCode       String?
+  status            PartnerApplicationStatus @default(PENDING)
+  commissionRateBps Int                      @default(1500)
+  payoutDetailsJson Json?
+  notes             String?                  @db.Text
+  verifiedAt        DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  user CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("supplier_profiles")
+}
+
+model AffiliateProfile {
+  id                String                   @id @default(cuid())
+  userId            String                   @unique
+  displayName       String
+  referralCode      String                   @unique
+  websiteUrl        String?
+  status            PartnerApplicationStatus @default(PENDING)
+  commissionRateBps Int                      @default(500)
+  payoutMethod      String?
+  payoutDetailsJson Json?
+  verifiedAt        DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  user CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("affiliate_profiles")
+}
+
+model AuthChallenge {
+  id           String               @id @default(cuid())
+  userId       String?
+  channel      AuthChallengeChannel
+  identifier   String
+  tokenHash    String               @unique
+  codeHash     String?
+  attempts     Int                  @default(0)
+  maxAttempts  Int                  @default(5)
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  metadataJson Json?
+  createdAt    DateTime             @default(now())
+
+  user CustomerProfile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([channel, identifier, expiresAt])
+  @@index([userId, channel])
+  @@map("auth_challenges")
+}
+
+model Country {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  translations Json     @default("{}")
+  currencyCode String   @default("USD")
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  regions Region[]
+  cities  City[]
+
+  @@index([isActive, sortOrder])
+  @@map("countries")
+}
+
+model Region {
+  id           String   @id @default(cuid())
+  countryId    String
+  slug         String
+  name         String
+  translations Json     @default("{}")
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  cities  City[]
+
+  @@unique([countryId, slug])
+  @@index([countryId, isActive])
+  @@map("regions")
+}
+
+model City {
+  id           String   @id @default(cuid())
+  countryId    String
+  regionId     String?
+  slug         String
+  name         String
+  translations Json     @default("{}")
+  latitude     Float?
+  longitude    Float?
+  timezone     String   @default("UTC")
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  country      Country       @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  region       Region?       @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  destinations Destination[]
+
+  @@unique([countryId, slug])
+  @@index([countryId, isActive])
+  @@index([regionId])
+  @@map("cities")
+}
+
+model FeatureFlag {
+  key         String           @id
+  enabled     Boolean          @default(true)
+  scope       FeatureFlagScope
+  description String?
+  configJson  Json?
+  updatedBy   String?
+  updatedAt   DateTime         @updatedAt
+
+  @@index([scope, enabled])
+  @@map("feature_flags")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  actorType    String
+  action       String
+  entityType   String
+  entityId     String?
+  metadataJson Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  actor CustomerProfile? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SecretCredential {
+  key            String   @id
+  category       String
+  encryptedValue String   @db.Text
+  lastFour       String?
+  isConfigured   Boolean  @default(true)
+  keyVersion     Int      @default(1)
+  updatedBy      String?
+  updatedAt      DateTime @updatedAt
+
+  @@index([category])
+  @@map("secret_credentials")
 }
 
 

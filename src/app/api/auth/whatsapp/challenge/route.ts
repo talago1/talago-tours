@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getAuthoritativeContactSettings, buildWhatsAppLink } from '@/lib/contactSettings';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
+import { isFeatureEnabled } from '@/core/flags/featureFlags';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,13 @@ const WINDOW_MS = 10 * 60 * 1000;
 const NO_STORE = { 'cache-control': 'no-store, private' };
 
 export async function POST(request: NextRequest) {
+  if (!(await isFeatureEnabled('auth.whatsapp_otp'))) {
+    return NextResponse.json(
+      { error: 'WhatsApp authentication is currently disabled' },
+      { status: 403, headers: NO_STORE }
+    );
+  }
+
   const limit = rateLimit(clientKey(request, 'auth-whatsapp-challenge'), LIMIT, WINDOW_MS);
   if (!limit.allowed) {
     return tooManyRequests(limit.retryAfterSeconds);

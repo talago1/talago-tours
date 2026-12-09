@@ -9,6 +9,8 @@ import {
   serializeSettingValue,
   SETTINGS_KEYS,
 } from '@/lib/systemSettings';
+import { sanitizeSettingsForClient, getSecretCredentialStatuses } from '@/core/crypto/secrets';
+import { recordAuditLog, getRequestIp } from '@/core/audit/auditLog';
 
 export type SystemSettingsPayload = typeof DEFAULT_SETTINGS;
 
@@ -20,14 +22,19 @@ export async function GET() {
       settingsMap[s.key] = parseSettingValue(s.value, s.value);
     }
 
+    const secretStatuses = await getSecretCredentialStatuses();
+
     return NextResponse.json({
-      settings: mergeSystemSettings(settingsMap),
-      defaults: DEFAULT_SETTINGS,
+      settings: sanitizeSettingsForClient(mergeSystemSettings(settingsMap)),
+      defaults: sanitizeSettingsForClient(DEFAULT_SETTINGS),
       credentialsStatus: {
         telegram: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID),
         whatsapp: Boolean(process.env.GREEN_API_ID && process.env.GREEN_API_TOKEN),
         email: Boolean(process.env.RESEND_API_KEY),
+        paymob: Boolean(process.env.PAYMOB_API_KEY && process.env.PAYMOB_HMAC_SECRET),
+        aiEnv: Boolean(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY),
       },
+      vaultCredentials: secretStatuses,
     });
   } catch {
     return NextResponse.json(
@@ -65,9 +72,17 @@ export async function PUT(request: NextRequest) {
     revalidateTag('settings');
     revalidateTag('homepage');
 
+    await recordAuditLog({
+      actorType: 'ADMIN',
+      action: 'SYSTEM_SETTING_UPDATED',
+      entityType: 'SystemSetting',
+      entityId: key,
+      ipAddress: getRequestIp(request),
+    });
+
     return NextResponse.json({
       ...setting,
-      value: parseSettingValue(setting.value, setting.value),
+      value: sanitizeSettingsForClient(parseSettingValue(setting.value, setting.value)),
     });
   } catch {
     return NextResponse.json(
@@ -99,7 +114,9 @@ export async function POST(request: NextRequest) {
       settingsMap[s.key] = parseSettingValue(s.value, s.value);
     }
 
-    return NextResponse.json({ settings: mergeSystemSettings(settingsMap) });
+    return NextResponse.json({
+      settings: sanitizeSettingsForClient(mergeSystemSettings(settingsMap)),
+    });
   } catch {
     return NextResponse.json(
       { error: 'Failed to save settings' },
