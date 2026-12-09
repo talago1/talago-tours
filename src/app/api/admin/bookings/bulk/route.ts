@@ -95,8 +95,8 @@ export async function GET(request: NextRequest) {
             translations: true,
           },
         },
-        transaction: {
-          select: { id: true, provider: true, amountPaidOnline: true, status: true },
+        payments: {
+          select: { id: true, provider: true, amountMinor: true, status: true },
         },
       },
       orderBy: { [dateBasis]: 'desc' },
@@ -126,7 +126,7 @@ export async function GET(request: NextRequest) {
 
       if (b.customerEmail) customerEmails.add(b.customerEmail.toLowerCase().trim());
 
-      const hasFinancial = Boolean(b.transaction || (b.amountPaidOnline && b.amountPaidOnline > 0));
+      const hasFinancial = Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0));
       if (hasFinancial) {
         financialRecordsToRetain += 1;
       } else {
@@ -169,7 +169,7 @@ export async function GET(request: NextRequest) {
         createdAt: b.createdAt.toISOString().split('T')[0],
         status: b.status,
         totalPriceUSD: b.totalPriceUSD,
-        hasFinancialRecord: Boolean(b.transaction || (b.amountPaidOnline && b.amountPaidOnline > 0)),
+        hasFinancialRecord: Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0)),
       })),
     });
   } catch (error: any) {
@@ -225,7 +225,7 @@ export async function POST(request: NextRequest) {
         bookingReference: true,
         status: true,
         amountPaidOnline: true,
-        transaction: { select: { id: true } },
+        payments: { select: { id: true } },
       },
     });
 
@@ -291,7 +291,7 @@ export async function POST(request: NextRequest) {
       const eligibleIds: string[] = [];
 
       matchingBookings.forEach((b) => {
-        const hasPayment = Boolean(b.transaction || (b.amountPaidOnline && b.amountPaidOnline > 0));
+        const hasPayment = Boolean(b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0));
         if (hasPayment) {
           retainedIds.push(b.id);
         } else {

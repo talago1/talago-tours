@@ -40,11 +40,11 @@ export async function GET(request: NextRequest) {
     const approvedReferrals = profile.referrals.filter((r) => r.status === 'APPROVED' || r.status === 'PAID');
     const pendingCommissionUSD = profile.referrals
       .filter((r) => r.status === 'PENDING')
-      .reduce((sum, r) => sum + r.commissionAmountUSD, 0);
-    const approvedCommissionUSD = approvedReferrals.reduce((sum, r) => sum + r.commissionAmountUSD, 0);
+      .reduce((sum, r) => sum + r.commissionMinor / 100, 0);
+    const approvedCommissionUSD = approvedReferrals.reduce((sum, r) => sum + r.commissionMinor / 100, 0);
     const totalPaidOrRequestedUSD = profile.payouts
       .filter((p) => p.status !== 'REJECTED')
-      .reduce((sum, p) => sum + p.amountUSD, 0);
+      .reduce((sum, p) => sum + p.amountMinor / 100, 0);
 
     return NextResponse.json({
       profile,
@@ -136,7 +136,7 @@ export async function PATCH(request: NextRequest) {
       data: {
         recipientType: 'AFFILIATE',
         affiliateId: profile.id,
-        amountUSD: Math.round(amountUSD * 100) / 100,
+        amountMinor: Math.round(amountUSD * 100),
         method: profile.payoutMethod || 'BANK_TRANSFER',
         notes: body.notes ? String(body.notes).trim() : null,
       },

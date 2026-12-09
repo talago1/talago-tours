@@ -7,6 +7,7 @@ import type { ReviewDistribution, ApprovedReview } from '@/types/review';
 import type { Metadata } from 'next';
 import { safeParseItinerary, safeParseReviews } from '@/utils/tourJsonSchemas';
 import { resolveServerLanguage } from '@/lib/i18n.server';
+import { resolveListingTranslation } from '@/lib/translations';
 
 import { buildTourDetailSEO } from '@/lib/seoMetadata';
 
@@ -26,6 +27,7 @@ const tourDetailSelect = {
   category: true,
   status: true,
   translations: true,
+  sourceLanguage: true,
   highlights: true,
   inclusions: true,
   exclusions: true,
@@ -235,9 +237,23 @@ export default async function TourDetailPage({ params }: Props) {
     };
   });
 
-  const translations = tour.translations as Record<string, { title?: string; description?: string }>;
-  const title = translations?.en?.title ?? 'Tour';
-  const description = translations?.en?.description ?? '';
+  const lang = await resolveServerLanguage();
+  const translations = tour.translations as Record<string, { title?: string; description?: string; cardExcerpt?: string; status?: 'DRAFT' | 'APPROVED' }>;
+  const translationEntries = Object.entries(translations || {}).map(([locale, val]) => ({
+    locale,
+    title: val?.title || '',
+    description: val?.description || '',
+    cardExcerpt: val?.cardExcerpt ?? null,
+    status: val?.status || 'APPROVED',
+  }));
+  const resolvedTrans = resolveListingTranslation(
+    translationEntries,
+    lang,
+    tour.sourceLanguage || 'en',
+    true
+  );
+  const title = resolvedTrans?.title || translations?.en?.title || 'Tour';
+  const description = resolvedTrans?.description || translations?.en?.description || '';
 
   const transObj = tour.translations as Record<string, any> | null;
   const enObj = transObj?.en || {};

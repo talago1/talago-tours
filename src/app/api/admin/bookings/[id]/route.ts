@@ -19,7 +19,7 @@ export async function GET(
               zone: { select: { name: true } },
             },
           },
-          transaction: true,
+          payments: { orderBy: { createdAt: 'desc' }, take: 1 },
           conversation: {
             select: {
               id: true,
@@ -143,8 +143,8 @@ export async function DELETE(
     }
 
     await prisma.$transaction(async (tx) => {
-      // 1. Delete transactions linked to this booking
-      await tx.transaction.deleteMany({
+      // 1. Delete payments linked to this booking
+      await tx.payment.deleteMany({
         where: { bookingId: params.id },
       });
 

@@ -66,7 +66,7 @@ export async function POST(
     const booking = await prisma.booking.findUnique({
       where: { accessToken },
       include: {
-        transaction: true,
+        payments: { orderBy: { createdAt: 'desc' }, take: 1 },
         tour: { select: { id: true, maxCapacity: true } },
       },
     });
@@ -123,8 +123,11 @@ export async function POST(
     }
 
     // Determine payment amount
-    const amountToPay = booking.transaction
-      ? Number(booking.transaction.amountPaidOnline)
+    const existingPayment = booking.payments?.[0];
+    const amountToPay = existingPayment
+      ? existingPayment.amountMinor / 100
+      : booking.paidOnlineMinor > 0
+      ? booking.paidOnlineMinor / 100
       : booking.totalPriceUSD;
 
     if (amountToPay <= 0) {
@@ -145,24 +148,23 @@ export async function POST(
       redirectUrl = await initiatePaymobSession(amountToPay, booking.id);
     }
 
-    // Update transaction with gateway reference if exists
-    if (booking.transaction) {
-      await prisma.transaction.update({
-        where: { id: booking.transaction.id },
+    if (existingPayment) {
+      await prisma.payment.update({
+        where: { id: existingPayment.id },
         data: {
           provider,
-          gatewayReference: booking.id,
+          providerRef: booking.id,
         },
       });
     } else {
-      await prisma.transaction.create({
+      await prisma.payment.create({
         data: {
           bookingId: booking.id,
           provider,
-          gatewayReference: booking.id,
-          amountPaidOnline: amountToPay,
-          amountDueOnArrival: 0,
-          scheme: 'FULL_ONLINE',
+          providerRef: booking.id,
+          idempotencyKey: `checkout-${booking.id}-${Date.now()}`,
+          amountMinor: amountCents,
+          currency: booking.chargeCurrency || 'USD',
           status: 'PENDING',
         },
       });

@@ -188,7 +188,7 @@ export const de: typeof en = {
     verifiedGuest: 'Verifizierter Gast'
   },
   footer: {
-    tagline: 'Entdecken und buchen Sie erstklassige Touren, einzigartige Aktivitäten und unvergessliche Erlebnisse weltweit mit Sofortbestätigung und flexibler Stornierung.',
+    tagline: 'Ausgewählte Erlebnisse und Unterkünfte weltweit.',
     experiences: 'Erlebnisse',
     company: 'Unternehmen',
     support: 'Kundenservice & Rechtliches',

@@ -9,6 +9,7 @@ import {
   serializeSettingValue,
   SETTINGS_KEYS,
 } from '@/lib/systemSettings';
+import { writeAuditLog } from '@/lib/auditLog';
 
 export type SystemSettingsPayload = typeof DEFAULT_SETTINGS;
 
@@ -60,6 +61,14 @@ export async function PUT(request: NextRequest) {
       where: { key },
       create: { key, value: serializeSettingValue(value) },
       update: { value: serializeSettingValue(value) },
+    });
+
+    await writeAuditLog({
+      actorRole: 'ADMIN',
+      action: 'SYSTEM_SETTING_UPDATED',
+      entityType: 'SystemSetting',
+      entityId: key,
+      after: { key },
     });
 
     revalidateTag('settings');

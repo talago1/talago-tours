@@ -174,7 +174,9 @@ export async function GET(request: NextRequest) {
             freeCancellationHours: true,
           },
         },
-        transaction: {
+        payments: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
           select: { status: true },
         },
         conversation: {

@@ -112,12 +112,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
             destination: { select: { name: true } },
           },
         },
-        transaction: {
+        payments: {
           select: {
             provider: true,
             status: true,
-            amountPaidOnline: true,
-            amountDueOnArrival: true,
+            amountMinor: true,
           },
         },
       },
@@ -161,14 +160,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         TravelDate: booking.travelDate.toISOString().split('T')[0],
         GuestCount: booking.guestCount,
         BookingStatus: booking.status,
-        AmountPaidOnline: booking.transaction
-          ? Number(booking.transaction.amountPaidOnline).toFixed(2)
-          : '0.00',
-        AmountDueOnArrival: booking.transaction
-          ? Number(booking.transaction.amountDueOnArrival).toFixed(2)
-          : '0.00',
-        PaymentProvider: booking.transaction?.provider ?? 'N/A',
-        PaymentStatus: booking.transaction?.status ?? 'N/A',
+        AmountPaidOnline: booking.payments?.[0]
+          ? (booking.payments[0].amountMinor / 100).toFixed(2)
+          : (booking.paidOnlineMinor / 100).toFixed(2),
+        AmountDueOnArrival: (booking.dueOnArrivalMinor / 100).toFixed(2),
+        PaymentProvider: booking.payments?.[0]?.provider ?? 'N/A',
+        PaymentStatus: booking.payments?.[0]?.status ?? 'N/A',
         Channel: booking.channel,
         Hotel: booking.hotelName ?? '',
         Language: booking.language,

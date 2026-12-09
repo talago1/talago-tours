@@ -188,7 +188,7 @@ export const fr: typeof en = {
     verifiedGuest: 'Client Vérifié'
   },
   footer: {
-    tagline: 'Découvrez et réservez des visites guidées d’exception, des activités uniques et des expériences inoubliables partout dans le monde avec confirmation instantanée et annulation flexible.',
+    tagline: 'Expériences et hébergements sélectionnés partout dans le monde.',
     experiences: 'Expériences',
     company: 'Entreprise',
     support: 'Support & Légal',

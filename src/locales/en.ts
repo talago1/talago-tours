@@ -186,7 +186,7 @@ export const en = {
     verifiedGuest: 'Verified Guest'
   },
   footer: {
-    tagline: 'Discover and book top-rated tours, unique activities, and unforgettable experiences worldwide with instant confirmation and flexible cancellation.',
+    tagline: 'Curated experiences and stays around the world.',
     experiences: 'Experiences',
     company: 'Company',
     support: 'Support & Legal',

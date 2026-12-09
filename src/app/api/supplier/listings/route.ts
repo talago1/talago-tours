@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSessionFromRequest } from '@/server/auth';
+import { validateListingVerticalSpec } from '@/utils/tourJsonSchemas';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,6 +83,18 @@ export async function POST(request: NextRequest) {
       ? body.exclusions.map((x: unknown) => String(x).trim()).filter(Boolean)
       : [];
     const verticalSpecs = body.verticalSpecs && typeof body.verticalSpecs === 'object' ? body.verticalSpecs : undefined;
+    if (verticalSpecs) {
+      const specResult = validateListingVerticalSpec(
+        vertical === 'STAY' ? 'STAY' : 'EXPERIENCE',
+        verticalSpecs
+      );
+      if (!specResult.success) {
+        return NextResponse.json(
+          { error: 'Invalid listing vertical specification', details: specResult.error.flatten() },
+          { status: 400 }
+        );
+      }
+    }
 
     if (!title || !description || !isFinite(basePriceUSD) || basePriceUSD <= 0) {
       return NextResponse.json(

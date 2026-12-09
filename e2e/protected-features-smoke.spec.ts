@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { test, expect } from '@playwright/test';
+import { PrismaClient } from '@prisma/client';
 
 const adminHeaders: Record<string, string> = process.env.ADMIN_API_TOKEN
   ? { Authorization: `Bearer ${process.env.ADMIN_API_TOKEN}` }
@@ -326,5 +327,137 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toEqual([]);
     expect(consoleErrors, `Console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
+  });
+
+  test('S2b Checkout & Settlement: deposit, full online, and pay on arrival store minor units and settlement', async ({ request }) => {
+    const prisma = new PrismaClient();
+    const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const slug = `s2b-settlement-test-${uniqueSuffix}`;
+    const testEmail = `s2b-test-${uniqueSuffix}@example.com`;
+    const createdBookingIds: string[] = [];
+    let tourId = '';
+
+    try {
+      const tour = await prisma.tour.create({
+        data: {
+          slug,
+          vertical: 'EXPERIENCE',
+          type: 'SHARED',
+          status: 'ACTIVE',
+          basePriceUSD: 100,
+          basePrice: 100,
+          adultPrice: 100,
+          priceAdult: 100,
+          basePriceMinor: 10000,
+          currency: 'USD',
+          durationHours: 4,
+          maxCapacity: 50,
+          allowFullOnline: true,
+          allowDeposit: true,
+          allowPayAtLocation: true,
+          depositPercentage: 20,
+          commissionOverrideBps: 1500,
+          depositOverrideBps: 2000,
+          depositLinkedToCommission: false,
+          pickupType: 'none',
+          hotelPickupIncluded: false,
+          translations: {
+            en: { title: 'S2b Settlement Test Tour', description: 'Automated checkout settlement test' },
+          },
+        },
+      });
+      tourId = tour.id;
+
+      const departure = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+      const mockHeaders: Record<string, string> = process.env.ADMIN_API_TOKEN
+        ? { 'x-mock-paymob': process.env.ADMIN_API_TOKEN }
+        : {};
+
+      const cases = [
+        {
+          scheme: 'DEPOSIT_ONLINE',
+          expectedPaidOnlineMinor: 4000,
+          expectedDueOnArrivalMinor: 16000,
+          expectedWhoOwesWhom: 'PLATFORM_OWES_SUPPLIER',
+          expectedDeltaMinor: 1000,
+          expectedProvider: 'PAYMOB',
+        },
+        {
+          scheme: 'FULL_ONLINE',
+          expectedPaidOnlineMinor: 20000,
+          expectedDueOnArrivalMinor: 0,
+          expectedWhoOwesWhom: 'PLATFORM_OWES_SUPPLIER',
+          expectedDeltaMinor: 17000,
+          expectedProvider: 'PAYMOB',
+        },
+        {
+          scheme: 'PAY_ON_ARRIVAL',
+          expectedPaidOnlineMinor: 0,
+          expectedDueOnArrivalMinor: 20000,
+          expectedWhoOwesWhom: 'SUPPLIER_OWES_PLATFORM',
+          expectedDeltaMinor: 3000,
+          expectedProvider: 'CASH_ON_ARRIVAL',
+        },
+      ] as const;
+
+      for (const c of cases) {
+        const res = await request.post('/api/checkout/initialize', {
+          headers: mockHeaders,
+          data: {
+            tourId,
+            departureDate: departure,
+            adultsCount: 2,
+            childrenCount: 0,
+            infantsCount: 0,
+            idempotencyKey: `s2b-${uniqueSuffix}-${c.scheme}`,
+            formData: {
+              leadName: 'S2b Test Guest',
+              email: testEmail,
+              phone: '+15550109999',
+              pickupType: 'none',
+              paymentScheme: c.scheme,
+              currency: 'USD',
+            },
+          },
+        });
+
+        expect(res.status(), `Initialize failed for ${c.scheme}: ${await res.text()}`).toBe(200);
+        const payload = (await res.json()) as { bookingId: string; gatewayIframeUrl?: string };
+        createdBookingIds.push(payload.bookingId);
+
+        if (c.expectedProvider === 'PAYMOB') {
+          expect(payload.gatewayIframeUrl).toContain('accept.paymob.com');
+        }
+
+        const booking = await prisma.booking.findUnique({
+          where: { id: payload.bookingId },
+          include: { payments: true },
+        });
+        expect(booking).not.toBeNull();
+        expect(booking!.subtotalMinor).toBe(20000);
+        expect(booking!.paidOnlineMinor).toBe(c.expectedPaidOnlineMinor);
+        expect(booking!.dueOnArrivalMinor).toBe(c.expectedDueOnArrivalMinor);
+        expect(booking!.platformFeeMinor).toBe(3000);
+        expect(booking!.supplierNetMinor).toBe(17000);
+        expect(booking!.whoOwesWhom).toBe(c.expectedWhoOwesWhom);
+        expect(booking!.settlementDeltaMinor).toBe(c.expectedDeltaMinor);
+        expect(booking!.payments.length).toBe(1);
+        expect(booking!.payments[0].provider).toBe(c.expectedProvider);
+        expect(booking!.payments[0].amountMinor).toBe(c.expectedPaidOnlineMinor);
+      }
+    } finally {
+      if (createdBookingIds.length > 0) {
+        await prisma.notificationLog.deleteMany({ where: { bookingId: { in: createdBookingIds } } }).catch(() => {});
+        await prisma.bookingMessage.deleteMany({ where: { conversation: { bookingId: { in: createdBookingIds } } } }).catch(() => {});
+        await prisma.bookingConversation.deleteMany({ where: { bookingId: { in: createdBookingIds } } }).catch(() => {});
+        await prisma.payment.deleteMany({ where: { bookingId: { in: createdBookingIds } } }).catch(() => {});
+        await prisma.booking.deleteMany({ where: { id: { in: createdBookingIds } } }).catch(() => {});
+      }
+      await prisma.customerProfile.deleteMany({ where: { email: testEmail } }).catch(() => {});
+      if (tourId) {
+        await prisma.tour.delete({ where: { id: tourId } }).catch(() => {});
+      }
+      await prisma.$disconnect();
+    }
   });
 });

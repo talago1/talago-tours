@@ -4,6 +4,7 @@ export interface CreatePaymentInput {
   amountMinor: number;
   currency: string;
   idempotencyKey: string;
+  mock?: boolean;
   customer: {
     name: string;
     email: string;

@@ -188,7 +188,7 @@ export const pl: typeof en = {
     verifiedGuest: 'Zweryfikowany Gość'
   },
   footer: {
-    tagline: 'Odkrywaj i rezerwuj najwyżej oceniane wycieczki, wyjątkowe atrakcje i niezapomniane przeżycia na całym świecie z natychmiastowym potwierdzeniem i elastycznym anulowaniem.',
+    tagline: 'Wybrane atrakcje i noclegi na całym świecie.',
     experiences: 'Atrakcje i Wycieczki',
     company: 'Firma',
     support: 'Wsparcie i Zasady',

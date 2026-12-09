@@ -1,5 +1,6 @@
 import { BookingMessageSender } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { expireTimedOutBookingRequests } from '@/lib/bookingExpiry';
 import BookingQueue from '@/components/admin/BookingQueue';
 import type { ActiveQueueTicket, BookingStatus } from '@/types/booking';
 
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
 const INITIAL_PAGE_SIZE = 25;
 
 export default async function AdminBookingsPage() {
+  await expireTimedOutBookingRequests().catch(() => 0);
   const [totalBookings, bookings, toursList, totalUnread] = await Promise.all([
     prisma.booking.count(),
     prisma.booking.findMany({

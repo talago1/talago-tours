@@ -41,8 +41,8 @@ export async function GET(
         customerPhone: true,
         travelDate: true,
         createdAt: true,
-        transaction: {
-          select: { id: true, provider: true, amountPaidOnline: true, status: true },
+        payments: {
+          select: { id: true, provider: true, amountMinor: true, status: true },
         },
       },
     });
@@ -64,7 +64,7 @@ export async function GET(
       totalRevenueUSD += b.totalPriceUSD || 0;
       totalPaidOnlineUSD += b.amountPaidOnline || 0;
       if (b.customerEmail) customerEmails.add(b.customerEmail.toLowerCase().trim());
-      if (b.transaction || (b.amountPaidOnline && b.amountPaidOnline > 0)) {
+      if (b.payments.length > 0 || (b.amountPaidOnline && b.amountPaidOnline > 0)) {
         financialTransactionsCount += 1;
       }
     });
@@ -249,7 +249,7 @@ export async function POST(
           tourId: params.id,
           OR: [
             { amountPaidOnline: { gt: 0 } },
-            { transaction: { isNot: null } },
+            { payments: { some: {} } },
           ],
         },
       });

@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
     );
     const totalPaidOrRequestedUSD = profile.payouts
       .filter((p) => p.status !== 'REJECTED')
-      .reduce((sum, p) => sum + p.amountUSD, 0);
+      .reduce((sum, p) => sum + p.amountMinor / 100, 0);
 
     return NextResponse.json({
       profile,
@@ -172,7 +172,7 @@ export async function PATCH(request: NextRequest) {
       data: {
         recipientType: 'SUPPLIER',
         supplierId: profile.id,
-        amountUSD: Math.round(amountUSD * 100) / 100,
+        amountMinor: Math.round(amountUSD * 100),
         method: profile.payoutMethod || 'BANK_TRANSFER',
         notes: body.notes ? String(body.notes).trim() : null,
       },

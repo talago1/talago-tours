@@ -9,17 +9,30 @@ import { resolveRequestUser } from '@/server/customerSession';
 import { getSessionFromRequest } from '@/server/auth';
 import { adoptOwnedBookings, findProfileByContact } from '@/server/customerBookings';
 
-import { enforceCapacity, CapacityExceededError } from '@/utils/capacityEngine';
-import { initiatePaymobSession } from '@/utils/paymob';
+import { enforceCapacity, enforceStayCapacity, CapacityExceededError } from '@/utils/capacityEngine';
+import { getPaymentGatewayProvider } from '@/lib/payments/paymob';
 import { validatePromoCode } from '@/utils/promo';
 import { calculatePointsRedemption, computeLoyaltyTier } from '@/lib/loyalty';
-import { computePriceBreakdown } from '@/utils/priceCalculator';
+import {
+  calculateExperiencePriceMinor,
+  calculateStayPriceMinor,
+  calculateSettlementMinor,
+  isPaymentMethodAllowed,
+} from '@/utils/priceCalculator';
+import {
+  getPlatformFlags,
+  getFinancialRules,
+  resolveCommissionAndDepositRates,
+  resolveAllowedPaymentMethods,
+  convertMinorFromBase,
+} from '@/lib/platformConfig';
+import { safeParseBookingQuestions } from '@/utils/tourJsonSchemas';
 import { PaymentScheme, type InitializeResponse } from '@/types/checkout';
 import { BookingStatus, Prisma } from '@prisma/client';
 import { phoneMatchKey } from '@/utils/phoneMatch';
 import { clientKey, rateLimit, tooManyRequests } from '@/utils/rateLimit';
 import { sanitizePlain, sanitizeEmail, sanitizePhone, sanitizeText } from '@/utils/sanitize';
-import { normalizeCurrency, convertCurrency } from '@/utils/currency';
+import { normalizeCurrency } from '@/utils/currency';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,15 +109,40 @@ export async function POST(request: NextRequest) {
     const specialRequirements = sanitizeText(formData.specialRequirements, 1000);
     const currency = normalizeCurrency(formData.currency);
 
-    const tour = await prisma.tour.findUnique({
-      where: { id: tourId },
-      include: { zone: true, supplier: { select: { id: true, commissionRate: true } } },
-    });
+    const [tour, platformFlags, financialRules] = await Promise.all([
+      prisma.tour.findUnique({
+        where: { id: tourId },
+        include: {
+          zone: true,
+          cancellationPolicyRef: true,
+          stayUnits: { where: { isActive: true }, orderBy: { createdAt: 'asc' } },
+          supplier: {
+            select: {
+              id: true,
+              commissionRate: true,
+              commissionBps: true,
+              depositBps: true,
+              depositLinkedToCommission: true,
+            },
+          },
+        },
+      }),
+      getPlatformFlags(),
+      getFinancialRules(),
+    ]);
 
     if (!tour) {
       return NextResponse.json(
         { error: 'Tour not found', code: 'VALIDATION_ERROR' },
         { status: 400 }
+      );
+    }
+
+    const verticalKey = tour.vertical === 'STAY' ? 'STAY' : 'EXPERIENCE';
+    if (!platformFlags.portals.traveler || !platformFlags.verticals[verticalKey]) {
+      return NextResponse.json(
+        { error: 'This vertical is currently unavailable.', code: 'VERTICAL_DISABLED' },
+        { status: 403 }
       );
     }
 
@@ -202,6 +240,26 @@ export async function POST(request: NextRequest) {
     if (typeof paymentScheme !== 'string' || !PAYMENT_SCHEMES.has(paymentScheme)) {
       return NextResponse.json(
         { error: 'A valid payment scheme is required.', code: 'VALIDATION_ERROR' },
+        { status: 400 },
+      );
+    }
+
+    const allowedPaymentMethods = resolveAllowedPaymentMethods(
+      {
+        allowFullOnline: tour.allowFullOnline,
+        allowDeposit: tour.allowDeposit,
+        allowPayAtLocation: tour.allowPayAtLocation,
+      },
+      financialRules.globalPaymentMethods
+    );
+    if (
+      !isPaymentMethodAllowed(
+        paymentScheme as 'FULL_ONLINE' | 'DEPOSIT_ONLINE' | 'PAY_ON_ARRIVAL',
+        allowedPaymentMethods
+      )
+    ) {
+      return NextResponse.json(
+        { error: 'Selected payment method is not enabled for this listing.', code: 'PAYMENT_METHOD_DISABLED' },
         { status: 400 },
       );
     }
@@ -323,8 +381,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validate custom booking questions
-    const tourQuestions = Array.isArray(tour.bookingQuestions) ? (tour.bookingQuestions as any[]) : [];
+    // Validate custom booking questions using zod schema
+    const tourQuestions = safeParseBookingQuestions(tour.bookingQuestions);
     const normalizedBookingAnswers: Record<string, any> = { ...(rawBookingAnswers || {}) };
 
     for (const q of tourQuestions) {
@@ -397,15 +455,16 @@ export async function POST(request: NextRequest) {
     const vSpecs = (tour.verticalSpecs as Record<string, any> | null) || {};
     const tourVertical = (tour.vertical as 'EXPERIENCE' | 'STAY' | 'TRANSFER' | 'SERVICE') || 'EXPERIENCE';
     let computedNights = 1;
-    if (tourVertical === 'STAY' && checkInDate && checkOutDate) {
-      const d1 = new Date(`${String(checkInDate).slice(0, 10)}T00:00:00Z`).getTime();
-      const d2 = new Date(`${String(checkOutDate).slice(0, 10)}T00:00:00Z`).getTime();
-      if (isFinite(d1) && isFinite(d2) && d2 > d1) {
-        computedNights = Math.max(1, Math.round((d2 - d1) / 86_400_000));
-      }
+    const parsedCheckIn = checkInDate ? new Date(`${String(checkInDate).slice(0, 10)}T00:00:00Z`) : null;
+    const parsedCheckOut = checkOutDate ? new Date(`${String(checkOutDate).slice(0, 10)}T00:00:00Z`) : null;
+    if (tourVertical === 'STAY' && parsedCheckIn && parsedCheckOut && isFinite(parsedCheckIn.getTime()) && isFinite(parsedCheckOut.getTime()) && parsedCheckOut > parsedCheckIn) {
+      computedNights = Math.max(1, Math.round((parsedCheckOut.getTime() - parsedCheckIn.getTime()) / 86_400_000));
     }
     const isRoundTrip = tourVertical === 'TRANSFER' && Boolean(roundTrip);
     const parsedServiceUnits = tourVertical === 'SERVICE' ? Math.max(1, Number(serviceUnits || 1)) : 1;
+    const selectedStayUnit = tourVertical === 'STAY'
+      ? (tour.stayUnits.find((u) => u.id === body.stayUnitId) || tour.stayUnits[0] || null)
+      : null;
 
     if (tourVertical === 'STAY') {
       normalizedBookingAnswers._checkInDate = checkInDate || departureDate;
@@ -418,32 +477,90 @@ export async function POST(request: NextRequest) {
       normalizedBookingAnswers._serviceUnits = parsedServiceUnits;
     }
 
-    // Single-source pricing calculation
-    const pricing = computePriceBreakdown({
-      adultsCount: finalAdultsCount,
-      childrenCount: finalChildrenCount,
-      infantsCount: finalInfantsCount,
-      adultPrice: effectiveAdultPrice,
-      childPrice: effectiveChildPrice,
-      infantPrice: effectiveInfantPrice,
-      zoneTransferFee: tourVertical === 'STAY' ? 0 : zoneTransferFee,
-      addonsTotal: verifiedAddonsTotal,
-      depositPercentage: tour.depositPercentage || 0,
-      depositType: (tour.depositType as 'PERCENTAGE' | 'FIXED') || 'PERCENTAGE',
-      depositAmount: tour.depositAmount ?? null,
-      vertical: tourVertical,
-      nightsCount: computedNights,
-      cleaningFee: Number(vSpecs.cleaningFee || 0),
-      roundTrip: isRoundTrip,
-      roundTripPrice: Number(vSpecs.roundTripPrice || 0),
-      serviceUnits: parsedServiceUnits,
-      scheme: paymentScheme as PaymentScheme,
-      promo: verifiedPromo
-        ? { type: verifiedPromo.type, value: verifiedPromo.value, minBookingValue: verifiedPromo.minBookingValue }
+    const affiliateCode = request.cookies.get('talago_ref')?.value?.trim().toUpperCase().slice(0, 16) || null;
+    const verifiedAffiliate = affiliateCode
+      ? await prisma.affiliateProfile.findFirst({
+          where: { referralCode: affiliateCode, status: 'VERIFIED' },
+          select: { id: true, commissionRate: true, commissionBps: true },
+        })
+      : null;
+
+    const rates = resolveCommissionAndDepositRates({
+      global: financialRules,
+      supplier: tour.supplier
+        ? {
+            commissionBps: tour.supplier.commissionBps ?? Math.round((tour.supplier.commissionRate ?? 15) * 100),
+            depositBps: tour.supplier.depositBps,
+            depositLinkedToCommission: tour.supplier.depositLinkedToCommission,
+          }
         : null,
+      affiliate: verifiedAffiliate
+        ? {
+            commissionBps:
+              verifiedAffiliate.commissionBps ?? Math.round((verifiedAffiliate.commissionRate ?? 8) * 100),
+          }
+        : null,
+      listing: {
+        commissionOverrideBps: tour.commissionOverrideBps,
+        depositOverrideBps: tour.depositOverrideBps,
+        depositLinkedToCommission: tour.depositLinkedToCommission,
+      },
     });
 
-    const { grandTotal: finalTotal, amountPaidOnline, amountDueOnArrival } = pricing;
+    const addonsMinor = Math.round(verifiedAddonsTotal * 100);
+    const pickupFeeMinor = tourVertical === 'STAY' ? 0 : Math.round(zoneTransferFee * 100);
+    const baseExpOrStay = tourVertical === 'STAY'
+      ? calculateStayPriceMinor({
+          nights: computedNights,
+          nightlyPriceMinor: selectedStayUnit?.nightlyPriceMinor ?? Math.round(effectiveAdultPrice * 100),
+          cleaningFeeMinor: selectedStayUnit?.cleaningFeeMinor ?? Math.round(Number(vSpecs.cleaningFee || 0) * 100),
+          addonsMinor,
+        })
+      : calculateExperiencePriceMinor({
+          mode:
+            tourVertical === 'TRANSFER'
+              ? 'TRANSFER_VEHICLE'
+              : tourVertical === 'SERVICE'
+                ? 'SERVICE_UNIT'
+                : 'PER_PERSON',
+          adultsCount: finalAdultsCount,
+          childrenCount: finalChildrenCount,
+          infantsCount: finalInfantsCount,
+          adultPriceMinor: Math.round(effectiveAdultPrice * 100),
+          childPriceMinor: Math.round(effectiveChildPrice * 100),
+          infantPriceMinor: Math.round(effectiveInfantPrice * 100),
+          groupOrUnitPriceMinor: Math.round(effectiveAdultPrice * 100),
+          unitsCount: parsedServiceUnits,
+          roundTrip: isRoundTrip,
+          addonsMinor,
+          pickupFeeMinor,
+        });
+
+    let promoDiscountMinor = 0;
+    if (verifiedPromo) {
+      const minMinor = Math.round((verifiedPromo.minBookingValue || 0) * 100);
+      if (baseExpOrStay.subtotalMinor >= minMinor) {
+        if (verifiedPromo.type === 'percentage') {
+          promoDiscountMinor = Math.round((baseExpOrStay.subtotalMinor * verifiedPromo.value) / 100);
+        } else {
+          promoDiscountMinor = Math.round(verifiedPromo.value * 100);
+        }
+      }
+    }
+
+    const baseTotalMinor = Math.max(0, baseExpOrStay.subtotalMinor - Math.min(baseExpOrStay.subtotalMinor, promoDiscountMinor));
+    const baseSettlement = calculateSettlementMinor({
+      totalMinor: baseTotalMinor,
+      paymentScheme: paymentScheme as 'FULL_ONLINE' | 'DEPOSIT_ONLINE' | 'PAY_ON_ARRIVAL',
+      platformCommissionBps: rates.platformCommissionBps,
+      affiliateCommissionBps: verifiedAffiliate ? rates.affiliateCommissionBps : 0,
+      depositBps: rates.depositBps,
+      depositLinkedToCommission: rates.depositLinkedToCommission,
+    });
+
+    const finalTotal = Math.round(baseTotalMinor) / 100;
+    const amountPaidOnline = Math.round(baseSettlement.paidOnlineMinor) / 100;
+    const amountDueOnArrival = Math.round(baseSettlement.dueOnArrivalMinor) / 100;
 
     const bookingReference = generateBookingReference();
 
@@ -469,14 +586,33 @@ export async function POST(request: NextRequest) {
     // the check-then-act race condition.
     const result = await prisma.$transaction(async (tx) => {
       // --- Atomic capacity check (uses tx client, not global prisma) ---
-      await enforceCapacity(
-        {
-          tourId,
-          date: new Date(departureDate + 'T00:00:00'),
-          requestedGuests: totalGuests,
-        },
-        tx,
-      );
+      if (tourVertical === 'STAY' && selectedStayUnit) {
+        const start = parsedCheckIn && isFinite(parsedCheckIn.getTime())
+          ? parsedCheckIn
+          : new Date(`${departureDate}T00:00:00Z`);
+        const end = parsedCheckOut && isFinite(parsedCheckOut.getTime()) && parsedCheckOut > start
+          ? parsedCheckOut
+          : new Date(start.getTime() + computedNights * 86_400_000);
+        await enforceStayCapacity(
+          {
+            tourId,
+            stayUnitId: selectedStayUnit.id,
+            startDate: start,
+            endDate: end,
+            unitsRequested: 1,
+          },
+          tx,
+        );
+      } else {
+        await enforceCapacity(
+          {
+            tourId,
+            date: new Date(departureDate + 'T00:00:00'),
+            requestedGuests: totalGuests,
+          },
+          tx,
+        );
+      }
 
       if (verifiedPromo && promoCodeId) {
         await tx.promoCode.update({
@@ -619,9 +755,8 @@ export async function POST(request: NextRequest) {
             });
       }
 
-      let effectiveFinalTotal = finalTotal;
-      let effectiveAmountPaidOnline = amountPaidOnline;
-      let effectiveAmountDueOnArrival = amountDueOnArrival;
+      let loyaltyDiscountMinor = 0;
+      let effectiveTotalMinor = baseTotalMinor;
 
       if (redeemLoyaltyPoints === true && authenticatedCustomerId && profile && !profile.isShadow && (profile.loyaltyPoints ?? 0) >= 100) {
         const redemption = calculatePointsRedemption(profile.loyaltyPoints, finalTotal);
@@ -634,12 +769,35 @@ export async function POST(request: NextRequest) {
               loyaltyTier: computeLoyaltyTier(remainingPoints),
             },
           });
-          effectiveFinalTotal = Math.max(1, Math.round((finalTotal - redemption.discountUSD) * 100) / 100);
-          const ratio = finalTotal > 0 ? effectiveFinalTotal / finalTotal : 1;
-          effectiveAmountPaidOnline = Math.round(amountPaidOnline * ratio * 100) / 100;
-          effectiveAmountDueOnArrival = Math.max(0, Math.round((effectiveFinalTotal - effectiveAmountPaidOnline) * 100) / 100);
+          loyaltyDiscountMinor = Math.min(baseTotalMinor - 100, Math.round(redemption.discountUSD * 100));
+          if (loyaltyDiscountMinor > 0) {
+            effectiveTotalMinor = Math.max(100, baseTotalMinor - loyaltyDiscountMinor);
+          }
         }
       }
+
+      const effectiveSettlement = loyaltyDiscountMinor > 0
+        ? calculateSettlementMinor({
+            totalMinor: effectiveTotalMinor,
+            paymentScheme: paymentScheme as 'FULL_ONLINE' | 'DEPOSIT_ONLINE' | 'PAY_ON_ARRIVAL',
+            platformCommissionBps: rates.platformCommissionBps,
+            affiliateCommissionBps: verifiedAffiliate ? rates.affiliateCommissionBps : 0,
+            depositBps: rates.depositBps,
+            depositLinkedToCommission: rates.depositLinkedToCommission,
+          })
+        : baseSettlement;
+
+      const effectiveFinalTotal = effectiveSettlement.totalMinor / 100;
+      const effectiveAmountPaidOnline = effectiveSettlement.paidOnlineMinor / 100;
+      const effectiveAmountDueOnArrival = effectiveSettlement.dueOnArrivalMinor / 100;
+      const displayConverted = convertMinorFromBase(
+        effectiveSettlement.totalMinor,
+        currency || financialRules.baseCurrency,
+        financialRules.exchangeRates
+      );
+      const requestExpiresAt = tour.confirmationMode === 'REQUEST'
+        ? new Date(now.getTime() + financialRules.requestTimeoutHours * 3_600_000)
+        : null;
 
       const bookingPayload = {
         tourId,
@@ -649,6 +807,16 @@ export async function POST(request: NextRequest) {
         pickupLocationName: (pickupLocationName || hotelName || '').trim() || null,
         pickupAddress: pickupAddress?.trim() || null,
         travelDate: new Date(departureDate + 'T00:00:00'),
+        startDate: tourVertical === 'STAY' ? (parsedCheckIn || new Date(`${departureDate}T00:00:00Z`)) : null,
+        endDate: tourVertical === 'STAY'
+          ? (parsedCheckOut && parsedCheckOut > (parsedCheckIn || new Date(`${departureDate}T00:00:00Z`))
+              ? parsedCheckOut
+              : new Date((parsedCheckIn || new Date(`${departureDate}T00:00:00Z`)).getTime() + computedNights * 86_400_000))
+          : null,
+        nights: tourVertical === 'STAY' ? computedNights : null,
+        stayUnitId: selectedStayUnit?.id ?? null,
+        confirmationMode: tour.confirmationMode,
+        requestExpiresAt,
         guestCount: totalGuests,
         adultsCount: finalAdultsCount,
         childrenCount: finalChildrenCount,
@@ -662,7 +830,7 @@ export async function POST(request: NextRequest) {
         selectedPickupTime: pickupTime || null,
         pickupDirectives: pickupDirectives?.trim() || null,
         flightNumbers: flightNumbers?.trim() || null,
-        currency: currency || 'USD',
+        currency: currency || financialRules.baseCurrency,
         bedConfiguration: bedConfiguration?.trim() || null,
         specialRequirements: specialRequirements?.trim() || null,
         selectedAddons: validatedSelectedAddons.length > 0 ? validatedSelectedAddons : undefined,
@@ -670,17 +838,31 @@ export async function POST(request: NextRequest) {
         paymentScheme,
         amountPaidOnline: effectiveAmountPaidOnline,
         amountDueOnArrival: effectiveAmountDueOnArrival,
-        platformFeeUSD: tour.supplierId
-          ? Math.round(effectiveFinalTotal * ((tour.supplier?.commissionRate ?? 15) / 100) * 100) / 100
-          : null,
-        supplierNetUSD: tour.supplierId
-          ? Math.round((effectiveFinalTotal - effectiveFinalTotal * ((tour.supplier?.commissionRate ?? 15) / 100)) * 100) / 100
-          : null,
+        platformFeeUSD: tour.supplierId ? effectiveSettlement.platformFeeMinor / 100 : null,
+        supplierNetUSD: tour.supplierId ? effectiveSettlement.supplierNetMinor / 100 : null,
+        subtotalMinor: baseExpOrStay.subtotalMinor,
+        discountMinor: promoDiscountMinor + loyaltyDiscountMinor,
+        paidOnlineMinor: effectiveSettlement.paidOnlineMinor,
+        dueOnArrivalMinor: effectiveSettlement.dueOnArrivalMinor,
+        platformFeeMinor: effectiveSettlement.platformFeeMinor,
+        affiliateCommissionMinor: effectiveSettlement.affiliateCommissionMinor,
+        supplierNetMinor: effectiveSettlement.supplierNetMinor,
+        whoOwesWhom: effectiveSettlement.whoOwesWhom,
+        settlementDeltaMinor: effectiveSettlement.settlementDeltaMinor,
+        chargeCurrency: financialRules.baseCurrency,
+        displayCurrency: currency || financialRules.baseCurrency,
+        displayTotalMinor: displayConverted.convertedMinor,
+        fxRateLocked: displayConverted.rate,
         promoCodeId: promoCodeId || null,
-        affiliateCode: request.cookies.get('talago_ref')?.value?.trim().toUpperCase().slice(0, 16) || null,
+        affiliateCode,
         customerProfileId: profile.id,
         whatsappOptIn: formData.whatsappOptIn !== undefined ? Boolean(formData.whatsappOptIn) : true,
-        status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? BookingStatus.CONFIRMED : BookingStatus.PENDING,
+        status:
+          tour.confirmationMode === 'REQUEST'
+            ? BookingStatus.PENDING
+            : paymentScheme === PaymentScheme.PAY_ON_ARRIVAL
+              ? BookingStatus.CONFIRMED
+              : BookingStatus.PENDING,
         paymentStatus: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'CASH' : 'PENDING',
       };
 
@@ -699,47 +881,41 @@ export async function POST(request: NextRequest) {
             },
           });
 
-      // Create Transaction
-      const transaction = await tx.transaction.create({
+      // Create Payment
+      const payment = await tx.payment.create({
         data: {
           bookingId: booking.id,
-          provider: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'CASH' : 'PAYMOB',
-          gatewayReference: booking.bookingReference,
-          amountPaidOnline,
-          amountDueOnArrival,
-          scheme: paymentScheme,
-          status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'SUCCESS' : 'PENDING',
+          provider: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'CASH_ON_ARRIVAL' : 'PAYMOB',
+          idempotencyKey: idempotencyKey ? `${idempotencyKey}-pay` : `${booking.bookingReference}-pay`,
+          amountMinor: effectiveSettlement.paidOnlineMinor,
+          currency: financialRules.baseCurrency,
+          status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'CAPTURED' : 'PENDING',
+          capturedAt: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? now : null,
         },
       });
 
-      // Create AffiliateReferral if a verified affiliateCode is attributed
-      if (bookingPayload.affiliateCode) {
-        const aff = await tx.affiliateProfile.findFirst({
-          where: { referralCode: bookingPayload.affiliateCode, status: 'VERIFIED' },
-          select: { id: true, commissionRate: true },
+      // Create AffiliateReferral if a verified affiliate is attributed
+      if (verifiedAffiliate) {
+        const commissionMinor = effectiveSettlement.affiliateCommissionMinor;
+        await tx.affiliateReferral.upsert({
+          where: { bookingId: booking.id },
+          create: {
+            affiliateId: verifiedAffiliate.id,
+            bookingId: booking.id,
+            bookingReference: booking.bookingReference,
+            commissionMinor,
+            currency: financialRules.baseCurrency,
+            status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'APPROVED' : 'PENDING',
+          },
+          update: {
+            commissionMinor,
+          },
         });
-        if (aff) {
-          const affRate = aff.commissionRate ?? 8;
-          const commissionAmountUSD = Math.round(finalTotal * (affRate / 100) * 100) / 100;
-          await tx.affiliateReferral.upsert({
-            where: { bookingId: booking.id },
-            create: {
-              affiliateId: aff.id,
-              bookingId: booking.id,
-              bookingReference: booking.bookingReference,
-              commissionAmountUSD,
-              status: paymentScheme === PaymentScheme.PAY_ON_ARRIVAL ? 'APPROVED' : 'PENDING',
-            },
-            update: {
-              commissionAmountUSD,
-            },
-          });
-        }
       }
 
       return {
         booking,
-        transaction,
+        transaction: payment,
         profileId: profile.id,
         profileEmail: profile.email,
         profilePhone: profile.phone,
@@ -922,25 +1098,38 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // If online payment is needed, run gateway handshake
-    if (paymentScheme !== PaymentScheme.PAY_ON_ARRIVAL && amountPaidOnline > 0) {
+    // If online payment is needed, run gateway handshake via PaymentGatewayProvider
+    if (paymentScheme !== PaymentScheme.PAY_ON_ARRIVAL && result.booking.paidOnlineMinor > 0) {
       try {
-        const firstLine = leadName.trim().split(' ');
-        // Authoritative server-side currency conversion to EGP piastres for Paymob
-        const { convertedAmount: egpAmount } = await convertCurrency(amountPaidOnline, 'USD', 'EGP');
-        const amountCents = Math.round(egpAmount * 100);
-
-        const gatewayIframeUrl = await initiatePaymobSession({
-          amountCents,
-          merchantOrderId: result.booking.bookingReference,
-          billingData: {
+        const gateway = getPaymentGatewayProvider('PAYMOB');
+        const egpConversion = convertMinorFromBase(
+          result.booking.paidOnlineMinor,
+          'EGP',
+          financialRules.exchangeRates
+        );
+        const isTestMock =
+          process.env.VERCEL_ENV !== 'production' &&
+          (process.env.PAYMOB_MOCK === 'true' ||
+            (Boolean(process.env.ADMIN_API_TOKEN) &&
+              request.headers.get('x-mock-paymob') === process.env.ADMIN_API_TOKEN));
+        const gatewayResult = await gateway.createPayment({
+          bookingId: result.booking.id,
+          bookingReference: result.booking.bookingReference,
+          amountMinor: egpConversion.convertedMinor,
+          currency: 'EGP',
+          idempotencyKey: result.transaction.idempotencyKey,
+          mock: isTestMock,
+          customer: {
+            name: leadName.trim(),
             email: email.trim(),
-            firstName: firstLine[0] || leadName,
-            lastName: firstLine.slice(1).join(' ') || 'NA',
-            phoneNumber: phone.trim(),
+            phone: phone.trim(),
           },
         });
-        responsePayload.gatewayIframeUrl = gatewayIframeUrl;
+        await prisma.payment.update({
+          where: { id: result.transaction.id },
+          data: { providerRef: gatewayResult.providerRef },
+        });
+        responsePayload.gatewayIframeUrl = gatewayResult.checkoutUrl;
       } catch (gatewayErr) {
         console.error('Paymob session initiation failed during initialize:', gatewayErr);
         return NextResponse.json(

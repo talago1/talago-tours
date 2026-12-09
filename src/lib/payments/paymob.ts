@@ -13,6 +13,14 @@ export class PaymobProvider implements PaymentGatewayProvider {
   readonly name = 'PAYMOB';
 
   async createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    if ((input.mock || process.env.PAYMOB_MOCK === 'true') && process.env.VERCEL_ENV !== 'production') {
+      return {
+        provider: this.name,
+        providerRef: `mock-paymob-${input.bookingReference}`,
+        checkoutUrl: `https://accept.paymob.com/api/acceptance/iframes/mock?merchant_order_id=${encodeURIComponent(input.bookingReference)}&amount_cents=${input.amountMinor}`,
+      };
+    }
+
     const apiKey = process.env.PAYMOB_API_KEY;
     const integrationId = process.env.PAYMOB_INTEGRATION_ID;
     const iframeId = process.env.PAYMOB_IFRAME_ID;

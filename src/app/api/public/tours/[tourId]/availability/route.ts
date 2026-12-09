@@ -18,6 +18,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { BookingStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { expireTimedOutBookingRequests } from '@/lib/bookingExpiry';
 
 const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
   BookingStatus.PENDING,
@@ -43,6 +44,9 @@ export async function GET(
   const [year, month] = monthParam.split('-').map(Number);
   const startDate = new Date(Date.UTC(year, month - 1, 1));
   const endDate = new Date(Date.UTC(year, month, 1)); // exclusive
+
+  // Expire timed-out request-to-book holds before computing availability
+  await expireTimedOutBookingRequests().catch(() => 0);
 
   // Fetch tour basics (capacity, prices, cutoffHours)
   const tour = await prisma.tour.findUnique({

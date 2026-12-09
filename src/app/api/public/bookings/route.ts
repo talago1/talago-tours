@@ -75,15 +75,14 @@ export async function GET(request: NextRequest) {
             coverImage: true,
           },
         },
-        transaction: {
+        payments: {
           select: {
             id: true,
             status: true,
             provider: true,
-            gatewayReference: true,
-            amountPaidOnline: true,
-            amountDueOnArrival: true,
-            scheme: true,
+            providerRef: true,
+            amountMinor: true,
+            currency: true,
           },
         },
       },

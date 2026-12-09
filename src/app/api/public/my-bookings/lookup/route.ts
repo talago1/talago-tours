@@ -76,7 +76,9 @@ export async function POST(request: NextRequest) {
             freeCancellationHours: true,
           },
         },
-        transaction: {
+        payments: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
           select: { status: true },
         },
       },
@@ -120,7 +122,7 @@ export async function POST(request: NextRequest) {
               freeCancellationHours: 24,
             },
             tourTitle: booking.tourTitleSnapshot,
-            transaction: booking.transaction,
+            transaction: booking.payments?.[0] ?? null,
           },
         },
         { status: 200, headers: NO_STORE }

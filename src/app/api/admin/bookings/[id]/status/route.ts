@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { BOOKING_STATUS_VALUES } from '@/types/booking';
 import { dispatchStatusChangeNotifications } from '@/utils/notificationDispatcher';
 import { calculateEarnedPoints, computeLoyaltyTier } from '@/lib/loyalty';
+import { writeAuditLog } from '@/lib/auditLog';
 
 export async function PATCH(
   request: NextRequest,
@@ -46,6 +47,14 @@ export async function PATCH(
 
     // Record status transition in the booking's 1:1 BookingConversation and dispatch notifications
     if (oldStatus !== status) {
+      await writeAuditLog({
+        actorRole: 'ADMIN',
+        action: 'BOOKING_STATUS_CHANGED',
+        entityType: 'Booking',
+        entityId: booking.id,
+        before: { status: oldStatus },
+        after: { status },
+      });
       try {
         const conv = await prisma.bookingConversation.upsert({
           where: { bookingId: booking.id },

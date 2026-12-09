@@ -622,8 +622,8 @@ export async function DELETE(
     // 3. Force cascade delete (or normal delete if no bookings)
     await prisma.$transaction(async (tx) => {
       if (bookingsCount > 0) {
-        // Delete related transactions
-        await tx.transaction.deleteMany({
+        // Delete related payments
+        await tx.payment.deleteMany({
           where: { booking: { tourId: params.id } },
         });
         // Delete bookings

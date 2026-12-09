@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { BookingMessageSender, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { phoneMatchKey } from '@/utils/phoneMatch';
+import { expireTimedOutBookingRequests } from '@/lib/bookingExpiry';
 import type { ActiveQueueTicket, BookingStatus } from '@/types/booking';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ const MAX_PAGE_SIZE = 100;
 
 export async function GET(request: NextRequest) {
   try {
+    await expireTimedOutBookingRequests().catch(() => 0);
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, Number(searchParams.get('page') || 1) || 1);
     const pageSize = Math.min(
@@ -338,8 +340,8 @@ export async function DELETE(request: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
-      // 1. Delete associated transactions
-      await tx.transaction.deleteMany({
+      // 1. Delete associated payments
+      await tx.payment.deleteMany({
         where: { bookingId: { in: targetIds } },
       });
 

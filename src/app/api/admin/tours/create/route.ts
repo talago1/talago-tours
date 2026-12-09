@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
-import { TourTranslationsRecordSchema, ItineraryStepSchema, SeededReviewSchema, TourAddonSchema, isValidCoverImage } from '@/utils/tourJsonSchemas';
+import { TourTranslationsRecordSchema, ItineraryStepSchema, SeededReviewSchema, TourAddonSchema, isValidCoverImage, validateListingVerticalSpec } from '@/utils/tourJsonSchemas';
+import { writeAuditLog } from '@/lib/auditLog';
 
 const SLUG_REGEX = /^[a-z0-9-]+$/;
 const ALLOWED_TYPES = ['SHARED', 'PRIVATE'];
@@ -355,6 +356,19 @@ export async function POST(request: NextRequest) {
 
     const resolvedVertical = ALLOWED_VERTICALS.includes(vertical) ? vertical : 'EXPERIENCE';
 
+    if (verticalSpecs && typeof verticalSpecs === 'object') {
+      const specResult = validateListingVerticalSpec(
+        resolvedVertical === 'STAY' ? 'STAY' : 'EXPERIENCE',
+        verticalSpecs
+      );
+      if (!specResult.success) {
+        return NextResponse.json(
+          { error: 'Invalid vertical specification', details: specResult.error.flatten() },
+          { status: 400 }
+        );
+      }
+    }
+
     const tour = await prisma.tour.create({
       data: {
         slug: resolvedSlug,
@@ -511,6 +525,14 @@ export async function POST(request: NextRequest) {
       revalidatePath('/experiences');
       revalidatePath('/');
     } catch (e) {}
+
+    await writeAuditLog({
+      actorRole: 'ADMIN',
+      action: 'LISTING_CREATED',
+      entityType: 'Tour',
+      entityId: tour.id,
+      after: { slug: tour.slug, vertical: resolvedVertical, status: status || (isDraft ? 'DRAFT' : 'INACTIVE') },
+    });
 
     return NextResponse.json(
       {

@@ -1,65 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyPaymobEnv } from '@/lib/env';
-import { timingSafeEqual, createHmac } from 'crypto';
+import { createHash } from 'crypto';
+import { getPaymentGatewayProvider } from '@/lib/payments/paymob';
 import type { WebhookPayload, PaymentGatewayLog, WebhookResponse } from '@/types/payment';
-
-// Paymob HMAC specification: these fields must appear in exactly this order.
-// See: https://developers.paymob.com/your destination/hmac-calculation
-const PAYMOB_HMAC_FIELDS = [
-  'amount_cents',
-  'created_at',
-  'currency',
-  'error_occured',
-  'has_parent_transaction',
-  'id',
-  'integration_id',
-  'is_3d_secure',
-  'is_auth',
-  'is_capture',
-  'is_refunded',
-  'is_standalone_payment',
-  'is_voided',
-  'order.id',
-  'owner',
-  'pending',
-  'source_data.pan',
-  'source_data.sub_type',
-  'source_data.type',
-  'success',
-] as const;
-
-function resolveField(obj: Record<string, unknown>, path: string): string {
-  const parts = path.split('.');
-  let value: unknown = obj;
-  for (const part of parts) {
-    if (value && typeof value === 'object') {
-      value = (value as Record<string, unknown>)[part];
-    } else {
-      value = undefined;
-      break;
-    }
-  }
-  if (value === undefined || value === null) return '';
-  return String(value);
-}
-
-function computeHmac(obj: Record<string, unknown>, secret: string): string {
-  const concat = PAYMOB_HMAC_FIELDS
-    .map((field) => resolveField(obj, field))
-    .join('');
-  return createHmac('sha256', secret).update(concat).digest('hex');
-}
-
-function constantTimeCompare(a: string, b: string): boolean {
-  try {
-    const bufA = Buffer.from(a, 'utf8');
-    const bufB = Buffer.from(b, 'utf8');
-    return timingSafeEqual(bufA, bufB) && a.length === b.length;
-  } catch {
-    return false;
-  }
-}
 
 function buildLog(webhook: WebhookPayload, hmacValidated: boolean): PaymentGatewayLog {
   return {
@@ -86,13 +30,16 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body: WebhookPayload = await request.json();
-    const { PAYMOB_HMAC_SECRET } = verifyPaymobEnv();
+    const rawBody = await request.text();
+    const body: WebhookPayload = JSON.parse(rawBody);
+    const provider = getPaymentGatewayProvider('PAYMOB');
+    const verification = provider.verifyWebhook({
+      rawBody,
+      signature: body.hmac || '',
+      payload: body as unknown as Record<string, unknown>,
+    });
 
-    const computedHmac = computeHmac(body.obj as Record<string, unknown>, PAYMOB_HMAC_SECRET);
-    const hmacValid = constantTimeCompare(computedHmac, body.hmac);
-
-    if (!hmacValid) {
+    if (!verification.valid) {
       return NextResponse.json(
         { error: 'Invalid HMAC signature' },
         { status: 401 }
@@ -114,26 +61,39 @@ export async function POST(request: NextRequest) {
     }
 
     const logEntry = buildLog(body, true);
+    const rawPayloadHash = createHash('sha256').update(rawBody).digest('hex');
 
-    if (body.obj.success) {
-      // Atomic update: only succeeds if booking hasn't been paid yet.
-      // This prevents double-processing from concurrent webhook calls.
-      const { count } = await prisma.booking.updateMany({
-        where: {
-          id: booking.id,
-          paymentStatus: { not: 'PAID' },
-        },
-        data: {
-          paymentStatus: 'PAID',
-          status: 'CONFIRMED',
-          paymentGatewayLogs: [
-            ...(Array.isArray(booking.paymentGatewayLogs) ? booking.paymentGatewayLogs : []),
-            logEntry,
-          ] as any,
-        },
+    if (verification.status === 'CAPTURED') {
+      const updatedCount = await prisma.$transaction(async (tx) => {
+        const { count } = await tx.booking.updateMany({
+          where: {
+            id: booking.id,
+            paymentStatus: { not: 'PAID' },
+          },
+          data: {
+            paymentStatus: 'PAID',
+            status: 'CONFIRMED',
+            paymentGatewayLogs: [
+              ...(Array.isArray(booking.paymentGatewayLogs) ? booking.paymentGatewayLogs : []),
+              logEntry,
+            ] as any,
+          },
+        });
+        if (count > 0) {
+          await tx.payment.updateMany({
+            where: { bookingId: booking.id, status: { not: 'CAPTURED' } },
+            data: {
+              status: 'CAPTURED',
+              providerRef: verification.providerRef ?? undefined,
+              rawPayloadHash,
+              capturedAt: new Date(),
+            },
+          });
+        }
+        return count;
       });
 
-      if (count === 0) {
+      if (updatedCount === 0) {
         return NextResponse.json({
           status: 'ignored',
           reason: 'Booking already paid',
@@ -174,19 +134,25 @@ export async function POST(request: NextRequest) {
       } satisfies WebhookResponse);
     }
 
-    // Failed payment — log but don't change status if already paid
-    await prisma.booking.updateMany({
-      where: {
-        id: booking.id,
-        paymentStatus: { not: 'PAID' },
-      },
-      data: {
-        paymentStatus: 'FAILED',
-        paymentGatewayLogs: [
-          ...(Array.isArray(booking.paymentGatewayLogs) ? booking.paymentGatewayLogs : []),
-          logEntry,
-        ] as any,
-      },
+    // Failed payment — log and mark payment failed if not yet paid
+    await prisma.$transaction(async (tx) => {
+      await tx.booking.updateMany({
+        where: {
+          id: booking.id,
+          paymentStatus: { not: 'PAID' },
+        },
+        data: {
+          paymentStatus: 'FAILED',
+          paymentGatewayLogs: [
+            ...(Array.isArray(booking.paymentGatewayLogs) ? booking.paymentGatewayLogs : []),
+            logEntry,
+          ] as any,
+        },
+      });
+      await tx.payment.updateMany({
+        where: { bookingId: booking.id, status: 'PENDING' },
+        data: { status: 'FAILED', rawPayloadHash },
+      });
     });
 
     return NextResponse.json({

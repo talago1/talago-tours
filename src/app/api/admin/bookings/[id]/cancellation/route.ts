@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { dispatchStatusChangeNotifications } from '@/utils/notificationDispatcher';
+import { getPaymentGatewayProvider } from '@/lib/payments/paymob';
+import { writeAuditLog } from '@/lib/auditLog';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +55,50 @@ export async function POST(
         },
       });
 
+      const capturedPayment = await prisma.payment.findFirst({
+        where: { bookingId: booking.id, status: 'CAPTURED' },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      if (capturedPayment && capturedPayment.amountMinor > 0) {
+        let refundStatus = 'REQUESTED';
+        if (capturedPayment.provider === 'PAYMOB' && capturedPayment.providerRef) {
+          const provider = getPaymentGatewayProvider('PAYMOB');
+          const refundRes = await provider.refund({
+            providerRef: capturedPayment.providerRef,
+            amountMinor: capturedPayment.amountMinor,
+            currency: capturedPayment.currency,
+            reason: notes || 'Admin approved cancellation',
+          });
+          refundStatus = refundRes.success ? 'PROCESSED' : 'FAILED';
+        }
+        await prisma.refund.create({
+          data: {
+            bookingId: booking.id,
+            paymentId: capturedPayment.id,
+            amountMinor: capturedPayment.amountMinor,
+            currency: capturedPayment.currency,
+            reason: notes || 'Admin approved cancellation',
+            status: refundStatus,
+          },
+        });
+        if (refundStatus === 'PROCESSED') {
+          await prisma.payment.update({
+            where: { id: capturedPayment.id },
+            data: { status: 'REFUNDED' },
+          });
+        }
+      }
+
+      await writeAuditLog({
+        actorRole: 'ADMIN',
+        action: 'BOOKING_CANCELLATION_APPROVED',
+        entityType: 'Booking',
+        entityId: booking.id,
+        before: { status: oldStatus },
+        after: { status: 'CANCELLED', notes },
+      });
+
       // Post in BookingConversation
       try {
         const conv = await prisma.bookingConversation.upsert({
@@ -97,6 +143,15 @@ export async function POST(
         data: {
           bookingAnswers: existingAnswers,
         },
+      });
+
+      await writeAuditLog({
+        actorRole: 'ADMIN',
+        action: 'BOOKING_CANCELLATION_DECLINED',
+        entityType: 'Booking',
+        entityId: booking.id,
+        before: { status: oldStatus },
+        after: { status: updated.status, notes },
       });
 
       // Post in BookingConversation

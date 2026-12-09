@@ -20,6 +20,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/utils/adminAuth';
 import { logger } from '@/lib/logger';
+import { expireTimedOutBookingRequests } from '@/lib/bookingExpiry';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // seconds — give both tasks time to complete
@@ -162,10 +163,11 @@ async function handleDailyCron(request: NextRequest) {
   }
 
   try {
-    const [abandoned, reviews, preTrip] = await Promise.allSettled([
+    const [abandoned, reviews, preTrip, expiredRequests] = await Promise.allSettled([
       runAbandonedRecovery(),
       runReviewInvitations(),
       runPreTripReminders(),
+      expireTimedOutBookingRequests(),
     ]);
 
     return NextResponse.json({
@@ -173,6 +175,8 @@ async function handleDailyCron(request: NextRequest) {
       abandonedRecovery: abandoned.status === 'fulfilled' ? abandoned.value : { error: String(abandoned.reason) },
       reviewInvitations: reviews.status === 'fulfilled' ? reviews.value : { error: String(reviews.reason) },
       preTripReminders: preTrip.status === 'fulfilled' ? preTrip.value : { error: String(preTrip.reason) },
+      expiredBookingRequests:
+        expiredRequests.status === 'fulfilled' ? expiredRequests.value : { error: String(expiredRequests.reason) },
     });
   } catch (err) {
     console.error('[daily-cron] Fatal error:', err);

@@ -34,12 +34,12 @@ const getCachedSummaryQueries = unstable_cache(
         _sum: { totalPriceUSD: true, guestCount: true },
         _count: true,
       }),
-      prisma.transaction.aggregate({
+      prisma.payment.aggregate({
         where: {
-          status: 'SUCCESS',
+          status: 'CAPTURED',
           booking: where,
         },
-        _sum: { amountPaidOnline: true },
+        _sum: { amountMinor: true },
       }),
       Promise.all([
         prisma.abandonedCheckout.count({ where: { createdAt: { gte: startDate, lte: endDate } } }),
@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
       await getCachedSummaryQueries(startDate.toISOString(), endDate.toISOString());
 
     const grossRevenueUSD = aggregation._sum.totalPriceUSD ?? 0;
-    const onlineCapturedRevenueUSD = transactionAggregation._sum.amountPaidOnline ?? 0;
+    const onlineCapturedRevenueUSD = Math.round(((transactionAggregation._sum.amountMinor ?? 0) / 100) * 100) / 100;
 
     const [checkoutStarts, abandonedCheckouts, recoveredCheckouts] = abandonedCounts;
     const confirmedBookings = aggregation._count;

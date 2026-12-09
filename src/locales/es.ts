@@ -188,7 +188,7 @@ export const es: typeof en = {
     verifiedGuest: 'Huésped Verificado'
   },
   footer: {
-    tagline: 'Descubre y reserva tours de primer nivel, actividades únicas y experiencias inolvidables en todo el mundo con confirmación instantánea y cancelación flexible.',
+    tagline: 'Experiencias y alojamientos seleccionados en todo el mundo.',
     experiences: 'Experiencias',
     company: 'Empresa',
     support: 'Soporte y Legal',
