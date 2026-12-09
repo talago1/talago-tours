@@ -95,9 +95,10 @@ async function CatalogContent({
   if (fixedVertical === 'STAY') {
     where.vertical = 'STAY';
   } else if (expType === 'TRANSFER' || expType === 'SERVICE') {
-    where.vertical = expType;
+    where.OR = [{ vertical: expType }, { vertical: 'EXPERIENCE', experienceType: expType }];
   } else if (expType === 'TRIP' || expType === 'TOUR') {
     where.vertical = 'EXPERIENCE';
+    where.OR = [{ experienceType: expType }, { experienceType: null }];
   } else {
     where.vertical = { in: ['EXPERIENCE', 'TRANSFER', 'SERVICE'] };
   }
@@ -239,7 +240,8 @@ async function CatalogContent({
 
   const experienceTypePills = [
     { key: '', label: 'All Experiences', href: '/experiences' },
-    { key: 'TOUR', label: 'Trips & Tours', href: '/experiences?experienceType=TOUR' },
+    { key: 'TRIP', label: 'Trips', href: '/experiences?experienceType=TRIP' },
+    { key: 'TOUR', label: 'Tours', href: '/experiences?experienceType=TOUR' },
     { key: 'TRANSFER', label: 'Transfers', href: '/experiences?experienceType=TRANSFER' },
     { key: 'SERVICE', label: 'Services', href: '/experiences?experienceType=SERVICE' },
   ];

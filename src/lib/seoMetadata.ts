@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { type LanguageCode, LANGUAGES } from './i18n';
 
 export const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
@@ -156,6 +156,11 @@ const HOME_SEO: Record<LanguageCode, HomeCopy> = {
       'бронювання вражень',
     ],
   },
+  ar: {
+    title: 'TALAGO | تجارب وإقامات حول العالم',
+    description: 'اكتشف واحجز التجارب والجولات والإقامات المختارة حول العالم عبر TALAGO.',
+    keywords: ['TALAGO', 'تجارب', 'إقامات', 'حجز'],
+  },
 };
 
 export function getHomeMetadata(lang: LanguageCode): Metadata {
@@ -238,6 +243,10 @@ const TOURS_SEO: Record<LanguageCode, { title: string; description: string }> = 
     description:
       'Каталог найкращих екскурсій в Єгипті: морські прогулянки на яхтах, снорклінг, дайвінг, сафарі в пустелі та тури в Каїр і Луксор.',
   },
+  ar: {
+    title: 'التجارب والجولات | TALAGO',
+    description: 'تصفح واحجز التجارب والجولات والتنقلات والخدمات المحلية حول العالم.',
+  },
 };
 
 export function getToursMetadata(lang: LanguageCode): Metadata {
@@ -318,6 +327,10 @@ const DESTINATIONS_SEO: Record<LanguageCode, { title: string; description: strin
     title: 'Напрямки по всьому світу',
     description:
       'Переглядайте всі напрямки: Хургада, Шарм-ель-Шейх, Каїр, Луксор та інші. Екскурсії та враження з миттєвим підтвердженням від TALAGO.',
+  },
+  ar: {
+    title: 'الوجهات حول العالم | TALAGO',
+    description: 'استكشف الوجهات والتجارب والإقامات المختارة حول العالم.',
   },
 };
 function getDestinationsMetadata(lang: LanguageCode): Metadata {

@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { en } from '@/locales/en';
+import { ar } from '@/locales/ar';
 import { de } from '@/locales/de';
 import { ru } from '@/locales/ru';
 import { it } from '@/locales/it';
@@ -27,7 +28,7 @@ type LocaleDict = typeof en;
 // All eight bundles are imported statically. This is a deliberate trade: a few
 // extra kB of JS in exchange for a correct first paint (no flash of English
 // while an async chunk loads) and server/client hydration parity.
-const DICTS: Record<LanguageCode, LocaleDict> = { en, de, ru, it, fr, pl, es, uk };
+const DICTS: Record<LanguageCode, LocaleDict> = { en, ar, de, ru, it, fr, pl, es, uk };
 
 interface LanguageContextType {
   language: LanguageCode;
@@ -72,10 +73,11 @@ export function LanguageProvider({
     }
   }, []);
 
-  // Keep the document language attribute in sync for a11y and SEO.
+  // Keep the document language and RTL direction attributes in sync.
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
+      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     }
   }, [language]);
 
@@ -89,6 +91,7 @@ export function LanguageProvider({
       }
       document.cookie = `${LANGUAGE_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
       document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       setLanguageState(lang);
       // Re-render server components (metadata, headers, breadcrumbs, DB copy)
       // in the new language so the whole visible experience stays consistent.

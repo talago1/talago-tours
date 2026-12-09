@@ -1,4 +1,4 @@
-export const LANGUAGES = ['en', 'de', 'ru', 'it', 'fr', 'pl', 'es', 'uk'] as const;
+export const LANGUAGES = ['en', 'ar', 'de', 'ru', 'it', 'fr', 'pl', 'es', 'uk'] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number];
 
@@ -8,6 +8,7 @@ export const LANGUAGE_COOKIE = 'talago-lang';
 
 export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
   en: 'EN',
+  ar: 'AR',
   de: 'DE',
   ru: 'RU',
   it: 'IT',

@@ -57,6 +57,7 @@ import {
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   en: 'English',
+  ar: 'العربية',
   de: 'Deutsch',
   ru: 'Русский',
   it: 'Italiano',

@@ -36,6 +36,7 @@ import type { PromoDiscount } from '@/utils/promo';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useAuth } from '@/context/AuthContext';
+import AuthPanel from '@/components/auth/AuthPanel';
 import { supabaseClient } from '@/lib/supabase/client';
 import { saveBookingDraft, loadBookingDraft, clearBookingDraft } from '@/utils/bookingDraftStorage';
 
@@ -309,6 +310,7 @@ export default function CheckoutPage() {
   const { user: authUser, isAuthenticated, sessionToken } = useAuth();
   const currentUser = authUser;
   const [tour, setTour] = useState<TourDetails | null>(null);
+  const [showInlineAuth, setShowInlineAuth] = useState(false);
   const [pageState, setPageState] = useState<PageState>('loading');
   const [scheme, setScheme] = useState<PaymentScheme>(PaymentScheme.PAY_ON_ARRIVAL);
   const [adultsCount, setAdultsCount] = useState(1);
@@ -1125,18 +1127,41 @@ export default function CheckoutPage() {
                 </Link>
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 shrink-0">
-                    <User className="h-4 w-4" />
+              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 shrink-0">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white">Booking as Guest</p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Sign in or create an account to save this trip, or{' '}
+                        <Link href={`/auth?returnTo=/checkout/${tourId}`} className="text-[#00E5FF] font-bold hover:underline">
+                          open full sign-in
+                        </Link>.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-white">Booking as Guest</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Have an account? <Link href={`/auth?returnTo=/checkout/${tourId}`} className="text-[#00E5FF] font-bold hover:underline">Log in</Link> to save this trip to your account and manage it anytime.
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowInlineAuth((v) => !v)}
+                    className="rounded-xl border border-[#00E5FF]/40 bg-[#00E5FF]/10 px-3.5 py-2 text-xs font-bold text-[#00E5FF] hover:bg-[#00E5FF]/20 transition"
+                  >
+                    {showInlineAuth ? 'Hide Sign-In' : 'Sign In / Sign Up'}
+                  </button>
                 </div>
+                {showInlineAuth && (
+                  <div className="rounded-2xl bg-white p-4">
+                    <AuthPanel
+                      compact
+                      initialMode="REGISTER"
+                      returnTo={`/checkout/${tourId}`}
+                      prefillEmail={form.email}
+                      onSuccess={() => setShowInlineAuth(false)}
+                    />
+                  </div>
+                )}
               </div>
             )}
 

@@ -7,6 +7,7 @@ const adminHeaders: Record<string, string> = process.env.ADMIN_API_TOKEN
   : {};
 
 test.describe('Protected Features Smoke Suite (Phase 0)', () => {
+  test.describe.configure({ mode: 'serial' });
   test('5B.1 AI Assistant: mocked translation preserves {variables} and provider pool masks secrets', async ({ page }) => {
     await page.route('**/api/admin/translate', async (route) => {
       const reqBody = route.request().postDataJSON() as { sourceText?: string; targetLocale?: string } | null;
@@ -527,6 +528,171 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
     } finally {
       if (createdIds.length > 0) {
         await prisma.tour.deleteMany({ where: { id: { in: createdIds } } }).catch(() => {});
+      }
+      await prisma.$disconnect();
+    }
+  });
+
+  test('S4 Traveler App: Arabic RTL layout and Stay Instant vs Request bookings work', async ({ page, request }) => {
+    // 1. Verify Arabic RTL layout on home & auth
+    await page.goto('/?lang=ar', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await page.goto('/auth?lang=ar', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    // Reset back to English cookie
+    await page.goto('/?lang=en', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+    // 2. Verify Stay booking in INSTANT and REQUEST modes via checkout/initialize
+    const prisma = new PrismaClient();
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const testEmail = `s4-stay-${suffix}@example.com`;
+    const bookingIds: string[] = [];
+    const tourIds: string[] = [];
+
+    try {
+      const instantStay = await prisma.tour.create({
+        data: {
+          slug: `s4-stay-instant-${suffix}`,
+          vertical: 'STAY',
+          stayType: 'APARTMENT',
+          type: 'PRIVATE',
+          confirmationMode: 'INSTANT',
+          status: 'ACTIVE',
+          basePriceMinor: 12000,
+          adultPriceMinor: 12000,
+          currency: 'USD',
+          durationHours: 24,
+          maxCapacity: 4,
+          allowFullOnline: true,
+          allowPayAtLocation: true,
+          pickupType: 'none',
+          hotelPickupIncluded: false,
+          translations: { en: { title: 'S4 Instant Stay', description: 'Instant stay unit' } },
+          stayUnits: {
+            create: {
+              name: 'One Bedroom Suite',
+              quantity: 2,
+              nightlyPriceMinor: 12000,
+              cleaningFeeMinor: 2000,
+              currency: 'USD',
+              maxGuests: 4,
+              minNights: 1,
+              maxNights: 30,
+            },
+          },
+        },
+        include: { stayUnits: true },
+      });
+      const requestStay = await prisma.tour.create({
+        data: {
+          slug: `s4-stay-request-${suffix}`,
+          vertical: 'STAY',
+          stayType: 'VILLA',
+          type: 'PRIVATE',
+          confirmationMode: 'REQUEST',
+          status: 'ACTIVE',
+          basePriceMinor: 20000,
+          adultPriceMinor: 20000,
+          currency: 'USD',
+          durationHours: 24,
+          maxCapacity: 6,
+          allowFullOnline: true,
+          allowPayAtLocation: true,
+          pickupType: 'none',
+          hotelPickupIncluded: false,
+          translations: { en: { title: 'S4 Request Villa', description: 'Request-to-book villa' } },
+          stayUnits: {
+            create: {
+              name: 'Entire Villa',
+              quantity: 1,
+              nightlyPriceMinor: 20000,
+              cleaningFeeMinor: 0,
+              currency: 'USD',
+              maxGuests: 6,
+              minNights: 1,
+              maxNights: 30,
+            },
+          },
+        },
+        include: { stayUnits: true },
+      });
+      tourIds.push(instantStay.id, requestStay.id);
+
+      const checkIn = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+      const checkOut = new Date(Date.now() + 12 * 86_400_000).toISOString().slice(0, 10);
+
+      const resInstant = await request.post('/api/checkout/initialize', {
+        data: {
+          tourId: instantStay.id,
+          stayUnitId: instantStay.stayUnits[0].id,
+          departureDate: checkIn,
+          checkInDate: checkIn,
+          checkOutDate: checkOut,
+          adultsCount: 2,
+          idempotencyKey: `s4-instant-${suffix}`,
+          formData: {
+            leadName: 'S4 Stay Guest',
+            email: testEmail,
+            phone: '+15550108888',
+            pickupType: 'none',
+            paymentScheme: 'PAY_ON_ARRIVAL',
+            currency: 'USD',
+          },
+        },
+      });
+      const resRequest = await request.post('/api/checkout/initialize', {
+        data: {
+          tourId: requestStay.id,
+          stayUnitId: requestStay.stayUnits[0].id,
+          departureDate: checkIn,
+          checkInDate: checkIn,
+          checkOutDate: checkOut,
+          adultsCount: 2,
+          idempotencyKey: `s4-request-${suffix}`,
+          formData: {
+            leadName: 'S4 Stay Guest',
+            email: `s4-req-${suffix}@example.com`,
+            phone: '+15550108889',
+            pickupType: 'none',
+            paymentScheme: 'PAY_ON_ARRIVAL',
+            currency: 'USD',
+          },
+        },
+      });
+
+      expect(resInstant.status()).toBe(200);
+      expect(resRequest.status()).toBe(200);
+      const instantJson = await resInstant.json();
+      const requestJson = await resRequest.json();
+      bookingIds.push(instantJson.bookingId, requestJson.bookingId);
+
+      const [bInstant, bRequest] = await Promise.all([
+        prisma.booking.findUnique({ where: { id: instantJson.bookingId } }),
+        prisma.booking.findUnique({ where: { id: requestJson.bookingId } }),
+      ]);
+      expect(bInstant?.status).toBe('CONFIRMED');
+      expect(bInstant?.nights).toBe(2);
+      expect(bInstant?.totalMinor).toBe(26000); // 2 * $120 + $20 cleaning
+      expect(bRequest?.status).toBe('PENDING');
+      expect(bRequest?.confirmationMode).toBe('REQUEST');
+      expect(bRequest?.requestExpiresAt).not.toBeNull();
+      expect(bRequest?.totalMinor).toBe(40000);
+    } finally {
+      if (bookingIds.length > 0) {
+        await prisma.notificationLog.deleteMany({ where: { bookingId: { in: bookingIds } } }).catch(() => {});
+        await prisma.bookingMessage.deleteMany({ where: { conversation: { bookingId: { in: bookingIds } } } }).catch(() => {});
+        await prisma.bookingConversation.deleteMany({ where: { bookingId: { in: bookingIds } } }).catch(() => {});
+        await prisma.payment.deleteMany({ where: { bookingId: { in: bookingIds } } }).catch(() => {});
+        await prisma.booking.deleteMany({ where: { id: { in: bookingIds } } }).catch(() => {});
+      }
+      await prisma.customerProfile.deleteMany({
+        where: { email: { in: [testEmail, `s4-req-${suffix}@example.com`] } },
+      }).catch(() => {});
+      if (tourIds.length > 0) {
+        await prisma.tour.deleteMany({ where: { id: { in: tourIds } } }).catch(() => {});
       }
       await prisma.$disconnect();
     }

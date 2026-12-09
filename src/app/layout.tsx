@@ -221,7 +221,7 @@ export default function RootLayout({
   const language = resolveServerLanguage();
 
   return (
-    <html lang={language}>
+    <html lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <script
