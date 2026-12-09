@@ -164,3 +164,160 @@ export function computePriceBreakdown(input: PriceBreakdownInput): PriceBreakdow
     amountDueOnArrival,
   };
 }
+
+// ---------------------------------------------------------------------------
+// S2 Integer Minor-Unit Pricing, Payment-Method & Settlement Engine
+// ---------------------------------------------------------------------------
+
+export interface ExperienceMinorPricingInput {
+  mode: 'PER_PERSON' | 'PER_GROUP' | 'TRANSFER_VEHICLE' | 'SERVICE_UNIT';
+  adultPriceMinor: number;
+  childPriceMinor?: number;
+  infantPriceMinor?: number;
+  adultsCount: number;
+  childrenCount?: number;
+  infantsCount?: number;
+  groupOrUnitPriceMinor?: number;
+  unitsCount?: number;
+  roundTrip?: boolean;
+  addonsMinor?: number;
+  pickupFeeMinor?: number;
+  promoDiscountMinor?: number;
+  loyaltyDiscountMinor?: number;
+}
+
+export interface StayMinorPricingInput {
+  nightlyPriceMinor: number;
+  nights: number;
+  cleaningFeeMinor?: number;
+  addonsMinor?: number;
+  promoDiscountMinor?: number;
+  loyaltyDiscountMinor?: number;
+}
+
+export interface SettlementInput {
+  totalMinor: number;
+  paymentScheme: 'FULL_ONLINE' | 'DEPOSIT_ONLINE' | 'PAY_ON_ARRIVAL';
+  platformCommissionBps: number;
+  affiliateCommissionBps: number;
+  depositBps: number;
+  depositLinkedToCommission: boolean;
+}
+
+export interface SettlementBreakdown {
+  totalMinor: number;
+  paidOnlineMinor: number;
+  dueOnArrivalMinor: number;
+  platformFeeMinor: number;
+  affiliateCommissionMinor: number;
+  supplierNetMinor: number;
+  whoOwesWhom: 'PLATFORM_OWES_SUPPLIER' | 'SUPPLIER_OWES_PLATFORM' | 'SETTLED';
+  settlementDeltaMinor: number;
+  effectiveDepositBps: number;
+}
+
+export function calculateExperiencePriceMinor(input: ExperienceMinorPricingInput): {
+  subtotalMinor: number;
+  discountMinor: number;
+  totalMinor: number;
+} {
+  let baseMinor = 0;
+  if (input.mode === 'PER_PERSON') {
+    const adults = Math.max(0, Math.round(input.adultsCount));
+    const children = Math.max(0, Math.round(input.childrenCount ?? 0));
+    const infants = Math.max(0, Math.round(input.infantsCount ?? 0));
+    const childPrice = input.childPriceMinor ?? input.adultPriceMinor;
+    const infantPrice = input.infantPriceMinor ?? 0;
+    baseMinor = adults * input.adultPriceMinor + children * childPrice + infants * infantPrice;
+  } else if (input.mode === 'TRANSFER_VEHICLE') {
+    const unit = input.groupOrUnitPriceMinor ?? input.adultPriceMinor;
+    const legs = input.roundTrip ? 2 : 1;
+    baseMinor = unit * Math.max(1, Math.round(input.unitsCount ?? 1)) * legs;
+  } else {
+    const unit = input.groupOrUnitPriceMinor ?? input.adultPriceMinor;
+    baseMinor = unit * Math.max(1, Math.round(input.unitsCount ?? 1));
+  }
+
+  const subtotalMinor =
+    baseMinor + Math.max(0, input.addonsMinor ?? 0) + Math.max(0, input.pickupFeeMinor ?? 0);
+  const rawDiscount =
+    Math.max(0, input.promoDiscountMinor ?? 0) + Math.max(0, input.loyaltyDiscountMinor ?? 0);
+  const discountMinor = Math.min(subtotalMinor, rawDiscount);
+  return {
+    subtotalMinor,
+    discountMinor,
+    totalMinor: Math.max(0, subtotalMinor - discountMinor),
+  };
+}
+
+export function calculateStayPriceMinor(input: StayMinorPricingInput): {
+  subtotalMinor: number;
+  discountMinor: number;
+  totalMinor: number;
+} {
+  const nights = Math.max(1, Math.round(input.nights));
+  const stayBase = nights * Math.max(0, input.nightlyPriceMinor);
+  const subtotalMinor =
+    stayBase + Math.max(0, input.cleaningFeeMinor ?? 0) + Math.max(0, input.addonsMinor ?? 0);
+  const rawDiscount =
+    Math.max(0, input.promoDiscountMinor ?? 0) + Math.max(0, input.loyaltyDiscountMinor ?? 0);
+  const discountMinor = Math.min(subtotalMinor, rawDiscount);
+  return {
+    subtotalMinor,
+    discountMinor,
+    totalMinor: Math.max(0, subtotalMinor - discountMinor),
+  };
+}
+
+export function calculateSettlementMinor(input: SettlementInput): SettlementBreakdown {
+  const totalMinor = Math.max(0, Math.round(input.totalMinor));
+  const platformFeeMinor = Math.round((totalMinor * input.platformCommissionBps) / 10000);
+  const affiliateCommissionMinor = Math.round((totalMinor * input.affiliateCommissionBps) / 10000);
+  const supplierNetMinor = Math.max(0, totalMinor - platformFeeMinor);
+
+  const effectiveDepositBps = input.depositLinkedToCommission
+    ? input.platformCommissionBps
+    : input.depositBps;
+
+  let paidOnlineMinor = 0;
+  if (input.paymentScheme === 'FULL_ONLINE') {
+    paidOnlineMinor = totalMinor;
+  } else if (input.paymentScheme === 'DEPOSIT_ONLINE') {
+    paidOnlineMinor = Math.min(totalMinor, Math.round((totalMinor * effectiveDepositBps) / 10000));
+  } else {
+    paidOnlineMinor = 0;
+  }
+
+  const dueOnArrivalMinor = Math.max(0, totalMinor - paidOnlineMinor);
+
+  let whoOwesWhom: SettlementBreakdown['whoOwesWhom'] = 'SETTLED';
+  let settlementDeltaMinor = 0;
+  if (paidOnlineMinor > platformFeeMinor) {
+    whoOwesWhom = 'PLATFORM_OWES_SUPPLIER';
+    settlementDeltaMinor = paidOnlineMinor - platformFeeMinor;
+  } else if (paidOnlineMinor < platformFeeMinor) {
+    whoOwesWhom = 'SUPPLIER_OWES_PLATFORM';
+    settlementDeltaMinor = platformFeeMinor - paidOnlineMinor;
+  }
+
+  return {
+    totalMinor,
+    paidOnlineMinor,
+    dueOnArrivalMinor,
+    platformFeeMinor,
+    affiliateCommissionMinor,
+    supplierNetMinor,
+    whoOwesWhom,
+    settlementDeltaMinor,
+    effectiveDepositBps,
+  };
+}
+
+export function isPaymentMethodAllowed(
+  scheme: 'FULL_ONLINE' | 'DEPOSIT_ONLINE' | 'PAY_ON_ARRIVAL',
+  allowed: { fullOnline: boolean; deposit: boolean; payOnArrival: boolean }
+): boolean {
+  if (scheme === 'FULL_ONLINE') return allowed.fullOnline;
+  if (scheme === 'DEPOSIT_ONLINE') return allowed.deposit;
+  return allowed.payOnArrival;
+}

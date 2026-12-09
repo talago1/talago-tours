@@ -190,7 +190,7 @@ export function safeParseRoutePoints(value: unknown): RoutePoint[] {
 export const BookingQuestionSchema = z.object({
   id: z.string().default(() => generateUUID()),
   question: z.string().min(1),
-  type: z.enum(['text', 'select', 'checkbox']).default('text'),
+  type: z.enum(['text', 'select', 'checkbox', 'date', 'phone']).default('text'),
   required: z.boolean().default(false),
   options: z.array(z.string()).optional(),
 }).passthrough();
@@ -303,4 +303,48 @@ export function isValidCoverImage(url: unknown): boolean {
   const hasImageExt = /\.(jpe?g|png|webp|avif|gif|svg)(\?.*)?$/i.test(trimmed);
   const isStorageReference = /(?:supabase\.co\/storage\/v1\/object\/public|talago-(?:tour-)?media|\/storage\/|\/media\/)/i.test(trimmed);
   return hasImageExt || isStorageReference;
+}
+
+// ---------------------------------------------------------------------------
+// S2 Per-Type Listing Specs (zod-validated)
+// ---------------------------------------------------------------------------
+
+export const ExperienceSpecSchema = z.object({
+  experienceType: z.enum(['TRIP', 'TOUR', 'TRANSFER', 'SERVICE']),
+  meetingPointNote: z.string().optional(),
+  durationMinutes: z.number().int().positive().optional(),
+});
+
+export const TransferSpecSchema = z.object({
+  experienceType: z.literal('TRANSFER'),
+  origin: z.string().min(1),
+  destination: z.string().min(1),
+  vehicleClass: z.string().min(1),
+  roundTripSupported: z.boolean().default(true),
+  maxPassengers: z.number().int().positive(),
+});
+
+export const ServiceSpecSchema = z.object({
+  experienceType: z.literal('SERVICE'),
+  pricingUnit: z.enum(['SESSION', 'UNIT', 'HOUR']).default('SESSION'),
+});
+
+export const StaySpecSchema = z.object({
+  stayType: z.string().min(1),
+  checkInTime: z.string().default('15:00'),
+  checkOutTime: z.string().default('11:00'),
+  minNights: z.number().int().positive().default(1),
+  maxNights: z.number().int().positive().default(90),
+  cleaningFeeMinor: z.number().int().nonnegative().default(0),
+});
+
+export function validateListingVerticalSpec(
+  vertical: 'EXPERIENCE' | 'STAY',
+  spec: unknown
+) {
+  if (vertical === 'STAY') return StaySpecSchema.safeParse(spec);
+  const obj = (spec || {}) as Record<string, unknown>;
+  if (obj.experienceType === 'TRANSFER') return TransferSpecSchema.safeParse(spec);
+  if (obj.experienceType === 'SERVICE') return ServiceSpecSchema.safeParse(spec);
+  return ExperienceSpecSchema.safeParse(spec);
 }

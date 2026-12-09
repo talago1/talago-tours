@@ -78,31 +78,60 @@ enum ListingVertical {
   SERVICE
 }
 
-model Destination {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  description String?  @db.Text
-  imageUrl    String?
-  translations Json    @default("{}")
-  countryCode String   @default("EG")
-  continent   String?
-  currency    String?  @default("USD")
-  region      String?
-  city        String?
-  latitude    Float?
-  longitude   Float?
-  timezone    String   @default("Africa/Cairo")
-  isVisible   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+enum ExperienceType {
+  TRIP
+  TOUR
+  TRANSFER
+  SERVICE
+}
 
-  tours Tour[]
-  zones Zone[]
+enum ConfirmationMode {
+  INSTANT
+  REQUEST
+}
+
+enum TranslationStatus {
+  DRAFT
+  APPROVED
+}
+
+enum SettlementDirection {
+  PLATFORM_OWES_SUPPLIER
+  SUPPLIER_OWES_PLATFORM
+  SETTLED
+}
+
+model Destination {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?  @db.Text
+  imageUrl     String?
+  translations Json     @default("{}")
+  countryCode  String   @default("EG")
+  continent    String?
+  currency     String?  @default("USD")
+  region       String?
+  city         String?
+  parentId     String?
+  level        String   @default("CITY") // COUNTRY | REGION | CITY
+  enabled      Boolean  @default(true)
+  latitude     Float?
+  longitude    Float?
+  timezone     String   @default("Africa/Cairo")
+  isVisible    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  parent   Destination?  @relation("DestinationHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Destination[] @relation("DestinationHierarchy")
+  tours    Tour[]
+  zones    Zone[]
 
   @@index([slug])
   @@index([countryCode])
   @@index([continent])
+  @@index([level, parentId])
 }
 
 
@@ -126,20 +155,32 @@ model Zone {
 }
 
 model Tour {
-  id           String          @id @default(cuid())
-  slug         String          @unique
-  vertical     ListingVertical @default(EXPERIENCE)
-  verticalSpecs Json?
-  supplierId   String?
-  type         TourType
-  basePriceUSD Float
-  basePrice    Float?
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  vertical       ListingVertical @default(EXPERIENCE)
+  experienceType ExperienceType?
+  stayType       String?
+  verticalSpecs  Json?
+  supplierId     String?
+  type           TourType
+  confirmationMode ConfirmationMode @default(INSTANT)
+  basePriceUSD   Float
+  basePrice      Float?
+  basePriceMinor Int             @default(0)
+  currency       String          @default("USD")
   durationHours  Int
-  duration     String?
+  duration       String?
   maxCapacity    Int
   zoneId         String?
   destinationId  String?
   translations   Json
+  sourceLanguage String          @default("en")
+  rejectionReason String?        @db.Text
+  pendingRevisionJson Json?
+  cancellationPolicyId String?
+  commissionOverrideBps Int?
+  depositOverrideBps    Int?
+  depositLinkedToCommission Boolean?
 
   // Global Location Overrides
   countryCode String?
@@ -177,6 +218,7 @@ model Tour {
   ratingCount   Int   @default(0)
 
   // Payment Policy
+  allowFullOnline    Boolean @default(true)
   allowDeposit       Boolean @default(false)
   depositPercentage  Int     @default(0)
   depositType        String  @default("PERCENTAGE") // 'PERCENTAGE' | 'FIXED'
@@ -284,22 +326,25 @@ model Tour {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  zone        Zone?            @relation(fields: [zoneId], references: [id], onDelete: SetNull)
-  destination Destination?     @relation(fields: [destinationId], references: [id])
-  supplier    SupplierProfile? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  zone               Zone?               @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  destination        Destination?        @relation(fields: [destinationId], references: [id])
+  supplier           SupplierProfile?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  cancellationPolicyRef CancellationPolicy? @relation(fields: [cancellationPolicyId], references: [id], onDelete: SetNull)
 
   // Tour Lineage & Predecessors (for retired tour replacement)
   replacedByTourId String?
   replacedBy       Tour?   @relation("TourLineage", fields: [replacedByTourId], references: [id], onDelete: SetNull)
   predecessors     Tour[]  @relation("TourLineage")
 
-  bookings        Booking[]
-  mediaAssets     MediaAsset[]
-  reviews         Json?
-  tourTimeSlots   TourTimeSlot[]
-  reviewEntries   Review[]
-  availability    TourAvailability[]
-  scheduleRules   TourScheduleRule[]
+  bookings            Booking[]
+  mediaAssets         MediaAsset[]
+  reviews             Json?
+  tourTimeSlots       TourTimeSlot[]
+  reviewEntries       Review[]
+  availability        TourAvailability[]
+  scheduleRules       TourScheduleRule[]
+  stayUnits           StayUnit[]
+  listingTranslations ListingTranslation[]
 
   @@index([status, isFeatured, isBestSeller, ratingAverage])
   @@index([destinationId, status])
@@ -361,13 +406,34 @@ model Booking {
   promoCodeId      String?
   promoCode        PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
 
-  // Payment fields
-  paymentScheme      String?
-  amountPaidOnline   Float?
-  amountDueOnArrival Float?
-  platformFeeUSD     Float?
-  supplierNetUSD     Float?
-  affiliateCode      String?
+  // Stay / date-range & request-to-book fields (S2)
+  startDate        DateTime?        @db.Date
+  endDate          DateTime?        @db.Date
+  nights           Int?
+  stayUnitId       String?
+  confirmationMode ConfirmationMode @default(INSTANT)
+  requestExpiresAt DateTime?
+
+  // Payment & settlement ledger (minor units + ISO currency, S2)
+  paymentScheme            String?
+  amountPaidOnline         Float?
+  amountDueOnArrival       Float?
+  platformFeeUSD           Float?
+  supplierNetUSD           Float?
+  subtotalMinor            Int                  @default(0)
+  discountMinor            Int                  @default(0)
+  paidOnlineMinor          Int                  @default(0)
+  dueOnArrivalMinor        Int                  @default(0)
+  platformFeeMinor         Int                  @default(0)
+  affiliateCommissionMinor Int                  @default(0)
+  supplierNetMinor         Int                  @default(0)
+  whoOwesWhom              SettlementDirection?
+  settlementDeltaMinor     Int                  @default(0)
+  chargeCurrency           String               @default("USD")
+  displayCurrency          String?
+  displayTotalMinor        Int?
+  fxRateLocked             Float?
+  affiliateCode            String?
 
   // Scheduling
   timeSlotId          String?
@@ -392,6 +458,8 @@ model Booking {
   zone Zone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
 
   transaction  Transaction?
+  payments     Payment[]
+  refunds      Refund[]
   reviews      Review[]
   conversation BookingConversation?
 
@@ -796,28 +864,32 @@ enum AvailabilitySource {
 /// Date-specific availability override for a tour.
 /// One row per (tourId, date). Falls back to tour.maxCapacity when absent.
 model TourAvailability {
-  id            String             @id @default(cuid())
-  tourId        String
+  id                 String             @id @default(cuid())
+  tourId             String
+  stayUnitId         String?
   /// Calendar date (UTC midnight) this rule applies to
-  date          DateTime           @db.Date
-  status        AvailabilityStatus @default(AVAILABLE)
-  source        AvailabilitySource @default(MANUAL)
-  externalEventUid String?
+  date               DateTime           @db.Date
+  status             AvailabilityStatus @default(AVAILABLE)
+  source             AvailabilitySource @default(MANUAL)
+  externalEventUid   String?
   /// Override capacity for this date (null = use tour.maxCapacity)
-  capacityOverride Int?
+  capacityOverride   Int?
   /// Override adult price for this date (null = use tour.adultPrice)
-  adultPriceOverride  Float?
+  adultPriceOverride Float?
   /// Override child price for this date
-  childPriceOverride  Float?
+  childPriceOverride Float?
+  priceOverrideMinor Int?
   /// Internal note visible only to admins
-  notes         String?
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
+  notes              String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
-  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tour     Tour      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  stayUnit StayUnit? @relation(fields: [stayUnitId], references: [id], onDelete: Cascade)
 
   @@unique([tourId, date])
   @@index([tourId, date])
+  @@index([stayUnitId, date])
   @@index([tourId, status])
   @@index([tourId, source])
   @@map("tour_availability")
@@ -920,26 +992,32 @@ enum ReferralStatus {
 
 enum PayoutStatus {
   REQUESTED
+  APPROVED
   PROCESSING
   PAID
   REJECTED
 }
 
 model SupplierProfile {
-  id                   String             @id @default(cuid())
-  userId               String             @unique
-  companyName          String
-  businessType         String             @default("TOUR_OPERATOR") // HOTEL, HOST, TOUR_OPERATOR, TRANSFER_FLEET, SERVICE_PROVIDER
-  countryCode          String             @default("EG")
-  city                 String?
-  contactEmail         String
-  contactPhone         String?
-  website              String?
-  verificationStatus   VerificationStatus @default(PENDING)
-  isSuperhost          Boolean            @default(false)
-  verificationDocs     String[]           @default([])
-  verificationNotes    String?            @db.Text
-  commissionRate       Float?             // Overrides global default platform fee %
+  id                        String             @id @default(cuid())
+  userId                    String             @unique
+  companyName               String
+  businessType              String             @default("TOUR_OPERATOR") // HOTEL, HOST, TOUR_OPERATOR, TRANSFER_FLEET, SERVICE_PROVIDER
+  capabilities              String[]           @default(["EXPERIENCE"])
+  approvedCapabilities      String[]           @default([])
+  countryCode               String             @default("EG")
+  city                      String?
+  contactEmail              String
+  contactPhone              String?
+  website                   String?
+  verificationStatus        VerificationStatus @default(PENDING)
+  isSuperhost               Boolean            @default(false)
+  verificationDocs          String[]           @default([])
+  verificationNotes         String?            @db.Text
+  commissionRate            Float?             // Overrides global default platform fee %
+  commissionBps             Int?
+  depositBps                Int?
+  depositLinkedToCommission Boolean?
   payoutMethod         String?            // BANK_TRANSFER, PAYPAL, WISE, PAYONEER
   payoutDetails        Json?
   bio                  String?            @db.Text
@@ -963,6 +1041,7 @@ model AffiliateProfile {
   tier           AffiliateTier      @default(STANDARD)
   status         VerificationStatus @default(PENDING)
   commissionRate Float?             // Overrides global default affiliate %
+  commissionBps  Int?
   totalClicks    Int                @default(0)
   payoutMethod   String?
   payoutDetails  Json?
@@ -996,16 +1075,19 @@ model AffiliateReferral {
 }
 
 model PayoutRequest {
-  id            String       @id @default(cuid())
-  recipientType String       // "SUPPLIER" | "AFFILIATE"
-  supplierId    String?
-  affiliateId   String?
-  amountUSD     Float
-  currency      String       @default("USD")
-  method        String       @default("BANK_TRANSFER")
-  status        PayoutStatus @default(REQUESTED)
-  notes         String?
-  processedAt   DateTime?
+  id               String       @id @default(cuid())
+  recipientType    String       // "SUPPLIER" | "AFFILIATE"
+  supplierId       String?
+  affiliateId      String?
+  amountUSD        Float
+  amountMinor      Int          @default(0)
+  currency         String       @default("USD")
+  method           String       @default("BANK_TRANSFER")
+  status           PayoutStatus @default(REQUESTED)
+  paymentReference String?
+  reviewedBy       String?
+  notes            String?
+  processedAt      DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -1067,3 +1149,129 @@ model PreBookingMessage {
 }
 
 
+model StayUnit {
+  id                String   @id @default(cuid())
+  tourId            String
+  name              String
+  quantity          Int      @default(1)
+  nightlyPriceMinor Int
+  cleaningFeeMinor  Int      @default(0)
+  currency          String   @default("USD")
+  maxGuests         Int      @default(2)
+  minNights         Int      @default(1)
+  maxNights         Int      @default(90)
+  checkInTime       String   @default("15:00")
+  checkOutTime      String   @default("11:00")
+  amenities         Json     @default("[]")
+  houseRules        Json     @default("[]")
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tour         Tour               @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  availability TourAvailability[]
+
+  @@index([tourId, isActive])
+  @@map("stay_units")
+}
+
+model ListingTranslation {
+  id            String            @id @default(cuid())
+  tourId        String
+  locale        String
+  title         String
+  description   String            @db.Text
+  cardExcerpt   String?
+  highlights    Json              @default("[]")
+  inclusions    Json              @default("[]")
+  exclusions    Json              @default("[]")
+  itinerary     Json              @default("[]")
+  whatToBring   String?           @db.Text
+  status        TranslationStatus @default(DRAFT)
+  isSource      Boolean           @default(false)
+  isAiGenerated Boolean           @default(false)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([tourId, locale])
+  @@index([locale, status])
+  @@map("listing_translations")
+}
+
+model CancellationPolicy {
+  id                  String   @id @default(cuid())
+  name                String
+  slug                String   @unique
+  isTemplate          Boolean  @default(false)
+  status              String   @default("APPROVED") // DRAFT | PENDING_APPROVAL | APPROVED | REJECTED
+  freeCancelHours     Int      @default(24)
+  partialRefundBps    Int      @default(0)
+  noShowRefundBps     Int      @default(0)
+  rulesJson           Json     @default("{}")
+  createdBySupplierId String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tours Tour[]
+
+  @@index([isTemplate, status])
+  @@map("cancellation_policies")
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  bookingId      String
+  provider       String   // PAYMOB | CASH_ON_ARRIVAL | CHANNEL
+  providerRef    String?  @unique
+  idempotencyKey String   @unique
+  amountMinor    Int
+  currency       String   @default("USD")
+  status         String   @default("PENDING") // PENDING | CAPTURED | FAILED | REFUNDED
+  rawPayloadHash String?
+  capturedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  booking Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  refunds Refund[]
+
+  @@index([bookingId, status])
+  @@map("payments")
+}
+
+model Refund {
+  id               String   @id @default(cuid())
+  bookingId        String
+  paymentId        String?
+  amountMinor      Int
+  currency         String   @default("USD")
+  reason           String
+  status           String   @default("REQUESTED") // REQUESTED | PROCESSED | FAILED
+  processedByAdmin String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  booking Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@map("refunds")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorRole   String   @default("ADMIN")
+  action      String
+  entityType  String
+  entityId    String
+  beforeJson  Json?
+  afterJson   Json?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorUserId, createdAt])
+  @@map("audit_logs")
+}
