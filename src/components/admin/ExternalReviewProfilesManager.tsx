@@ -57,7 +57,7 @@ export default function ExternalReviewProfilesManager() {
     platform: 'Google Maps',
     profileUrl: '',
     entityType: 'COMPANY',
-    entityName: 'TALAGO Experiences Egypt',
+    entityName: 'TALAGO Experiences your destination',
     rating: '4.9',
     reviewCount: '150',
     notes: ''
@@ -87,7 +87,7 @@ export default function ExternalReviewProfilesManager() {
       platform: 'Google Maps',
       profileUrl: '',
       entityType: 'COMPANY',
-      entityName: 'TALAGO Experiences Egypt',
+      entityName: 'TALAGO Experiences your destination',
       rating: '4.9',
       reviewCount: '150',
       notes: ''
@@ -340,7 +340,7 @@ export default function ExternalReviewProfilesManager() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Talago Hurghada Hub"
+                  placeholder="e.g. Talago Destination City Hub"
                   value={form.entityName}
                   onChange={(e) => setForm({ ...form, entityName: e.target.value })}
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-white outline-none focus:border-[#00E5FF]"

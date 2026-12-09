@@ -7,31 +7,29 @@ import { Compass, Home, Heart, Ticket, User } from 'lucide-react';
 export default function MobileBottomNav() {
   const pathname = usePathname() || '/';
   const searchParams = useSearchParams();
-  const vertical = searchParams?.get('vertical');
 
   // Hide on checkout & voucher flows so sticky CTAs never collide
   if (
     pathname.startsWith('/checkout') ||
-    pathname.startsWith('/tours/checkout') ||
-    pathname.startsWith('/tours/voucher') ||
-    pathname.startsWith('/tours/boarding-pass') ||
-    /^\/tours\/[^/]+$/.test(pathname)
+    pathname.startsWith('/voucher') ||
+    pathname.startsWith('/boarding-pass') ||
+    /^\/(experiences|stays)\/[^/]+$/.test(pathname)
   ) {
     return null;
   }
 
   const tabs = [
     {
-      label: 'Explore',
-      href: '/tours',
+      label: 'Experiences',
+      href: '/experiences',
       icon: Compass,
-      active: pathname === '/' || (pathname === '/tours' && vertical !== 'STAY'),
+      active: pathname === '/' || pathname.startsWith('/experiences'),
     },
     {
       label: 'Stays',
-      href: '/tours?vertical=STAY',
+      href: '/stays',
       icon: Home,
-      active: pathname === '/tours' && vertical === 'STAY',
+      active: pathname.startsWith('/stays'),
     },
     {
       label: 'Saved',

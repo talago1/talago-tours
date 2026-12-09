@@ -180,7 +180,7 @@ export default function NewBlogPostPage() {
                 type="text"
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
-                placeholder="red sea, snorkeling, family"
+                placeholder="coastal, snorkeling, family"
                 className="w-full bg-[#0B1528] border border-white/10 rounded-xl p-3 text-white text-sm"
               />
             </div>

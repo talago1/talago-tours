@@ -36,10 +36,10 @@ export const de: typeof en = {
       historical: 'Historische & kulturelle Wunder',
     },
 
-    badge: 'Ägypten Luxustouren, Rotes Meer & Nil-Expeditionen',
+    badge: 'Kuratierte Erlebnisse & Unterkünfte weltweit',
     tagline: 'Kein Ausflug. Eine Erinnerung.',
-    title: 'Enthüllen Sie Ägyptens außergewöhnliche Wunder & verborgene Paradiese',
-    description: 'Wo die unberührten Tiefen des Roten Meeres auf majestätische goldene Dünen und zeitlose Niltempel treffen. TALAGO organisiert erstklassige Yachtausflüge, private Inseltage, Wüstensafaris und historische Entdeckungen mit exzellenter Gastfreundschaft.',
+    title: 'Entdecken Sie außergewöhnliche Erlebnisse & Unterkünfte weltweit',
+    description: 'Wo die unberührten Tiefen des Küstees auf majestätische goldene Dünen und zeitlose Niltempel treffen. TALAGO organisiert erstklassige Yachtausflüge, private Inseltage, Wüstensafaris und historische Entdeckungen mit exzellenter Gastfreundschaft.',
     exploreButton: 'Erkunden Sie unsere Touren',
     activeExperiences: 'aktive Erlebnisse verfügbar',
     guestProofButton: 'Bewertungen ansehen',
@@ -176,7 +176,7 @@ export const de: typeof en = {
     exploreAllDestinations: 'Alle Reiseziele entdecken',
     viewAllDestinations: 'Ansicht aller Reiseziele',
     popularDestinations: 'Beliebte Reiseziele',
-    popularDestinationsSubtitle: 'Entdecken Sie Ägyptens schönste Regionen am Roten Meer, im Niltal und in den Oasen.',
+    popularDestinationsSubtitle: 'Entdecken Sie ausgewählte Reiseziele weltweit',
     noResultsFilterTitle: 'Keine Erlebnisse für diese Auswahl gefunden',
     noResultsFilterDesc: 'Wählen Sie Alle Reiseziele oder eine andere Kategorie.',
     browseAllTours: 'Gesamten Erlebniskatalog mit Filtern durchsuchen',
@@ -211,7 +211,7 @@ export const de: typeof en = {
   about: {
     badge: 'LUXUS-CHARTER & LAND-EXPEDITIONEN',
     title: 'Wir definieren erstklassige Rote-Meer- & Wüsten-Erkundungen',
-    intro: 'Gegründet mit einem einzigen Ziel: typische Touristen-Ausflüge durch maßgeschneiderte Erlebnisse auf Yacht-Niveau in ganz Ägypten zu ersetzen – vom Roten Meer bis zum Nil. TALAGO verbindet echtes Wüstenabenteuer, antike Kultur und exklusiven Meeresluxus.',
+    intro: 'Gegründet mit einem einzigen Ziel: typische Touristen-Ausflüge durch maßgeschneiderte Erlebnisse auf Yacht-Niveau in ganz weltweit zu ersetzen – vom Küste bis zum Nil. TALAGO verbindet echtes Wüstenabenteuer, antike Kultur und exklusiven Meeresluxus.',
     philosophy: {
       title: 'Unser Handwerk & unsere Philosophie',
       p1: 'Wir glauben, dass erstklassiger Service auf Antizipation beruht. Von maßgeschneiderten Snacks auf Quadsafaris bis hin zu warmen Handtüchern nach Meerestauchgängen sorgt TALAGO für absoluten Komfort bei jedem Schritt.',
@@ -227,7 +227,7 @@ export const de: typeof en = {
     trust: {
       title: 'Elite-Standards',
       captains: 'Zertifizierte Kapitäne',
-      captainsDesc: 'Lizenzierte Profis mit tiefem lokalen Wissen über die Riffe des Roten Meeres und private Inseln.',
+      captainsDesc: 'Lizenzierte Profis mit tiefem lokalen Wissen über die Riffe des Küstees und private Inseln.',
       hospitality: 'Privates Catering',
       hospitalityDesc: 'Frisch zubereitetes Mittagessen mit Meeresfrüchten und Oasen-Abendessen, serviert von engagierten Gastgebern.'
     }
@@ -335,7 +335,7 @@ export const de: typeof en = {
     namePlaceholder: 'Max Mustermann',
     badge: 'Bleiben Sie informiert',
     heading: 'Kein Abenteuer verpassen',
-    description: 'Abonnieren Sie exklusive Angebote, neue Erlebnisse und Reiseinspirationen vom Roten Meer.',
+    description: 'Abonnieren Sie exklusive Angebote, neue Erlebnisse und Reiseinspirationen vom Küste.',
     placeholder: 'ihre@email.de',
     subscribeButton: 'Abonnieren',
     successMessage: 'Sie haben abonniert! Bitte prüfen Sie Ihren Posteingang für die Willkommens-E-Mail.',
@@ -444,7 +444,7 @@ export const de: typeof en = {
   },
   destinationsPage: {
     title: 'Alle Reiseziele',
-    subtitle: 'Entdecken Sie unsere gesamte Kollektion handverlesener Reiseziele am Roten Meer und in der Wüste',
+    subtitle: 'Entdecken Sie unsere gesamte Kollektion handverlesener Reiseziele am Küste und in der Wüste',
     toursAvailable: 'Verfügbare Touren',
     noDestinations: 'Keine Reiseziele gefunden.',
     exploreButton: 'Reiseziele Entdecken',
@@ -634,8 +634,8 @@ export const de: typeof en = {
   },
   blog: {
     badge: 'Reiseführer',
-    title: 'Kuratierte Ägypten-Reiseführer',
-    description: 'Insidertipps für Tauchen im Roten Meer, Yachtcharters und Wüstensafaris.',
+    title: 'Kuratierte Reiseführer',
+    description: 'Insidertipps für Tauchen im Küste, Yachtcharters und Wüstensafaris.',
     searchPlaceholder: 'Artikel suchen...',
     allCategories: 'Alle',
     minRead: '{minutes} Min. Lesezeit',

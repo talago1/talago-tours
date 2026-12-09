@@ -249,7 +249,7 @@ export function getToursMetadata(lang: LanguageCode): Metadata {
     description: copy.description,
     alternates: {
       canonical: canonicalUrl,
-      languages: buildHreflangAlternates('/tours'),
+      languages: buildHreflangAlternates('/experiences'),
     },
     openGraph: {
       title: `${copy.title} | TALAGO`,
@@ -467,7 +467,7 @@ export function buildTourDetailSEO(params: {
   keywords?: string[];
 }): Metadata {
   const { title, description, slug, coverImage, destinationName, lang, price, currency = 'USD', keywords } = params;
-  const pageUrl = `${APP_BASE_URL}/tours/${slug}`;
+  const pageUrl = `${APP_BASE_URL}/experiences/${slug}`;
 
   const resolvedImage = coverImage || BRAND_OG_IMAGE;
   const absoluteImage = resolvedImage.startsWith('http')
@@ -490,7 +490,7 @@ export function buildTourDetailSEO(params: {
     keywords: keywords && keywords.length > 0 ? keywords : undefined,
     alternates: {
       canonical: pageUrl,
-      languages: buildHreflangAlternates(`/tours/${slug}`),
+      languages: buildHreflangAlternates(`/experiences/${slug}`),
     },
     openGraph: {
       title: formattedTitle,

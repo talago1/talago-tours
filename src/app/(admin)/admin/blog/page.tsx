@@ -30,7 +30,7 @@ export default function AdminBlogListPage() {
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [topic, setTopic] = useState('');
-  const [destinationName, setDestinationName] = useState('Egypt');
+  const [destinationName, setDestinationName] = useState('your destination');
   const [category, setCategory] = useState('Travel Guide');
   const [genError, setGenError] = useState<string | null>(null);
 
@@ -211,7 +211,7 @@ export default function AdminBlogListPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Top 10 Things to Do in Hurghada for First-Timers"
+                  placeholder="e.g. Top 10 Things to Do in Destination City for First-Timers"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#00E5FF]"
@@ -228,15 +228,15 @@ export default function AdminBlogListPage() {
                     onChange={(e) => setDestinationName(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
                   >
-                    <option value="Egypt">All Egypt</option>
-                    <option value="Hurghada">Hurghada</option>
-                    <option value="Sharm El Sheikh">Sharm El Sheikh</option>
-                    <option value="Cairo">Cairo</option>
-                    <option value="Luxor">Luxor</option>
-                    <option value="Marsa Alam">Marsa Alam</option>
+                    <option value="your destination">All your destination</option>
+                    <option value="Destination City">Destination City</option>
+                    <option value="Coastal City">Coastal City</option>
+                    <option value="Capital City">Capital City</option>
+                    <option value="Heritage City">Heritage City</option>
+                    <option value="Resort Coast">Resort Coast</option>
                     <option value="Aswan">Aswan</option>
                     <option value="Alexandria">Alexandria</option>
-                    <option value="El Gouna">El Gouna</option>
+                    <option value="Marina Town">Marina Town</option>
                   </select>
                 </div>
 

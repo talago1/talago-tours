@@ -80,51 +80,96 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
     }
   });
 
-  test('5B.4 Light Sign-up / Booking Draft: draft persists across auth redirect and return', async ({ page, request }) => {
+  test('5B.4 Light Sign-up / Booking Draft: draft persists across auth redirect and return', async ({ page }) => {
     test.setTimeout(120_000);
-    const toursRes = await request.get('/api/public/tours?limit=1');
-    const toursJson = await toursRes.json();
-    const firstTour = toursJson?.tours?.[0];
-    expect(firstTour?.id).toBeTruthy();
+    const tid = 'smoke-draft-listing';
 
-    await page.goto(`/tours/${firstTour.slug}`, { waitUntil: 'domcontentloaded' });
-    await page.evaluate((tid) => {
+    await page.goto('/experiences', { waitUntil: 'domcontentloaded' });
+    await page.evaluate((id) => {
       sessionStorage.setItem(
-        `talago_booking_draft_${tid}`,
+        `talago_booking_draft_${id}`,
         JSON.stringify({ departureDate: '2026-12-22', adultsCount: 3, childrenCount: 1 }),
       );
-    }, firstTour.id);
+    }, tid);
 
-    await page.goto(`/auth?next=${encodeURIComponent(`/tours/${firstTour.slug}`)}`, { waitUntil: 'domcontentloaded' });
-    await page.goto(`/tours/${firstTour.slug}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/auth?next=${encodeURIComponent('/experiences')}`, { waitUntil: 'domcontentloaded' });
+    await page.goto('/experiences', { waitUntil: 'domcontentloaded' });
 
-    const persisted = await page.evaluate((tid) => {
-      const raw = sessionStorage.getItem(`talago_booking_draft_${tid}`);
+    const persisted = await page.evaluate((id) => {
+      const raw = sessionStorage.getItem(`talago_booking_draft_${id}`);
       return raw ? JSON.parse(raw) : null;
-    }, firstTour.id);
+    }, tid);
     expect(persisted?.departureDate).toBe('2026-12-22');
     expect(persisted?.adultsCount).toBe(3);
   });
 
   test('5B.5 Pre-Booking Messaging: creates inquiry thread and reads back persisted message', async ({ request }) => {
-    const toursRes = await request.get('/api/public/tours?limit=1');
-    const toursJson = await toursRes.json();
-    const firstTour = toursJson?.tours?.[0];
-    expect(firstTour?.id).toBeTruthy();
-
-    const uniqueMsg = `Smoke inquiry ${Date.now()}: pickup available?`;
-    const postRes = await request.post('/api/public/inquiries/thread', {
-      data: { tourId: firstTour.id, travelerName: 'Smoke Tester', message: uniqueMsg },
+    const slug = `smoke-dest-${Date.now()}`;
+    const destRes = await request.post('/api/admin/destinations', {
+      headers: adminHeaders,
+      data: { name: 'Smoke Harbor', slug, countryCode: 'US', isVisible: false },
     });
-    expect(postRes.status()).toBe(201);
-    const postJson = await postRes.json();
-    expect(postJson.thread?.id).toBeTruthy();
-    expect(postJson.thread.messages.some((m: { body: string }) => m.body === uniqueMsg)).toBe(true);
+    expect(destRes.status()).toBeLessThan(300);
+    const destJson = await destRes.json();
+    const destinationId = destJson.destination?.id || destJson.id;
 
-    const getRes = await request.get(`/api/public/inquiries/thread?threadId=${postJson.thread.id}`);
-    expect(getRes.status()).toBe(200);
-    const getJson = await getRes.json();
-    expect(getJson.thread.messages.some((m: { body: string }) => m.body === uniqueMsg)).toBe(true);
+    let zoneId: string | undefined;
+    let tourId: string | undefined;
+    try {
+      const zoneRes = await request.post('/api/admin/zones', {
+        headers: adminHeaders,
+        data: { name: 'Smoke Zone', destinationId, transferFee: 0, isActive: false },
+      });
+      expect(zoneRes.status()).toBeLessThan(300);
+      const zoneJson = await zoneRes.json();
+      zoneId = zoneJson.zone?.id || zoneJson.id;
+      expect(zoneId).toBeTruthy();
+
+      const tourRes = await request.post('/api/admin/tours/create', {
+        headers: adminHeaders,
+        data: {
+          slug: `smoke-exp-${Date.now()}`,
+          destinationId,
+          zoneId,
+          vertical: 'EXPERIENCE',
+          type: 'SHARED',
+          status: 'DRAFT',
+          basePriceUSD: 50,
+          adultPrice: 50,
+          durationHours: 2,
+          maxCapacity: 10,
+          translations: { en: { title: 'Smoke Inquiry Experience', description: 'Smoke test listing' } },
+        },
+      });
+      expect(tourRes.status()).toBeLessThan(300);
+      const tourJson = await tourRes.json();
+      tourId = tourJson.tour?.id || tourJson.id;
+      expect(tourId).toBeTruthy();
+
+      const uniqueMsg = `Smoke inquiry ${Date.now()}: pickup available?`;
+      const postRes = await request.post('/api/public/inquiries/thread', {
+        data: { tourId, travelerName: 'Smoke Tester', message: uniqueMsg },
+      });
+      expect(postRes.status()).toBe(201);
+      const postJson = await postRes.json();
+      expect(postJson.thread?.id).toBeTruthy();
+      expect(postJson.thread.messages.some((m: { body: string }) => m.body === uniqueMsg)).toBe(true);
+
+      const getRes = await request.get(`/api/public/inquiries/thread?threadId=${postJson.thread.id}`);
+      expect(getRes.status()).toBe(200);
+      const getJson = await getRes.json();
+      expect(getJson.thread.messages.some((m: { body: string }) => m.body === uniqueMsg)).toBe(true);
+    } finally {
+      if (tourId) {
+        await request.delete(`/api/admin/tours/${tourId}`, { headers: adminHeaders }).catch(() => {});
+      }
+      if (zoneId) {
+        await request.delete(`/api/admin/zones?id=${zoneId}`, { headers: adminHeaders }).catch(() => {});
+      }
+      if (destinationId) {
+        await request.delete(`/api/admin/destinations?id=${destinationId}`, { headers: adminHeaders }).catch(() => {});
+      }
+    }
   });
 
   test('5B.6 Notification System: templates & logs endpoints return structured records when authorized', async ({ request }) => {
@@ -219,8 +264,9 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
 
     const travelerRoutes: { path: string; keySelector: string }[] = [
       { path: '/', keySelector: 'h1, main' },
-      { path: '/tours', keySelector: 'h1, main' },
-      ...(firstTour?.slug ? [{ path: `/tours/${firstTour.slug}`, keySelector: 'h1, main' }] : []),
+      { path: '/experiences', keySelector: 'h1, h3, main' },
+      { path: '/stays', keySelector: 'h1, h3, main' },
+      ...(firstTour?.slug ? [{ path: `/experiences/${firstTour.slug}`, keySelector: 'h1, main' }] : []),
       { path: '/destinations', keySelector: 'h1, main' },
       { path: '/wishlist', keySelector: 'h1, main' },
       { path: '/blog', keySelector: 'h1, main' },
@@ -261,6 +307,15 @@ test.describe('Protected Features Smoke Suite (Phase 0)', () => {
       await expect(page.locator(route.keySelector).first(), `Key element on ${route.path}`).toBeVisible({ timeout: 15000 });
       const bodyText = await page.locator('body').innerText();
       expect(bodyText, `Error page text on ${route.path}`).not.toMatch(/Application error|This page could not be found/i);
+
+      if (route.path === '/') {
+        await page.locator('header').first().screenshot({ path: 'docs/design-system/reference/s1-header.png' });
+        await page.locator('footer').first().screenshot({ path: 'docs/design-system/reference/s1-footer.png' });
+      } else if (route.path === '/experiences') {
+        await page.screenshot({ path: 'docs/design-system/reference/s1-experiences-empty.png', fullPage: true });
+      } else if (route.path === '/stays') {
+        await page.screenshot({ path: 'docs/design-system/reference/s1-stays-empty.png', fullPage: true });
+      }
     }
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toEqual([]);

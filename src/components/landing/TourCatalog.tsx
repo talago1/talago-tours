@@ -69,7 +69,7 @@ export default function TourCatalog({ tours, totalActiveCount }: TourCatalogProp
     if (destination) params.set('destination', destination);
     if (type) params.set('type', type);
     const suffix = params.toString();
-    return suffix ? `/tours?${suffix}` : '/tours';
+    return suffix ? `/experiences?${suffix}` : '/experiences';
   }, [destination, query, type]);
 
   const displayedTours = filteredTours.slice(0, visibleCount);

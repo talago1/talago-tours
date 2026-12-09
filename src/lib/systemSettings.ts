@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS = {
     conciergePickDescription: 'Champagne breakfast, reef snorkel guide, and flexible return timing.',
     conciergePickBadge: 'CONCIERGE PICK',
     conciergePickPrice: 'VIP All-Inclusive',
-    conciergePickLink: '/tours',
+    conciergePickLink: '/experiences',
     showConciergePick: true,
 
     heroBadge: '',
@@ -75,7 +75,7 @@ export const DEFAULT_SETTINGS = {
     showHeroSearch: true,
 
     heroPrimaryBtnText: '',
-    heroPrimaryBtnLink: '/tours',
+    heroPrimaryBtnLink: '/experiences',
     showPrimaryBtn: true,
     heroSecondaryBtnText: '',
     heroSecondaryBtnLink: '/#verified-reviews',

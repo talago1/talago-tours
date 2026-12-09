@@ -90,7 +90,7 @@ export default function CompanyLegalProfileDashboard() {
     const newLic: LicenseRecord = {
       id: `lic-${Date.now()}`,
       licenseNumber: '',
-      licensingAuthority: 'Ministry of Tourism and Antiquities (Egypt)',
+      licensingAuthority: 'Ministry of Tourism and Antiquities (your destination)',
       licenseType: 'Tourism Operations / Marketplace Agency',
       issueDate: '',
       expiryDate: '',
@@ -140,7 +140,7 @@ export default function CompanyLegalProfileDashboard() {
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-400">
-              Manage official corporate identity, Egyptian commercial register numbers, tourism licenses, and business operating models securely.
+              Manage official corporate identity, local commercial register numbers, tourism licenses, and business operating models securely.
             </p>
           </div>
 
@@ -235,7 +235,7 @@ export default function CompanyLegalProfileDashboard() {
             <div>
               <h3 className="text-base font-bold text-white">Official Registered Identity</h3>
               <p className="text-xs text-slate-400">
-                Information as registered with the Egyptian Ministry of Investment / General Authority for Investment (GAFI) or Commercial Registry.
+                Information as registered with the local Ministry of Investment / General Authority for Investment (GAFI) or Commercial Registry.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -375,12 +375,12 @@ export default function CompanyLegalProfileDashboard() {
                 placeholder="e.g. 123-456-789"
                 className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none font-mono"
               />
-              <p className="text-[11px] text-slate-500 mt-1">9-digit Egyptian Unified Tax Identification Number.</p>
+              <p className="text-[11px] text-slate-500 mt-1">9-digit local Unified Tax Identification Number.</p>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Egyptian VAT Registration (Optional)
+                Tax / VAT Registration (Optional)
               </label>
               <input
                 type="text"
@@ -409,7 +409,7 @@ export default function CompanyLegalProfileDashboard() {
                     identity: { ...prev.identity, registeredJurisdiction: e.target.value },
                   }))
                 }
-                placeholder="Red Sea Governorate, Arab Republic of Egypt"
+                placeholder="Coastal Region, Arab Republic of your destination"
                 className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none"
               />
             </div>
@@ -424,7 +424,7 @@ export default function CompanyLegalProfileDashboard() {
             <div>
               <h3 className="text-base font-bold text-white">Tourism Licenses & Ministry Authorizations</h3>
               <p className="text-xs text-slate-400">
-                Official permits issued by the Egyptian Ministry of Tourism and Antiquities or relevant authorities.
+                Official permits issued by the local Ministry of Tourism and Antiquities or relevant authorities.
               </p>
             </div>
             <button
@@ -534,7 +534,7 @@ export default function CompanyLegalProfileDashboard() {
           <div>
             <h3 className="text-base font-bold text-white">Registered Address & Official Contacts</h3>
             <p className="text-xs text-slate-400">
-              Designated physical headquarters in Egypt and official channels for customer care, legal notice, and regulatory correspondence.
+              Designated physical headquarters in your destination and official channels for customer care, legal notice, and regulatory correspondence.
             </p>
           </div>
 
@@ -582,7 +582,7 @@ export default function CompanyLegalProfileDashboard() {
                     address: { ...prev.address, city: e.target.value },
                   }))
                 }
-                placeholder="Hurghada"
+                placeholder="Destination City"
                 className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none"
               />
             </div>
@@ -598,7 +598,7 @@ export default function CompanyLegalProfileDashboard() {
                     address: { ...prev.address, governorate: e.target.value },
                   }))
                 }
-                placeholder="Red Sea Governorate"
+                placeholder="Coastal Region"
                 className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none"
               />
             </div>
@@ -803,7 +803,7 @@ export default function CompanyLegalProfileDashboard() {
                 className="rounded border-white/20 bg-white/5 text-[#00E5FF]"
               />
               <div>
-                <p className="text-xs font-bold text-white">Disclose Egyptian Tax Card Number on Legal Pages</p>
+                <p className="text-xs font-bold text-white">Disclose local Tax Card Number on Legal Pages</p>
                 <p className="text-[11px] text-slate-400">Renders the official tax registration ID in compliance sections of Payments & Pricing and Terms.</p>
               </div>
             </label>
@@ -822,7 +822,7 @@ export default function CompanyLegalProfileDashboard() {
               />
               <div>
                 <p className="text-xs font-bold text-white">Display Full Registered Street Address in Website Footer</p>
-                <p className="text-[11px] text-slate-400">Shows the complete building/street address alongside Hurghada, Egypt in the customer footer.</p>
+                <p className="text-[11px] text-slate-400">Shows the complete building/street address alongside Destination City, your destination in the customer footer.</p>
               </div>
             </label>
 
@@ -840,7 +840,7 @@ export default function CompanyLegalProfileDashboard() {
               />
               <div>
                 <p className="text-xs font-bold text-white">Display Marketplace Intermediary Notice in Checkout & Terms</p>
-                <p className="text-[11px] text-slate-400">Provides clear customer assurance that tours are conducted by licensed, vetted Egyptian operators.</p>
+                <p className="text-[11px] text-slate-400">Provides clear customer assurance that tours are conducted by licensed, vetted local operators.</p>
               </div>
             </label>
           </div>

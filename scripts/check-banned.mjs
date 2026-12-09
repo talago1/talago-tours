@@ -20,7 +20,7 @@ const ALLOWED_STORAGE_FILES = new Set([
   'src/context/LanguageContext.tsx', // UI locale preference
   'src/context/WishlistContext.tsx', // UI wishlist preference
   'src/components/layout/CustomerNotificationCenter.tsx', // UI notification read state
-  'src/app/(public)/tours/[slug]/TourDetailsClient.tsx', // UI helpful-review toggle
+  'src/components/catalog/TourDetailsClient.tsx', // UI helpful-review toggle
   'e2e/protected-features-smoke.spec.ts', // Smoke test asserting bookingDraftStorage sessionStorage
 ]);
 
@@ -75,6 +75,12 @@ const REGEX_RULES = [
     regex: /(:\s*any\b|\bas\s+any\b|<any>)(?!.*\/\/)/,
     onlyIn: ['src/modules', 'src/ui', 'e2e'],
   },
+  {
+    name: 'Hardcoded country/city/region name in UI/locales (AGENTS.md §2)',
+    regex: /\b(Egypt|Egyptian|Hurghada|Cairo|Red Sea|Sharm El Sheikh|Sharm|Luxor|Marsa Alam|El Gouna|Makadi|Soma Bay)\b/i,
+    onlyIn: ['src/locales', 'src/components', 'src/app'],
+    excludeFiles: ['src/components/checkout/CountryCodeSelector.tsx'],
+  },
 ];
 
 function isExcluded(relPath) {
@@ -106,6 +112,9 @@ for (const dir of SCAN_DIRS) {
     const lines = content.split(/\r?\n/);
 
     for (const rule of REGEX_RULES) {
+      if (rule.excludeFiles && rule.excludeFiles.includes(unixRel)) {
+        continue;
+      }
       if (rule.onlyIn && !rule.onlyIn.some((prefix) => unixRel.startsWith(prefix + '/'))) {
         continue;
       }

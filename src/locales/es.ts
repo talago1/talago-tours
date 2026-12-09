@@ -36,16 +36,16 @@ export const es: typeof en = {
       historical: 'Maravillas históricas y culturales',
     },
 
-    badge: 'Tours de lujo en Egipto, Mar Rojo y expediciones al Nilo',
+    badge: 'Experiencias y alojamientos seleccionados en todo el mundo',
     tagline: 'No es un tour. Es un recuerdo.',
-    title: 'Descubra las extraordinarias maravillas y los paraísos ocultos de Egipto',
-    description: 'Donde las profundidades cristalinas del Mar Rojo se encuentran con majestuosas dunas doradas y templos milenarios a orillas del Nilo. TALAGO organiza excursiones en yates de lujo, escapadas a islas privadas, safaris en el desierto y descubrimientos culturales con hospitalidad de élite.',
+    title: 'Descubra experiencias y alojamientos únicos en todo el mundo',
+    description: 'Donde las profundidades cristalinas en destinos costeros se encuentran con majestuosas dunas doradas y templos milenarios a orillas del Nilo. TALAGO organiza excursiones en yates de lujo, escapadas a islas privadas, safaris en el desierto y descubrimientos culturales con hospitalidad de élite.',
     exploreButton: 'Explorar Tours Exclusivos',
     activeExperiences: 'experiencias activas disponibles',
     guestProofButton: 'Opiniones de Huéspedes',
     metrics: {
       ratingValue: 'Desde 2016',
-      ratingLabel: 'Operador local Mar Rojo',
+      ratingLabel: 'Operadores locales verificados',
       bookingsValue: '100%',
       bookingsLabel: 'Precios directos de operador',
       conciergeValue: '24/7',
@@ -176,7 +176,7 @@ export const es: typeof en = {
     exploreAllDestinations: 'Explorar todos los destinos',
     viewAllDestinations: 'Ver todos los destinos',
     popularDestinations: 'Destinos Populares',
-    popularDestinationsSubtitle: 'Descubra las regiones más emblemáticas de Egipto a través del Mar Rojo, el Valle del Nilo y los oasis del desierto.',
+    popularDestinationsSubtitle: 'Descubra las regiones más emblemáticas del mundo a través en destinos costeros, el Valle del Nilo y los oasis del desierto.',
     noResultsFilterTitle: 'No hay experiencias para esta selección',
     noResultsFilterDesc: 'Prueba a seleccionar Todos los destinos u otra categoría.',
     browseAllTours: 'Ver el directorio completo de experiencias y filtros',
@@ -210,8 +210,8 @@ export const es: typeof en = {
   },
   about: {
     badge: 'CHÁRTER DE LUJO Y EXPEDICIONES TERRESTRES',
-    title: 'Definimos la excelencia en la exploración del mar Rojo y el desierto',
-    intro: 'Fundada con una única obsesión: sustituir las excursiones turísticas habituales por experiencias a medida de nivel yate en todo Egipto — desde el Mar Rojo hasta el Nilo. TALAGO une la aventura del desierto, la cultura milenaria y el lujo marino de élite.',
+    title: 'Definimos la excelencia en la exploración del en destinos costeros y el desierto',
+    intro: 'Fundada con una única obsesión: sustituir las excursiones turísticas habituales por experiencias a medida de nivel yate en todo del mundo — desde el en destinos costeros hasta el Nilo. TALAGO une la aventura del desierto, la cultura milenaria y el lujo marino de élite.',
     philosophy: {
       title: 'Nuestra artesanía y filosofía',
       p1: 'Creemos que el servicio premium consiste en anticipar los deseos. Desde aperitivos personalizados durante los safaris en quad hasta toallas calientes después del buceo, TALAGO garantiza el máximo confort en todo momento.',
@@ -227,7 +227,7 @@ export const es: typeof en = {
     trust: {
       title: 'Normas de Élite',
       captains: 'Capitanes Certificados',
-      captainsDesc: 'Profesionales calificados con un profundo conocimiento de los arrecifes del mar Rojo y las islas privadas.',
+      captainsDesc: 'Profesionales calificados con un profundo conocimiento de los arrecifes del en destinos costeros y las islas privadas.',
       hospitality: 'Catering Privado',
       hospitalityDesc: 'Almuerzos de marisco fresco preparados al momento y cenas en oasis servidos por anfitriones dedicados.'
     }
@@ -335,7 +335,7 @@ export const es: typeof en = {
     namePlaceholder: 'Juan Pérez',
     badge: 'Manténgase informado',
     heading: 'No pierda ninguna aventura',
-    description: 'Suscríbase para recibir ofertas exclusivas y noticias del Mar Rojo.',
+    description: 'Suscríbase para recibir ofertas exclusivas y noticias en destinos costeros.',
     placeholder: 'su@email.es',
     subscribeButton: 'Suscribirse',
     successMessage: '¡Suscrito! Revise su bandeja de entrada para el correo de bienvenida.',
@@ -444,7 +444,7 @@ export const es: typeof en = {
   },
   destinationsPage: {
     title: 'Todos los destinos',
-    subtitle: 'Explora nuestra colección completa de destinos en el Mar Rojo y el desierto',
+    subtitle: 'Explora nuestra colección completa de destinos en destinos costeros y el desierto',
     toursAvailable: 'Tours disponibles',
     noDestinations: 'No se encontraron destinos.',
     exploreButton: 'Explorar destinos',
@@ -634,8 +634,8 @@ export const es: typeof en = {
   },
   blog: {
     badge: 'Guías editoriales',
-    title: 'Guías de viaje a Egipto seleccionados',
-    description: 'Consejos de expertos sobre buceo en el Mar Rojo, charters de yates y safaris en el desierto.',
+    title: 'Guías de viaje seleccionadas',
+    description: 'Consejos de expertos sobre buceo en destinos costeros, charters de yates y safaris en el desierto.',
     searchPlaceholder: 'Buscar artículos...',
     allCategories: 'Todas',
     minRead: '{minutes} min de lectura',

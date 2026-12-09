@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
         </div>
       </div>
       <p style="text-align:center;margin:0 0 24px;">
-        <a href="${SITE_URL}/tours?promo=${encodeURIComponent(promoCode)}"
+        <a href="${SITE_URL}/experiences?promo=${encodeURIComponent(promoCode)}"
            style="display:inline-block;padding:14px 32px;background:#f59e0b;color:#070F1E;text-decoration:none;border-radius:12px;font-weight:900;font-size:15px;letter-spacing:0.05em;">
           Browse Tours &amp; Apply Code →
         </a>

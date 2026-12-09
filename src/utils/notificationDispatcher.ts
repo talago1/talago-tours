@@ -449,7 +449,7 @@ export async function dispatchAbandonedCheckoutReminder(
     const tourTitle = tourTranslations?.en?.title || tour?.slug || 'Talago Experience';
     const tourSlug = tour?.slug || entry.tourId;
     const checkoutUrl = `${baseUrl}/checkout/${tour?.id || entry.tourId}`;
-    const tourUrl = `${baseUrl}/tours/${tourSlug}`;
+    const tourUrl = `${baseUrl}/experiences/${tourSlug}`;
     const message = `Hey ${entry.name}! 👋
 
 We noticed you started booking ${tourTitle} but didn't get to finish.

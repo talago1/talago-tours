@@ -728,7 +728,7 @@ export default function DirectBookingDetailsModal({
                         type="text"
                         value={hotelName}
                         onChange={(e) => setHotelName(e.target.value)}
-                        placeholder="e.g. Hilton Hurghada Plaza"
+                        placeholder="e.g. Hilton Destination City Plaza"
                         className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
                       />
                       {errors.hotelName && (

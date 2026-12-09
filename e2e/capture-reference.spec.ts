@@ -15,7 +15,7 @@ test('capture reference traveler screenshots into docs/design-system/reference/'
   await page.screenshot({ path: path.join(REF_DIR, 'home.png'), fullPage: false });
 
   // 2. Search / Catalog
-  await page.goto('/tours', { waitUntil: 'domcontentloaded' });
+  await page.goto('/experiences', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(REF_DIR, 'search.png'), fullPage: false });
 
@@ -25,7 +25,7 @@ test('capture reference traveler screenshots into docs/design-system/reference/'
   const firstTour = Array.isArray(toursJson?.tours) ? toursJson.tours[0] : null;
 
   if (firstTour?.slug) {
-    await page.goto(`/tours/${firstTour.slug}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`/experiences/${firstTour.slug}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(REF_DIR, 'listing.png'), fullPage: false });
   }
@@ -50,7 +50,7 @@ test('capture reference traveler screenshots into docs/design-system/reference/'
       }),
     });
   });
-  await page.goto('/tours/checkout/success?token=ref-preview-token', { waitUntil: 'domcontentloaded' });
+  await page.goto('/checkout/success?token=ref-preview-token', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: path.join(REF_DIR, 'confirmation.png'), fullPage: false });
 

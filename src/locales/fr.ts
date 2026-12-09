@@ -36,16 +36,16 @@ export const fr: typeof en = {
       historical: 'Merveilles historiques & culturelles',
     },
 
-    badge: 'Voyages d\'exception en Égypte, mer Rouge & expéditions sur le Nil',
+    badge: 'Expériences et hébergements sélectionnés dans le monde',
     tagline: 'Pas un circuit. Un souvenir.',
-    title: 'Découvrez les merveilles extraordinaires et les paradis cachés d\'Égypte',
-    description: 'Là où les profondeurs cristallines de la mer Rouge rencontrent les majestueuses dunes dorées et les temples légendaires du Nil. TALAGO organise des journées en yacht de luxe, des escapades sur des îles privées, des safaris dans le désert et des découvertes culturelles avec une hospitalité d\'élite.',
+    title: 'Découvrez les merveilles extraordinaires et les paradis cachés d\'du monde',
+    description: 'Là où les profondeurs cristallines de la littoral rencontrent les majestueuses dunes dorées et les temples légendaires du Nil. TALAGO organise des journées en yacht de luxe, des escapades sur des îles privées, des safaris dans le désert et des découvertes culturelles avec une hospitalité d\'élite.',
     exploreButton: 'Découvrir nos excursions',
     activeExperiences: 'expériences actives disponibles',
     guestProofButton: 'Avis des clients',
     metrics: {
       ratingValue: 'Depuis 2016',
-      ratingLabel: 'Opérateur local Mer Rouge',
+      ratingLabel: 'Opérateurs locaux vérifiés',
       bookingsValue: '100%',
       bookingsLabel: 'Tarifs directs sans intermédiaire',
       conciergeValue: '24/7',
@@ -176,7 +176,7 @@ export const fr: typeof en = {
     exploreAllDestinations: 'Explorer toutes les destinations',
     viewAllDestinations: 'Voir toutes les destinations',
     popularDestinations: 'Destinations Populaires',
-    popularDestinationsSubtitle: 'Explorez les régions emblématiques d’Égypte entre la mer Rouge, la vallée du Nil et les oasis du désert.',
+    popularDestinationsSubtitle: 'Explorez les régions emblématiques du monde entre la littoral, la vallée du Nil et les oasis du désert.',
     noResultsFilterTitle: 'Aucune expérience pour cette sélection',
     noResultsFilterDesc: 'Essayez Toutes les destinations ou une autre catégorie.',
     browseAllTours: 'Parcourir le répertoire complet et les filtres',
@@ -211,7 +211,7 @@ export const fr: typeof en = {
   about: {
     badge: 'CHARTERS DE LUXE & EXPÉDITIONS TERRESTRES',
     title: 'Nous définissons l\'excellence de l\'exploration marine et désertique',
-    intro: 'Fondé avec une seule obsession : remplacer les excursions touristiques classiques par des expériences sur mesure de niveau yacht à travers l\'Égypte — de la mer Rouge au Nil. TALAGO allie aventure désertique, culture antique et loisirs marins d\'élite.',
+    intro: 'Fondé avec une seule obsession : remplacer les excursions touristiques classiques par des expériences sur mesure de niveau yacht à travers l\'du monde — de la littoral au Nil. TALAGO allie aventure désertique, culture antique et loisirs marins d\'élite.',
     philosophy: {
       title: 'Notre savoir-faire & philosophie',
       p1: 'Nous pensons que le service premium réside dans l\'anticipation. Des collations sur mesure pendant les safaris en quad aux serviettes chaudes après les plongées, TALAGO garantit un confort absolu à chaque étape.',
@@ -227,7 +227,7 @@ export const fr: typeof en = {
     trust: {
       title: 'Normes d\'élite',
       captains: 'Capitaines certifiés',
-      captainsDesc: 'Professionnels brevetés ayant une connaissance approfondie des récifs de la mer Rouge et des îles privées.',
+      captainsDesc: 'Professionnels brevetés ayant une connaissance approfondie des récifs de la littoral et des îles privées.',
       hospitality: 'Restauration privée',
       hospitalityDesc: 'Déjeuners de fruits de mer frais et dîners d\'oasis préparés et servis par nos hôtes dévoués.'
     }
@@ -335,7 +335,7 @@ export const fr: typeof en = {
     namePlaceholder: 'Jean Dupont',
     badge: 'Restez informé',
     heading: 'Ne manquez aucune aventure',
-    description: 'Abonnez-vous pour des offres exclusives et des inspirations de voyage depuis la mer Rouge.',
+    description: 'Abonnez-vous pour des offres exclusives et des inspirations de voyage depuis la littoral.',
     placeholder: 'votre@email.fr',
     subscribeButton: "S'abonner",
     successMessage: 'Abonné ! Vérifiez votre boîte de réception pour le mail de bienvenue.',
@@ -444,7 +444,7 @@ export const fr: typeof en = {
   },
   destinationsPage: {
     title: 'Toutes les destinations',
-    subtitle: 'Explorez notre collection complète de destinations sur la mer Rouge et dans le désert',
+    subtitle: 'Explorez notre collection complète de destinations sur la littoral et dans le désert',
     toursAvailable: 'Tours disponibles',
     noDestinations: 'Aucune destination trouvée.',
     exploreButton: 'Explorer les destinations',

@@ -1354,7 +1354,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                             type="text"
                             value={data.verticalSpecs?.routeFrom || ''}
                             onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeFrom: e.target.value } })}
-                            placeholder="e.g. Hurghada Airport (HRG)"
+                            placeholder="e.g. International Airport (HRG)"
                             className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
                           />
                         </div>
@@ -1364,7 +1364,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                             type="text"
                             value={data.verticalSpecs?.routeTo || ''}
                             onChange={(e) => updateData({ verticalSpecs: { ...(data.verticalSpecs || {}), routeTo: e.target.value } })}
-                            placeholder="e.g. El Gouna / Makadi Bay"
+                            placeholder="e.g. Marina Town / Bay Area Bay"
                             className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white outline-none focus:border-[#00E5FF]"
                           />
                         </div>
@@ -1638,7 +1638,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       type="text"
                       value={data.region || ''}
                       onChange={(e) => updateData({ region: e.target.value })}
-                      placeholder="Red Sea, Lazio, Île-de-France..."
+                      placeholder="coastal, Lazio, Île-de-France..."
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                     />
                   </div>
@@ -1649,9 +1649,9 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     </label>
                     <input
                       type="text"
-                      value={data.timezone || 'Africa/Cairo'}
+                      value={data.timezone || 'Africa/Capital City'}
                       onChange={(e) => updateData({ timezone: e.target.value })}
-                      placeholder="Africa/Cairo, Europe/Rome, Asia/Dubai..."
+                      placeholder="Africa/Capital City, Europe/Rome, Asia/Dubai..."
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white font-mono focus:border-[#00E5FF] outline-none"
                     />
                   </div>
@@ -1979,7 +1979,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       type="text"
                       value={data.operatorName || ''}
                       onChange={(e) => updateData({ operatorName: e.target.value })}
-                      placeholder="e.g. Red Sea Marine Excursions Co."
+                      placeholder="e.g. coastal Marine Excursions Co."
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                     />
                   </div>
@@ -2019,7 +2019,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     rows={4}
                     value={data.internalNotes || ''}
                     onChange={(e) => updateData({ internalNotes: e.target.value })}
-                    placeholder="Boat berth #14 at Hurghada New Marina. Captain Hassan (+20101...). Lead divemaster must confirm equipment inventory 30 min before departure."
+                    placeholder="Boat berth #14 at Destination City New Marina. Captain Hassan (+20101...). Lead divemaster must confirm equipment inventory 30 min before departure."
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                 </div>
@@ -2552,7 +2552,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                         </span>
                       </h4>
                       <p className="text-xs text-slate-400 mt-1">
-                        Configure specific pickup locations and their transfer prices for this tour (e.g. Makadi Bay $15, El Gouna $20, Hurghada Center $0/Free). Overrides default destination zone fees.
+                        Configure specific pickup locations and their transfer prices for this tour (e.g. Bay Area Bay $15, Marina Town $20, Destination City Center $0/Free). Overrides default destination zone fees.
                       </p>
                     </div>
                     <button
@@ -2602,7 +2602,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                                 updated[index] = { ...updated[index], name: e.target.value };
                                 updateData({ pickupAreas: updated });
                               }}
-                              placeholder="e.g. Makadi Bay, El Gouna, Sahl Hasheesh"
+                              placeholder="e.g. Bay Area Bay, Marina Town, Sahl Hasheesh"
                               className="w-full rounded-lg border border-white/10 bg-[#060D1A] px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-[#00E5FF] outline-none"
                             />
                           </div>
@@ -2680,7 +2680,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       type="text"
                       value={data.meetingPointName || ''}
                       onChange={(e) => updateData({ meetingPointName: e.target.value })}
-                      placeholder="e.g. Hurghada Marina Gate 2"
+                      placeholder="e.g. Main Marina Gate 2"
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none placeholder:text-slate-600"
                     />
                   </div>
@@ -2692,7 +2692,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                       type="text"
                       value={data.meetingPointAddress || ''}
                       onChange={(e) => updateData({ meetingPointAddress: e.target.value })}
-                      placeholder="e.g. Marina Boulevard, Hurghada, Egypt"
+                      placeholder="e.g. Marina Boulevard, Destination City, your destination"
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none placeholder:text-slate-600"
                     />
                   </div>
@@ -3696,7 +3696,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     type="text"
                     value={currentLocale.seoTitle || ''}
                     onChange={(e) => updateLocalized({ seoTitle: e.target.value })}
-                    placeholder="Dolphin House Snorkeling Tour from Hurghada | Talago"
+                    placeholder="Dolphin House Snorkeling Tour from Destination City | Talago"
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-500">Recommended length: 50-60 characters</p>
@@ -3710,7 +3710,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     rows={3}
                     value={currentLocale.seoDescription || ''}
                     onChange={(e) => updateLocalized({ seoDescription: e.target.value })}
-                    placeholder="Swim with wild dolphins in the Red Sea. Enjoy guided coral reef snorkeling, fresh seafood lunch, and hotel transfers. Book online with Talago."
+                    placeholder="Swim with wild dolphins in the coastal. Enjoy guided coral reef snorkeling, fresh seafood lunch, and hotel transfers. Book online with Talago."
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                   <p className="mt-1 text-[11px] text-slate-500">Recommended length: 140-160 characters</p>
@@ -3728,7 +3728,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                         keywords: e.target.value.split(',').map((k) => k.trim()).filter(Boolean),
                       })
                     }
-                    placeholder="dolphin house, hurghada snorkeling, red sea safari, boat trip"
+                    placeholder="dolphin house, Destination City snorkeling, coastal safari, boat trip"
                     className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                   />
                 </div>
@@ -4114,13 +4114,13 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             {!importPreview && (
               <details className="mb-4 rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
                 <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-[#00E5FF] hover:text-white transition">📋 See example template format</summary>
-                <pre className="px-4 pb-4 text-[10px] text-slate-400 leading-relaxed whitespace-pre-wrap font-mono select-all">{`TITLE: Red Sea Snorkeling & Boat Adventure
-DESTINATION: Hurghada
+                <pre className="px-4 pb-4 text-[10px] text-slate-400 leading-relaxed whitespace-pre-wrap font-mono select-all">{`TITLE: coastal Snorkeling & Boat Adventure
+DESTINATION: Destination City
 CATEGORY: SNORKELING
 DURATION: 6
 PRICE: 45
 DESCRIPTION:
-Discover the vibrant coral reefs of the Red Sea on this full-day snorkeling and boat trip departing from Hurghada Marina. Suitable for all levels.
+Discover the vibrant coral reefs of the coastal on this full-day snorkeling and boat trip departing from Main Marina. Suitable for all levels.
 
 HIGHLIGHTS:
 - Swim with colorful reef fish at two prime snorkel spots
@@ -4129,7 +4129,7 @@ HIGHLIGHTS:
 - Professional bilingual guide (EN/DE)
 
 INCLUSIONS:
-- Hotel pickup and drop-off from Hurghada
+- Hotel pickup and drop-off from Destination City
 - Snorkeling equipment (mask, fins, vest)
 - Light lunch and soft drinks
 - Entry fees and marine park permit
@@ -4140,8 +4140,8 @@ EXCLUSIONS:
 - Tips (optional)
 
 ITINERARY:
-08:00 - Hotel pickup across Hurghada
-09:00 - Board boat at Hurghada Marina, safety briefing
+08:00 - Hotel pickup across Destination City
+09:00 - Board boat at Main Marina, safety briefing
 10:00 - First snorkeling spot: Giftun Island reef
 12:30 - Lunch on board
 13:30 - Second snorkeling spot: Orange Bay lagoon

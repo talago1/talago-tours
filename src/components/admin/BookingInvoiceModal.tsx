@@ -139,7 +139,7 @@ export default function BookingInvoiceModal({
                 <span className="text-xs uppercase tracking-widest text-slate-400 print:text-gray-500">Luxury Tours & Safaris</span>
               </div>
               <p className="mt-1 text-xs text-slate-400 print:text-gray-600">
-                Red Sea Governorate, Egypt | concierge@talago-tours.com
+                Global Operations Center | concierge@talago-tours.com
               </p>
               {filterLabel && (
                 <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#00E5FF]/20 bg-[#00E5FF]/5 px-2.5 py-1 text-[11px] font-semibold text-[#00E5FF] print:border-gray-300 print:bg-gray-100 print:text-gray-700">

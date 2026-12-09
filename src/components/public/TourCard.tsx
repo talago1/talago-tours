@@ -38,7 +38,7 @@ export default function TourCard({ tour, priority }: TourCardProps) {
 
   return (
     <article className="group overflow-hidden rounded-2xl sm:rounded-[2rem] border border-white/10 bg-white/[0.04] shadow-xl shadow-black/20 transition-all duration-300 ease-in-out hover:-translate-y-1 sm:hover:-translate-y-2 hover:border-[#06B6D4]/35 hover:shadow-[#06B6D4]/10">
-      <Link href={`/tours/${tour.slug}`} className="flex flex-row sm:flex-col h-full justify-between">
+      <Link href={`/experiences/${tour.slug}`} className="flex flex-row sm:flex-col h-full justify-between">
         <div className="relative w-32 min-w-[128px] max-w-[136px] self-stretch sm:w-full sm:min-w-0 sm:max-w-none sm:aspect-[4/3] overflow-hidden bg-white/[0.02]">
           {tour.thumbnailUrl && !imgError ? (
             <Image

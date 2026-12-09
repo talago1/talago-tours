@@ -29,7 +29,7 @@ export default function AffiliatePortalPage() {
   const [profile, setProfile] = useState<any>(null);
   const [summary, setSummary] = useState<any>(null);
   const [quoteClient, setQuoteClient] = useState('');
-  const [quotePath, setQuotePath] = useState('/tours?vertical=EXPERIENCE');
+  const [quotePath, setQuotePath] = useState('/experiences');
   const [quoteNote, setQuoteNote] = useState('Curated experiences & private stays with instant confirmation on Talago.');
   const [form, setForm] = useState({
     agencyName: '',
@@ -268,10 +268,10 @@ export default function AffiliatePortalPage() {
                 {[
                   { key: 'home', label: 'Global Homepage', path: '/' },
                   { key: 'destinations', label: 'Destinations Hub', path: '/destinations' },
-                  { key: 'exp', label: 'Experiences & Tours', path: '/tours?vertical=EXPERIENCE' },
-                  { key: 'stays', label: 'Stays & Villas', path: '/tours?vertical=STAY' },
-                  { key: 'transfers', label: 'Transfers & Rides', path: '/tours?vertical=TRANSFER' },
-                  { key: 'services', label: 'Local Services', path: '/tours?vertical=SERVICE' },
+                  { key: 'exp', label: 'Experiences & Tours', path: '/experiences' },
+                  { key: 'stays', label: 'Stays & Villas', path: '/stays' },
+                  { key: 'transfers', label: 'Transfers & Rides', path: '/experiences?experienceType=TRANSFER' },
+                  { key: 'services', label: 'Local Services', path: '/experiences?experienceType=SERVICE' },
                 ].map((item) => (
                   <button
                     key={item.key}
@@ -322,10 +322,10 @@ export default function AffiliatePortalPage() {
                         onChange={(e) => setQuotePath(e.target.value)}
                         className="rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2 text-xs text-white outline-none focus:border-amber-400"
                       >
-                        <option value="/tours?vertical=EXPERIENCE">Experiences &amp; Tours</option>
-                        <option value="/tours?vertical=STAY">Stays &amp; Villas</option>
-                        <option value="/tours?vertical=TRANSFER">Transfers &amp; Pickups</option>
-                        <option value="/tours?vertical=SERVICE">Local Services</option>
+                        <option value="/experiences">Experiences &amp; Tours</option>
+                        <option value="/stays">Stays &amp; Villas</option>
+                        <option value="/experiences?experienceType=TRANSFER">Transfers &amp; Pickups</option>
+                        <option value="/experiences?experienceType=SERVICE">Local Services</option>
                         <option value="/destinations">Destinations Hub</option>
                       </select>
                     </div>

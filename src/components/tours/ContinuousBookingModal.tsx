@@ -1015,7 +1015,7 @@ export default function ContinuousBookingModal({
                           <p className="text-xs font-bold text-white">{(dict as any).booking?.bookingAsGuest || 'No separate signup needed'}</p>
                           <p className="text-[11px] text-slate-400">
                             Your Talago account will be created automatically with your email so you can track this booking.{' '}
-                            <a href={`/auth?returnTo=/tours/${tour.slug}`} className="text-[#00E5FF] font-bold hover:underline">{(dict as any).booking?.logIn || 'Sign in'}</a>
+                            <a href={`/auth?returnTo=/experiences/${tour.slug}`} className="text-[#00E5FF] font-bold hover:underline">{(dict as any).booking?.logIn || 'Sign in'}</a>
                           </p>
                         </div>
                       </div>

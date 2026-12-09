@@ -9,10 +9,10 @@ test.describe('Talago Super-App Marketplace Verification', () => {
   });
 
   test('catalog loads with vertical filtering and view modes', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
     await expect(page.getByRole('button', { name: /Grid/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Split View/i })).toBeVisible();
-    await page.goto('/tours?vertical=STAY');
+    await page.goto('/stays');
     await expect(page).toHaveURL(/vertical=STAY/);
     await expect(page.locator('main').first()).toBeVisible();
   });

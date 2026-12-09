@@ -620,7 +620,7 @@ export default function AdminReviewsPage() {
                           </p>
                           {review.tourSlug && (
                             <Link
-                              href={`/tours/${review.tourSlug}`}
+                              href={`/experiences/${review.tourSlug}`}
                               target="_blank"
                               className="text-[11px] text-[#00E5FF] hover:underline"
                             >

@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         b.tourTitleSnapshot ||
         'Tour Experience';
 
-      const voucherUrl = `${baseUrl}/tours/voucher/${b.accessToken}`;
+      const voucherUrl = `${baseUrl}/voucher/${b.accessToken}`;
       const pickupTime = b.selectedPickupTime || 'TBD (Our driver will meet you in the lobby)';
       const hotel = b.hotelName || b.pickupLocationName || 'Hotel Lobby / Meeting Point';
 

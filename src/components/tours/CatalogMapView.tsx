@@ -86,7 +86,7 @@ export default function CatalogMapView({ tours }: { tours: MappableTour[] }) {
           `<div style="min-width:180px;font-family:system-ui,sans-serif;">
             <strong style="display:block;font-size:13px;margin-bottom:4px;color:#070F1E;">${p.title}</strong>
             <span style="display:block;font-size:11px;color:#475569;margin-bottom:6px;">${p.destinationName} · ${p.priceLabel}</span>
-            <a href="/tours/${p.slug}" style="color:#0284C7;font-weight:700;font-size:12px;text-decoration:none;">View Details →</a>
+            <a href="/experiences/${p.slug}" style="color:#0284C7;font-weight:700;font-size:12px;text-decoration:none;">View Details →</a>
           </div>`
         );
         bounds.extend([p.lat, p.lng]);
@@ -126,7 +126,7 @@ export default function CatalogMapView({ tours }: { tours: MappableTour[] }) {
         {pins.slice(0, 8).map((p) => (
           <Link
             key={p.id}
-            href={`/tours/${p.slug}`}
+            href={`/experiences/${p.slug}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0B1528] px-3 py-1.5 text-xs text-slate-300 hover:border-[#00E5FF]/40 hover:text-white"
           >
             <span className="font-bold text-[#00E5FF]">{p.priceLabel}</span>

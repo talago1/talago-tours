@@ -70,7 +70,7 @@ export default async function EditTourPage({ params }: Params) {
     city: tour.city || '',
     latitude: tour.latitude ?? null,
     longitude: tour.longitude ?? null,
-    timezone: tour.timezone || 'Africa/Cairo',
+    timezone: tour.timezone || 'Africa/Capital City',
     category: tour.category || 'sea',
     coverImage: tour.coverImage || '',
     galleryImages: tour.galleryImages || [],

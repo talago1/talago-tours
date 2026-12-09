@@ -36,7 +36,7 @@ export default function TripDispatcher({ tourId, date }: { tourId: string; date:
     { id: 'f2', name: 'VIP Transfer Coaster 04', type: 'VEHICLE', capacity: 20 },
   ]);
   const [expenses, setExpenses] = useState<ExpenseItem[]>([
-    { id: 'e1', category: 'FUEL', amount: 150, currency: 'USD', notes: 'Bunker fuel refill at Hurghada Marina' },
+    { id: 'e1', category: 'FUEL', amount: 150, currency: 'USD', notes: 'Bunker fuel refill at Main Marina' },
     { id: 'e2', category: 'CATERING', amount: 80, currency: 'USD', notes: 'Fresh seafood & tropical fruit lunch' },
   ]);
 

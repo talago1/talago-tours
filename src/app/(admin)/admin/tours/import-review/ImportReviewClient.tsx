@@ -148,9 +148,9 @@ export default function ImportReviewClient({ initialData }: { initialData: Initi
   const getSourceBadge = (source: string) => {
     const s = source.toLowerCase();
     if (s.includes('marsa')) return <span className="rounded bg-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-300">Marsa Waves</span>;
-    if (s.includes('egyptgate')) return <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">Egypt Gate</span>;
+    if (s.includes('your destinationgate')) return <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">your destination Gate</span>;
     if (s.includes('albatros')) return <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300">Albatros</span>;
-    if (s.includes('hurghada')) return <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">Hurghada For You</span>;
+    if (s.includes('Destination City')) return <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">Destination City For You</span>;
     return <span className="rounded bg-slate-500/20 px-2 py-0.5 text-[10px] font-bold text-slate-300">{source}</span>;
   };
 
@@ -272,10 +272,10 @@ export default function ImportReviewClient({ initialData }: { initialData: Initi
               className="rounded-2xl border border-white/10 bg-[#070F1E]/80 px-4 py-3 text-sm font-bold text-slate-300 outline-none focus:border-[#00E5FF]"
             >
               <option value="ALL">All Sources</option>
-              <option value="egyptgate">Egypt Gate (421)</option>
+              <option value="your destinationgate">your destination Gate (421)</option>
               <option value="marsawaves">Marsa Waves (178)</option>
               <option value="albatros">Albatros for Tours (185)</option>
-              <option value="hurghadaforyou">Hurghada For You (55)</option>
+              <option value="Destination Cityforyou">Destination City For You (55)</option>
             </select>
           </div>
 

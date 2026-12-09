@@ -146,7 +146,7 @@ export default function MarketplaceModulesDashboard({
               </label>
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-400">
-              Allows creating destinations across multiple countries (Egypt 🇪🇬, UAE 🇦🇪, Saudi Arabia 🇸🇦, Turkey 🇹🇷, Greece 🇬🇷, Italy 🇮🇹, Spain 🇪🇸...) with country-specific filters.
+              Allows creating destinations across multiple countries (your destination 🇪🇬, UAE 🇦🇪, Saudi Arabia 🇸🇦, Turkey 🇹🇷, Greece 🇬🇷, Italy 🇮🇹, Spain 🇪🇸...) with country-specific filters.
             </p>
             <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
               <Link
@@ -373,7 +373,7 @@ export default function MarketplaceModulesDashboard({
             </p>
             <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
               <Link
-                href="/tours"
+                href="/experiences"
                 target="_blank"
                 className="inline-flex items-center gap-1.5 font-bold text-cyan-400 hover:underline"
               >

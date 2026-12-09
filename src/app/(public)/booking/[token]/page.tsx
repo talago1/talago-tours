@@ -105,7 +105,7 @@ export default function BookingConfirmationPage() {
   const handleRetry = useCallback(async () => {
     setRetrying(true);
     try {
-      window.location.href = `/tours/checkout/pay?token=${encodeURIComponent(token)}`;
+      window.location.href = `/checkout/pay?token=${encodeURIComponent(token)}`;
     } catch {
       setRetrying(false);
     }
@@ -125,7 +125,7 @@ export default function BookingConfirmationPage() {
         <div className="mx-auto max-w-2xl px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-white">{dict.bookingPage.notFoundTitle}</h1>
           <p className="mt-2 text-slate-400">{dict.bookingPage.notFoundDesc}</p>
-          <a href="/tours" className="mt-4 inline-block text-[#00E5FF] underline">{dict.bookingPage.browseTours}</a>
+          <a href="/experiences" className="mt-4 inline-block text-[#00E5FF] underline">{dict.bookingPage.browseTours}</a>
         </div>
       </main>
     );
@@ -416,7 +416,7 @@ export default function BookingConfirmationPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => router.push('/tours')}
+                  onClick={() => router.push('/experiences')}
                   className="rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5"
                 >
                   {dict.bookingPage.browseTours}
@@ -466,7 +466,7 @@ export default function BookingConfirmationPage() {
                     pickupTime: booking.selectedPickupTime,
                     hotelName: booking.hotelName,
                     guestCount: booking.guestCount,
-                    boardingPassUrl: typeof window !== 'undefined' ? `${window.location.origin}/tours/voucher/${token}` : undefined,
+                    boardingPassUrl: typeof window !== 'undefined' ? `${window.location.origin}/voucher/${token}` : undefined,
                   })
                 }
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition-all"
@@ -483,7 +483,7 @@ export default function BookingConfirmationPage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href={`/tours/voucher/${token}`}
+              href={`/voucher/${token}`}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition-all hover:brightness-110"
             >
               <Ticket className="h-4 w-4" />

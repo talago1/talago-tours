@@ -298,7 +298,7 @@ export default function SupplierPortalPage() {
                   type="text"
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  placeholder="e.g. Hurghada, Dubai, Bali"
+                  placeholder="e.g. Destination City, Dubai, Bali"
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-2.5 text-sm text-white outline-none focus:border-[#00E5FF]"
                 />
               </div>

@@ -36,9 +36,9 @@ export const pl: typeof en = {
       historical: 'Zabytki historyczne i kulturowe',
     },
 
-    badge: 'Luksusowe wycieczki po Egipcie, Morze Czerwone i wyprawy nad Nil',
+    badge: 'Luksusowe wycieczki po świata, świata i wyprawy nad Nil',
     tagline: 'Nie wycieczka. Wspomnienie.',
-    title: 'Odkryj niezwykłe cuda i ukryte raje Egiptu',
+    title: 'Odkryj wyjątkowe atrakcje i noclegi na całym świecie',
     description: 'Tam, gdzie lazurowe głębiny Morza Czerwonego spotykają się ze złotymi wydmami i ponadczasowymi świątyniami Nilu. TALAGO tworzy ekskluzywne rejsy jachtami, prywatne dni na wyspach, safari pustynne i wyprawy kulturowe z elitarną gościnnością.',
     exploreButton: 'Nasze wyjątkowe wycieczki',
     activeExperiences: 'aktywnych doświadczeń w ofercie',
@@ -176,7 +176,7 @@ export const pl: typeof en = {
     exploreAllDestinations: 'Zobacz wszystkie kierunki',
     viewAllDestinations: 'Zobacz wszystkie kierunki',
     popularDestinations: 'Popularne Kierunki',
-    popularDestinationsSubtitle: 'Odkryj najbardziej znane regiony Egiptu: Morze Czerwone, Dolinę Nilu i oazy pustynne.',
+    popularDestinationsSubtitle: 'Odkryj najpopularniejsze kierunki na świecie',
     noResultsFilterTitle: 'Brak doświadczeń dla tego wyboru',
     noResultsFilterDesc: 'Spróbuj wybrać Wszystkie kierunki lub inną kategorię.',
     browseAllTours: 'Przeglądaj pełny katalog doświadczeń i filtry',
@@ -211,7 +211,7 @@ export const pl: typeof en = {
   about: {
     badge: 'LUKSUSOWE CZARTERY I WYPRAWY LĄDOWE',
     title: 'Definiujemy doskonałość w eksploracji Morza Czerwonego i pustyni',
-    intro: 'Założona z jedną obsesją: zastąpienie typowych wycieczek turystycznych spersonalizowanymi podróżami na poziomie luksusowych jachtów po całym Egipcie — od Morza Czerwonego po Nil. TALAGO łączy pustynną przygodę, starożytną kulturę i elitarny wypoczynek morski.',
+    intro: 'Założona z jedną obsesją: zastąpienie typowych wycieczek turystycznych spersonalizowanymi podróżami na poziomie luksusowych jachtów po całym świata — od Morza Czerwonego po Nil. TALAGO łączy pustynną przygodę, starożytną kulturę i elitarny wypoczynek morski.',
     philosophy: {
       title: 'Nasze rzemiosło i filozofia',
       p1: 'Wierzymy, że obsługa premium to przewidywanie potrzeb. Od spersonalizowanych przekąsek podczas safari po ciepłe ręczniki po nurkowaniu, TALAGO zapewnia absolutny komfort na każdym kroku.',
@@ -634,7 +634,7 @@ export const pl: typeof en = {
   },
   blog: {
     badge: 'Przewodniki redakcyjne',
-    title: 'Wybrane przewodniki po Egipcie',
+    title: 'Wybrane przewodniki po świata',
     description: 'Wskazówki od ekspertów: nurkowanie w Morzu Czerwonym, czartery jachtów i safari na pustyni.',
     searchPlaceholder: 'Szukaj artykułów...',
     allCategories: 'Wszystkie',

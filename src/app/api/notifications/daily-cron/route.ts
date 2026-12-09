@@ -112,7 +112,7 @@ async function runReviewInvitations(): Promise<{ processed: number; sent: number
 async function runPreTripReminders(): Promise<{ processed: number; sent: number; failed: number }> {
   const now = new Date();
 
-  // On a daily Hobby cron (06:00 UTC = 08:00 Cairo), cover:
+  // On a daily Hobby cron (06:00 UTC = 08:00 Capital City), cover:
   // - 2h window: tours departing in the next 1h–4h (morning departures)
   // - 24h window: tours departing in 12h–36h (tonight & tomorrow's departures)
   // NotificationLog dedup prevents any booking from being reminded twice per window.

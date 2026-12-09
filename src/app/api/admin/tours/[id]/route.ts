@@ -466,7 +466,7 @@ export async function PUT(
 
     if (tour.slug) {
       try {
-        revalidatePath(`/tours/${tour.slug}`);
+        revalidatePath(`/experiences/${tour.slug}`);
         revalidateTag(`tour-${tour.slug}`);
       } catch (e) {
         console.warn('[revalidate] Failed for tour slug:', e);
@@ -475,7 +475,7 @@ export async function PUT(
     try {
       revalidateTag('tours');
       revalidateTag('homepage');
-      revalidatePath('/tours');
+      revalidatePath('/experiences');
       revalidatePath('/');
     } catch (e) {
       console.warn('[revalidate] Failed for catalog:', e);
@@ -550,7 +550,7 @@ export async function PATCH(
 
     if (tour.slug) {
       try {
-        revalidatePath(`/tours/${tour.slug}`);
+        revalidatePath(`/experiences/${tour.slug}`);
         revalidateTag(`tour-${tour.slug}`);
       } catch (e) {
         console.warn('[revalidate] Failed for tour slug:', e);
@@ -559,7 +559,7 @@ export async function PATCH(
     try {
       revalidateTag('tours');
       revalidateTag('homepage');
-      revalidatePath('/tours');
+      revalidatePath('/experiences');
       revalidatePath('/');
     } catch (e) {
       console.warn('[revalidate] Failed for catalog:', e);
@@ -655,14 +655,14 @@ export async function DELETE(
 
     if (existing?.slug) {
       try {
-        revalidatePath(`/tours/${existing.slug}`);
+        revalidatePath(`/experiences/${existing.slug}`);
         revalidateTag(`tour-${existing.slug}`);
       } catch (e) {}
     }
     try {
       revalidateTag('tours');
       revalidateTag('homepage');
-      revalidatePath('/tours');
+      revalidatePath('/experiences');
       revalidatePath('/');
     } catch (e) {}
 

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'TALAGO | Tours, Activities & Experiences Worldwide',
     short_name: 'TALAGO',
     description:
-      'Discover and book top-rated tours, activities, and unforgettable experiences worldwide — Egypt, Red Sea, Nile Valley, and beyond.',
+      'Discover and book top-rated tours, activities, and unforgettable experiences worldwide — your destination, coastal, Nile Valley, and beyond.',
     start_url: '/',
     display: 'standalone',
     background_color: '#070F1E',

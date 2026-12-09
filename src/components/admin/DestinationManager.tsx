@@ -337,7 +337,7 @@ function ZoneSubPanel({
                 type="text"
                 value={zoneName}
                 onChange={(e) => setZoneName(e.target.value)}
-                placeholder="Zone name (e.g., El Gouna)"
+                placeholder="Zone name (e.g., Marina Town)"
                 className="w-full rounded-lg border border-white/10 bg-[#070F1E] px-3 py-2 text-sm text-white outline-none focus:border-[#06B6D4]"
                 required
               />
@@ -733,7 +733,7 @@ export default function DestinationManager() {
                 <span className="mb-1 block text-sm font-bold text-slate-300">Location Hierarchy</span>
                 <span className="mb-3 block text-xs text-slate-500">
                   Country → Region → City. Renders the destination hub under the correct area so global
-                  locations (Sharm El Sheikh, Marsa Alam, Cairo, Luxor…) stay organized.
+                  locations (Coastal City, Resort Coast, Capital City, Heritage City…) stay organized.
                 </span>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block">
@@ -757,7 +757,7 @@ export default function DestinationManager() {
                     <input
                       value={form.region}
                       onChange={(event) => setForm((current) => ({ ...current, region: event.target.value }))}
-                      placeholder="Red Sea"
+                      placeholder="coastal"
                       className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none transition-all focus:border-[#06B6D4]"
                     />
                   </label>
@@ -768,7 +768,7 @@ export default function DestinationManager() {
                     <input
                       value={form.city}
                       onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))}
-                      placeholder="Hurghada"
+                      placeholder="Destination City"
                       className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none transition-all focus:border-[#06B6D4]"
                     />
                   </label>

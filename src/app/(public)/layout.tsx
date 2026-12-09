@@ -37,11 +37,11 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   description:
-    'Discover and book top-rated tours, activities, and experiences worldwide with instant confirmation and flexible cancellation. Egypt, Red Sea, Nile Valley, and beyond.',
+    'Discover and book top-rated tours, activities, and experiences worldwide with instant confirmation and flexible cancellation. your destination, coastal, Nile Valley, and beyond.',
   keywords: [
-    'TALAGO', 'tours and activities', 'book experiences', 'Egypt tours',
-    'Red Sea excursions', 'Hurghada tours', 'Sharm El Sheikh tours',
-    'Cairo tours', 'Luxor tours', 'desert safari', 'Red Sea diving',
+    'TALAGO', 'tours and activities', 'book experiences', 'your destination tours',
+    'coastal excursions', 'Destination City tours', 'Coastal City tours',
+    'Capital City tours', 'Heritage City tours', 'desert safari', 'coastal diving',
     'travel experiences', 'tour booking platform',
   ],
   alternates: {

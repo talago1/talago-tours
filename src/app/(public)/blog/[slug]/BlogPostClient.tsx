@@ -113,7 +113,7 @@ export default function BlogPostClient({ post, relatedPosts }: Props) {
             <h3 className="text-lg font-black text-white">{dict.blog.ctaTitle}</h3>
             <p className="text-xs text-slate-400">{dict.blog.ctaDesc}</p>
           </div>
-          <Link href="/tours" className="mt-4 sm:mt-0 inline-block rounded-full bg-[#00E5FF] px-6 py-2 text-xs font-black uppercase text-[#070F1E]">
+          <Link href="/experiences" className="mt-4 sm:mt-0 inline-block rounded-full bg-[#00E5FF] px-6 py-2 text-xs font-black uppercase text-[#070F1E]">
             {dict.blog.ctaButton}
           </Link>
         </div>

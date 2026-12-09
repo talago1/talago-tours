@@ -877,7 +877,7 @@ export default function AdminMediaPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') { setShowNewFolder(false); setNewFolderName(''); setNewFolderError(''); }
                   }}
-                  placeholder="e.g. Hurghada Diving, Pyramids VIP"
+                  placeholder="e.g. Destination City Diving, Pyramids VIP"
                   className={`w-full rounded-xl bg-[#070F1E] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none border transition-all ${
                     newFolderError ? 'border-red-400 focus:border-red-400' : 'border-white/10 focus:border-[#00E5FF]'
                   }`}

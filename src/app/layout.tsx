@@ -28,14 +28,14 @@ const jsonLd = {
       url: baseUrl,
       name: 'TALAGO',
       alternateName: 'Talago',
-      description: 'TALAGO — Book top-rated tours, activities & experiences worldwide. Discover Egypt, the Red Sea, and beyond.',
+      description: 'TALAGO — Book top-rated tours, activities & experiences worldwide. Discover your destination, the coastal, and beyond.',
       inLanguage: 'en',
       publisher: { '@id': `${baseUrl}/#organization` },
       potentialAction: {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `${baseUrl}/tours?search={search_term_string}`,
+          urlTemplate: `${baseUrl}/experiences?search={search_term_string}`,
         },
         'query-input': 'required name=search_term_string',
       },
@@ -52,7 +52,7 @@ const jsonLd = {
       },
       image: `${baseUrl}/og/default.png`,
       description:
-        'TALAGO is a global tours and experiences marketplace — discover and book curated activities across Egypt, the Red Sea, the Nile Valley, and destinations worldwide.',
+        'TALAGO is a global tours and experiences marketplace — discover and book curated activities across your destination, the coastal, the Nile Valley, and destinations worldwide.',
       sameAs: socialLinks,
       contactPoint: {
         '@type': 'ContactPoint',
@@ -72,8 +72,8 @@ const jsonLd = {
       paymentAccepted: 'Credit Card, Cash on Arrival, Paymob',
       address: {
         '@type': 'PostalAddress',
-        addressLocality: 'Hurghada',
-        addressRegion: 'Red Sea Governorate',
+        addressLocality: 'Destination City',
+        addressRegion: 'Coastal Region',
         addressCountry: 'EG',
       },
       geo: {
@@ -132,7 +132,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteTitle = seo.siteTitle || 'TALAGO | Book Top Tours, Activities & Experiences Worldwide';
   const siteDescription =
     seo.siteDescription ||
-    'Discover and book top-rated tours, activities, and experiences worldwide with instant confirmation and flexible cancellation. Egypt, Red Sea, Nile Valley, and beyond.';
+    'Discover and book top-rated tours, activities, and experiences worldwide with instant confirmation and flexible cancellation. your destination, coastal, Nile Valley, and beyond.';
   const twitterHandle = seo.twitterHandle || '@talago';
 
   return {
@@ -154,14 +154,14 @@ export async function generateMetadata(): Promise<Metadata> {
       'TALAGO',
       'tours and activities',
       'book experiences worldwide',
-      'Egypt tours',
-      'Red Sea excursions',
-      'Hurghada tours',
-      'Sharm El Sheikh tours',
-      'Cairo tours',
-      'Luxor tours',
+      'your destination tours',
+      'coastal excursions',
+      'Destination City tours',
+      'Coastal City tours',
+      'Capital City tours',
+      'Heritage City tours',
       'desert safari',
-      'Red Sea diving',
+      'coastal diving',
       'travel experiences',
       'tour booking platform',
     ],

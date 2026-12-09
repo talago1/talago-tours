@@ -90,7 +90,7 @@ export default async function ManagedContentPage({
             <ShieldCheck className="mx-auto h-10 w-10 text-[#00E5FF]" />
             <h3 className="mt-4 text-2xl font-black text-white">Need more assistance?</h3>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-300">
-              Our Egypt travel concierge is available on live chat to answer questions about bookings, pickups, or custom group itineraries.
+              Our global travel concierge is available on live chat to answer questions about bookings, pickups, or custom group itineraries.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-4">
               <Link
@@ -101,7 +101,7 @@ export default async function ManagedContentPage({
                 Contact Concierge
               </Link>
               <Link
-                href="/tours"
+                href="/experiences"
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-xs font-bold text-white hover:bg-white/10 transition"
               >
                 Browse Experiences

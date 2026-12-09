@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
         city: city || null,
         latitude: typeof latitude === 'number' ? latitude : null,
         longitude: typeof longitude === 'number' ? longitude : null,
-        timezone: timezone || 'Africa/Cairo',
+        timezone: timezone || 'Africa/Capital City',
         isVisible: typeof isVisible === 'boolean' ? isVisible : true,
       },
       include: {

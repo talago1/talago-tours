@@ -1176,7 +1176,7 @@ export default function AdminSettingsPage() {
                           type="text"
                           value={getHeroField('heroBadge')}
                           onChange={(e) => updateHeroField('heroBadge', e.target.value)}
-                          placeholder="Default: Private Red Sea escapes and golden desert expeditions"
+                          placeholder="Default: Private coastal escapes and golden desert expeditions"
                           className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#FFD700]"
                         />
                         <p className="mt-1 text-[11px] text-slate-500">Leave empty to use automatic multilingual translation.</p>
@@ -1207,7 +1207,7 @@ export default function AdminSettingsPage() {
                           type="text"
                           value={getHeroField('heroTitle')}
                           onChange={(e) => updateHeroField('heroTitle', e.target.value)}
-                          placeholder="Default: Unveil Hurghada's Hidden Paradises"
+                          placeholder="Default: Unveil Destination City's Hidden Paradises"
                           className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#FFD700]"
                         />
                         <p className="mt-1 text-[11px] text-slate-500">Leave empty to use automatic multilingual translation.</p>
@@ -1721,7 +1721,7 @@ export default function AdminSettingsPage() {
                                     conciergePickTitle: selected.title,
                                     conciergePickImage: selected.image || prev.banners.conciergePickImage,
                                     conciergePickPrice: selected.price ? `From $${selected.price}` : prev.banners.conciergePickPrice,
-                                    conciergePickLink: `/tours/${selected.slug}`,
+                                    conciergePickLink: `/experiences/${selected.slug}`,
                                   },
                                 }));
                                 e.target.value = '';

@@ -4,7 +4,7 @@ test.describe('Marketplace Consolidation & UX Density Tests', () => {
   test('Mobile viewport renders compact horizontal list cards', async ({ page }) => {
     // Set viewport to mobile standard 390x844 (iPhone 12/13/14)
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/tours');
+    await page.goto('/experiences');
 
     // Wait for catalog to load
     await expect(page.locator('#catalog')).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('Marketplace Consolidation & UX Density Tests', () => {
   test('Desktop viewport renders rich grid cards', async ({ page }) => {
     // Set viewport to desktop 1280x800
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/tours');
+    await page.goto('/experiences');
 
     await expect(page.locator('#catalog')).toBeVisible();
 
@@ -51,7 +51,7 @@ test.describe('Marketplace Consolidation & UX Density Tests', () => {
   });
 
   test('Tour detail page renders natural decision hierarchy without duplicate cancellation banners', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
     const firstTourLink = page.locator('a[href^="/tours/"]').locator('visible=true').first();
     await expect(firstTourLink).toBeVisible({ timeout: 10000 });
     const href = await firstTourLink.getAttribute('href');

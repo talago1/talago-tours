@@ -65,7 +65,7 @@ export default function FlexibleProtectionPage() {
         {/* CTA */}
         <div className="mt-12 text-center">
           <Link
-            href="/tours"
+            href="/experiences"
             className="inline-flex items-center gap-2 rounded-full bg-[#FFD700] px-8 py-4 text-sm font-black text-[#070F1E] transition-all hover:scale-[1.02]"
           >
             {dict.catalog.heading}

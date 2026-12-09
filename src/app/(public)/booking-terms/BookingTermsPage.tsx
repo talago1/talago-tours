@@ -119,7 +119,7 @@ export default function BookingTermsPage() {
         <div className="mt-12 flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.02] px-6 py-5">
           <FileText className="h-5 w-5 shrink-0 text-slate-500" />
           <p className="text-xs leading-5 text-slate-500">
-            These terms are governed by Egyptian law. TALAGO reserves the right to update these terms at any time.
+            These terms are governed by local law. TALAGO reserves the right to update these terms at any time.
             Guests will be notified of material changes prior to their scheduled departure.
           </p>
         </div>

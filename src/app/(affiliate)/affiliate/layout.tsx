@@ -15,7 +15,7 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 
 const AGENT_NAV = [
   { href: '/affiliate', label: 'Agent Dashboard', icon: TrendingUp },
-  { href: '/tours', label: 'Browse Inventory', icon: Compass },
+  { href: '/experiences', label: 'Browse Inventory', icon: Compass },
 ];
 
 function AffiliateShell({ children }: { children: React.ReactNode }) {

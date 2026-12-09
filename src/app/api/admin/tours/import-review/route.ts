@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 
     if (action === 'create-draft') {
       // Find destination ID
-      const destSlug = (item.destination || 'hurghada').toLowerCase().replace(/\s+/g, '-');
+      const destSlug = (item.destination || 'Destination City').toLowerCase().replace(/\s+/g, '-');
       let dest = await prisma.destination.findFirst({
         where: {
           OR: [
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
           translations: {
             en: {
               title: item.sourceName || 'New Tour Candidate',
-              description: `Experience the best of ${item.destination || 'Egypt'} with this guided tour.`,
+              description: `Experience the best of ${item.destination || 'your destination'} with this guided tour.`,
               cardExcerpt: item.sourceName || 'New Tour Candidate',
               highlights: [],
               inclusions: [],

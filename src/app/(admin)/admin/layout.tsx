@@ -27,44 +27,15 @@ import AdminNotificationCenter from '@/components/admin/AdminNotificationCenter'
 
 const NAV_GROUPS = [
   {
-    title: 'Command Desk',
+    title: 'Admin',
     items: [
       { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/admin/operations', label: 'Live Operations', icon: Activity },
-      { href: '/admin/operations/scan', label: 'QR Check-In Scan', icon: QrCode },
-    ],
-  },
-  {
-    title: 'Supply & Catalog',
-    items: [
-      { href: '/admin/tours', label: 'Inventory', icon: Ship },
-      { href: '/admin/destinations', label: 'Destinations', icon: Compass },
-      { href: '/admin/media', label: 'Media Library', icon: ImageIcon },
-    ],
-  },
-  {
-    title: 'Orders & Trust',
-    items: [
+      { href: '/admin/tours', label: 'Listings', icon: Ship },
       { href: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
-      { href: '/admin/reviews', label: 'Reviews', icon: Star },
-      { href: '/admin/questions', label: 'Listing Q&A', icon: HelpCircle },
-      { href: '/admin/crm', label: 'Customer CRM', icon: Users },
-    ],
-  },
-  {
-    title: 'Network & Payouts',
-    items: [
-      { href: '/admin/partners', label: 'Partners', icon: Users },
-      { href: '/admin/marketplace', label: 'Marketplace & Payouts', icon: Users },
-    ],
-  },
-  {
-    title: 'Growth & System',
-    items: [
-      { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone },
-      { href: '/admin/blog', label: 'Blog & Articles', icon: BookOpen },
-      { href: '/admin/content', label: 'Content Studio', icon: BookOpen },
-      { href: '/admin/notifications', label: 'Notifications', icon: Bell },
+      { href: '/admin/marketplace', label: 'Marketplace', icon: Users },
+      { href: '/admin/content', label: 'Content', icon: BookOpen },
+      { href: '/admin/operations', label: 'Operations', icon: Activity },
+      { href: '/admin/notifications', label: 'Messages & Notifications', icon: Bell },
       { href: '/admin/settings', label: 'Settings', icon: Settings },
     ],
   },
@@ -72,7 +43,17 @@ const NAV_GROUPS = [
 
 const ALL_COMMAND_ITEMS = [
   ...NAV_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: g.title }))),
-  { href: '/admin/tours/new', label: 'Create New Listing (Tour / Stay / Service)', icon: Ship, group: 'Quick Actions' },
+  { href: '/admin/tours/new', label: 'Create New Listing (Experience / Stay)', icon: Ship, group: 'Quick Actions' },
+  { href: '/admin/analytics', label: 'Analytics', icon: Activity, group: 'Quick Actions' },
+  { href: '/admin/destinations', label: 'Destinations', icon: Compass, group: 'Quick Actions' },
+  { href: '/admin/media', label: 'Media Library', icon: ImageIcon, group: 'Quick Actions' },
+  { href: '/admin/reviews', label: 'Reviews', icon: Star, group: 'Quick Actions' },
+  { href: '/admin/questions', label: 'Listing Q&A', icon: HelpCircle, group: 'Quick Actions' },
+  { href: '/admin/crm', label: 'Customer CRM', icon: Users, group: 'Quick Actions' },
+  { href: '/admin/partners', label: 'Partner Applications', icon: Users, group: 'Quick Actions' },
+  { href: '/admin/campaigns', label: 'Campaigns', icon: Megaphone, group: 'Quick Actions' },
+  { href: '/admin/blog', label: 'Blog & Articles', icon: BookOpen, group: 'Quick Actions' },
+  { href: '/admin/operations/scan', label: 'QR Check-In Scan', icon: QrCode, group: 'Quick Actions' },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

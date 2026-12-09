@@ -11,13 +11,13 @@ test.describe('Public Experience Marketplace Smoke Tests', () => {
     if (page.viewportSize() && page.viewportSize()!.width < 768) {
       await expect(page.locator('button[aria-label="Toggle navigation menu"]')).toBeVisible();
     } else {
-      await expect(page.locator('a[href="/tours"]').first()).toBeVisible();
+      await expect(page.locator('a[href="/experiences"]').first()).toBeVisible();
       await expect(page.locator('a[href="/blog"]').first()).toBeVisible();
     }
   });
 
   test('Tours catalog loads tours and filters without console errors', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
 
     // Heading should be visible
     await expect(page.locator('#catalog')).toBeVisible();
@@ -66,11 +66,11 @@ test.describe('Public Experience Marketplace Smoke Tests', () => {
     await expect(page.locator('h1:has-text("Saved Experiences")')).toBeVisible();
 
     // Check presence of Browse Tours / Explore button if empty
-    await expect(page.locator('a[href="/tours"]:has-text("Explore"), a[href="/tours"]:has-text("Browse"), a[href="/tours"]').last()).toBeVisible();
+    await expect(page.locator('a[href="/experiences"]:has-text("Explore"), a[href="/experiences"]:has-text("Browse"), a[href="/experiences"]').last()).toBeVisible();
   });
 
   test('Tour detail page renders Activity At-a-Glance Matrix and Know Before You Go guide', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
     const firstTourLink = page.locator('a[href^="/tours/"]').locator('visible=true').first();
     await expect(firstTourLink).toBeVisible({ timeout: 10000 });
     const href = await firstTourLink.getAttribute('href');
@@ -104,7 +104,7 @@ test.describe('Public Experience Marketplace Smoke Tests', () => {
   });
 
   test('Checkout page renders form and mobile sticky CTA bar on mobile viewports', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
     const firstTourLink = page.locator('a[href^="/tours/"]').locator('visible=true').first();
     await expect(firstTourLink).toBeVisible({ timeout: 10000 });
     const href = await firstTourLink.getAttribute('href');

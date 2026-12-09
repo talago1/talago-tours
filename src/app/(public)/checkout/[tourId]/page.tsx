@@ -858,7 +858,7 @@ export default function CheckoutPage() {
           <Button
             variant="outline"
             className="mt-6"
-            onClick={() => router.push('/tours')}
+            onClick={() => router.push('/experiences')}
           >
             {dict.checkout.browseTours}
           </Button>

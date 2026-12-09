@@ -206,7 +206,7 @@ export default async function HomePage({
       tag: d.region || d.city || '',
       price: '',
       rating: '',
-      link: `/tours?destination=${d.slug}`,
+      link: `/experiences?destination=${d.slug}`,
     }));
 
   const searchDestinations = destinations.map((d) => ({

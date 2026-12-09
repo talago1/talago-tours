@@ -135,7 +135,7 @@ function ReviewSubmitForm() {
             </p>
             {context.tourSlug && (
               <Link
-                href={`/tours/${context.tourSlug}`}
+                href={`/experiences/${context.tourSlug}`}
                 className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-colors"
               >
                 View Excursion Page
@@ -153,7 +153,7 @@ function ReviewSubmitForm() {
               {context?.error || 'This review invitation link is invalid or has expired.'}
             </p>
             <Link
-              href="/tours"
+              href="/experiences"
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-colors"
             >
               Browse Excursions
@@ -178,7 +178,7 @@ function ReviewSubmitForm() {
         <div className="flex flex-col gap-3">
           {context.tourSlug && (
             <Link
-              href={`/tours/${context.tourSlug}`}
+              href={`/experiences/${context.tourSlug}`}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm"
             >
               Back to Experience Page
@@ -186,7 +186,7 @@ function ReviewSubmitForm() {
             </Link>
           )}
           <Link
-            href="/tours"
+            href="/experiences"
             className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors"
           >
             Explore More Tours

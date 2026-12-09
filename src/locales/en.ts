@@ -37,13 +37,13 @@ export const en = {
     badge: 'World-class tours, activities & experiences — curated & instantly bookable',
     tagline: 'Not a Tour. A Memory.',
     title: 'Discover Extraordinary Experiences Around the World',
-    description: 'From the pristine depths of the Red Sea to golden desert dunes, ancient temples, and hidden island paradises. TALAGO curates yacht-level marine days, private island escapes, desert safaris, and cultural discoveries with elite hospitality.',
+    description: 'From coastal waters to historic landmarks and mountain trails, ancient temples, and hidden island paradises. TALAGO curates yacht-level marine days, private island escapes, desert safaris, and cultural discoveries with elite hospitality.',
     exploreButton: 'Explore Signature Trips',
     activeExperiences: 'active experiences live',
     guestProofButton: 'View Guest Proof',
     metrics: {
       ratingValue: 'Local Operator',
-      ratingLabel: 'Local Red Sea Operator',
+      ratingLabel: 'Trusted Local Operators',
       bookingsValue: '100%',
       bookingsLabel: 'Direct Operator Pricing',
       conciergeValue: '24/7',
@@ -209,7 +209,7 @@ export const en = {
   about: {
     badge: 'LUXURY TOURS, CHARTERS & EXPEDITIONS',
     title: 'We Define Premium Travel Experiences',
-    intro: 'Founded with a single obsession: to replace typical tourist excursions with custom, yacht-grade experiences — from the Red Sea to the Nile, the Sahara to global horizons. TALAGO bridges the gap between raw desert adventure, ancient culture, and elite marine leisure.',
+    intro: 'Founded with a single obsession: to replace typical tourist excursions with custom, yacht-grade experiences — from the coastal to the Nile, the Sahara to global horizons. TALAGO bridges the gap between raw desert adventure, ancient culture, and elite marine leisure.',
     philosophy: {
       title: 'Our Craft & Philosophy',
       p1: 'We believe premium service is about anticipation. From custom snacks on quad safaris to heated towels after marine dives, TALAGO ensures absolute comfort at every step.',
@@ -225,9 +225,9 @@ export const en = {
     trust: {
       title: 'Elite Standards',
       captains: 'Certified Captains',
-      captainsDesc: 'Licensed professionals with deep local knowledge of Red Sea reefs and private islands.',
+      captainsDesc: 'Licensed professionals with deep local knowledge of coastal reefs and private islands.',
       hospitality: 'Private Catering',
-      hospitalityDesc: 'Freshly prepared seafood lunches and oasis dinners served by dedicated hosts.'
+      hospitalityDesc: 'Freshly prepacoastalfood lunches and oasis dinners served by dedicated hosts.'
     }
   },
   faq: {
@@ -332,7 +332,7 @@ export const en = {
     subtitle: 'Unlock early access to signature yacht charters and private desert safaris.',
     badge: 'Stay in the loop',
     heading: 'Never miss an adventure',
-    description: 'Subscribe for exclusive offers, new experience launches, and travel inspiration from the Red Sea.',
+    description: 'Subscribe for exclusive offers, new experience launches, and travel inspiration from the coastal.',
     placeholder: 'your@email.com',
     subscribeButton: 'Subscribe',
     namePlaceholder: 'John Doe',
@@ -365,7 +365,7 @@ export const en = {
   concierge: {
     badge: 'VIP CONCIERGE',
     title: 'Bespoke Private Experiences',
-    description: 'Access our elite concierge service for custom yacht charters, private desert expeditions, and tailored luxury itineraries across the Red Sea.',
+    description: 'Access our elite concierge service for custom yacht charters, private desert expeditions, and tailored luxury itineraries across the coastal.',
     privateChartersTitle: 'Private Yacht Charters',
     privateChartersDesc: 'Command your own vessel for the day. Our private yacht charters include a dedicated captain, gourmet catering, premium snorkeling gear, and a flexible itinerary tailored to your preferences.',
     charterFeatures: 'Exclusive access to private islands, Champagne breakfast service, Professional photography package, Custom route planning',
@@ -408,7 +408,7 @@ export const en = {
     title: 'Your Safety Is Our Foundation',
     description: 'TALAGO maintains high operational safety standards across all marine and desert experiences. Every journey is backed by trained professionals, safety equipment, and emergency protocols.',
     certifiedCaptains: 'Certified Captains & Guides',
-    certifiedCaptainsDesc: 'Our marine captains hold professional navigation licences with extensive Red Sea experience. Desert guides are trained in off-road navigation and first response.',
+    certifiedCaptainsDesc: 'Our marine captains hold professional navigation licences with extensive coastal experience. Desert guides are trained in off-road navigation and first response.',
     metricCaptains: '20+',
     metricCaptainsLabel: 'Licensed Captains & Guides',
     safetyGear: 'Premium Safety Equipment',
@@ -633,7 +633,7 @@ export const en = {
   blog: {
     badge: 'Editorial Guides',
     title: 'Curated Travel Guides & Destination Insights',
-    description: 'Insider tips for world-class destinations: Red Sea diving, yacht charters, desert safaris, cultural heritage, and beyond.',
+    description: 'Insider tips for world-class destinations: coastal diving, yacht charters, desert safaris, cultural heritage, and beyond.',
     searchPlaceholder: 'Search articles...',
     allCategories: 'All',
     minRead: '{minutes} min read',

@@ -501,14 +501,14 @@ export async function POST(request: NextRequest) {
 
     if (tour.slug) {
       try {
-        revalidatePath(`/tours/${tour.slug}`);
+        revalidatePath(`/experiences/${tour.slug}`);
         revalidateTag(`tour-${tour.slug}`);
       } catch (e) {}
     }
     try {
       revalidateTag('tours');
       revalidateTag('homepage');
-      revalidatePath('/tours');
+      revalidatePath('/experiences');
       revalidatePath('/');
     } catch (e) {}
 

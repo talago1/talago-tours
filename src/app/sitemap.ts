@@ -18,7 +18,7 @@ function buildAlternates(path: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     '',
-    '/tours',
+    '/experiences',
     '/destinations',
     '/blog',
     '/about',
@@ -35,8 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: route === '' || route === '/tours' || route === '/blog' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : route === '/tours' ? 0.9 : 0.7,
+    changeFrequency: route === '' || route === '/experiences' || route === '/blog' ? 'daily' : 'weekly',
+    priority: route === '' ? 1.0 : route === '/experiences' ? 0.9 : 0.7,
     alternates: {
       languages: buildAlternates(route),
     },
@@ -53,12 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     tourEntries = tours.map((t) => ({
-      url: `${baseUrl}/tours/${t.slug}`,
+      url: `${baseUrl}/experiences/${t.slug}`,
       lastModified: t.updatedAt,
       changeFrequency: 'weekly',
       priority: 0.85,
       alternates: {
-        languages: buildAlternates(`/tours/${t.slug}`),
+        languages: buildAlternates(`/experiences/${t.slug}`),
       },
     }));
   } catch (err) {

@@ -465,7 +465,7 @@ export default function HomepageCollectionsDashboard() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Things to Do in El Gouna, Luxury Private Yachts"
+                  placeholder="e.g. Things to Do in Marina Town, Luxury Private Yachts"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   required
@@ -509,7 +509,7 @@ export default function HomepageCollectionsDashboard() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. hurghada, sea, safari"
+                    placeholder="e.g. Destination City, sea, safari"
                     value={newTargetSlug}
                     onChange={(e) => setNewTargetSlug(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
@@ -537,7 +537,7 @@ export default function HomepageCollectionsDashboard() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. /tours?destination=hurghada"
+                    placeholder="e.g. /experiences?destination=Destination City"
                     value={newViewAllLink}
                     onChange={(e) => setNewViewAllLink(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"

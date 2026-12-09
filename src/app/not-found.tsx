@@ -19,7 +19,7 @@ export default function NotFound() {
             Back to Home
           </Link>
           <Link
-            href="/tours"
+            href="/experiences"
             className="px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-semibold hover:bg-slate-700 transition-colors text-sm"
           >
             Explore Tours

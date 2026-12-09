@@ -37,7 +37,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Морські прогулянки та яхти',
     },
     icon: Ship,
-    link: '/tours?type=boat_trip',
+    link: '/experiences?type=boat_trip',
     accent: 'from-cyan-500/20 to-blue-500/20 text-cyan-400 border-cyan-500/30 hover:border-cyan-400/60',
   },
   {
@@ -53,7 +53,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Снорклінг та коралові рифи',
     },
     icon: Fish,
-    link: '/tours?type=snorkeling',
+    link: '/experiences?type=snorkeling',
     accent: 'from-teal-500/20 to-emerald-500/20 text-teal-400 border-teal-500/30 hover:border-teal-400/60',
   },
   {
@@ -69,7 +69,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Сафарі в пустелі та квадроцикли',
     },
     icon: Mountain,
-    link: '/tours?type=safari',
+    link: '/experiences?type=safari',
     accent: 'from-amber-500/20 to-orange-500/20 text-amber-400 border-amber-500/30 hover:border-amber-400/60',
   },
   {
@@ -85,7 +85,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Культурні та історичні тури',
     },
     icon: Landmark,
-    link: '/tours?type=cultural',
+    link: '/experiences?type=cultural',
     accent: 'from-purple-500/20 to-indigo-500/20 text-purple-400 border-purple-500/30 hover:border-purple-400/60',
   },
   {
@@ -101,7 +101,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Одноденні екскурсії',
     },
     icon: Compass,
-    link: '/tours?type=day_trips',
+    link: '/experiences?type=day_trips',
     accent: 'from-sky-500/20 to-cyan-500/20 text-sky-400 border-sky-500/30 hover:border-sky-400/60',
   },
   {
@@ -117,7 +117,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Дайвінг з аквалангом',
     },
     icon: Waves,
-    link: '/tours?type=diving',
+    link: '/experiences?type=diving',
     accent: 'from-blue-500/20 to-indigo-500/20 text-blue-400 border-blue-500/30 hover:border-blue-400/60',
   },
   {
@@ -133,7 +133,7 @@ const INTERESTS: InterestItem[] = [
       uk: 'Приватні чартери та VIP',
     },
     icon: Crown,
-    link: '/tours?type=private',
+    link: '/experiences?type=private',
     accent: 'from-[#00E5FF]/20 to-[#FFD700]/20 text-[#00E5FF] border-[#00E5FF]/30 hover:border-[#00E5FF]/60',
   },
 ];

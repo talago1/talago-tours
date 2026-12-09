@@ -43,7 +43,7 @@ export default function NotificationTemplateEditor() {
             {
               channel: 'EMAIL',
               subject: 'Your TALAGO Booking Confirmation — {bookingReference}',
-              body: `Dear {customerName},\n\nThank you for choosing TALAGO for your Red Sea experience.\n\nWe are pleased to confirm your booking:\n\nTour: {tourTitle}\nDeparture: {departureDate}\nPickup Time: {pickupTime}\nPickup Location: {pickupLocation}\n\nAmount Due on Arrival: {amountDueOnArrival}\nBooking Reference: {bookingReference}\nDigital Voucher: {voucherUrl}\n\nShould you require any arrangements or have special requests, our concierge team remains at your service.\n\nSee you soon,\nThe TALAGO Concierge Team`,
+              body: `Dear {customerName},\n\nThank you for choosing TALAGO for your coastal experience.\n\nWe are pleased to confirm your booking:\n\nTour: {tourTitle}\nDeparture: {departureDate}\nPickup Time: {pickupTime}\nPickup Location: {pickupLocation}\n\nAmount Due on Arrival: {amountDueOnArrival}\nBooking Reference: {bookingReference}\nDigital Voucher: {voucherUrl}\n\nShould you require any arrangements or have special requests, our concierge team remains at your service.\n\nSee you soon,\nThe TALAGO Concierge Team`,
             },
           ],
         }),

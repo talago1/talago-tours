@@ -121,7 +121,7 @@ export default function Hero({
   showHeroTrust = true,
   showHeroSearch = true,
   heroPrimaryBtnText,
-  heroPrimaryBtnLink = '/tours',
+  heroPrimaryBtnLink = '/experiences',
   showPrimaryBtn = true,
   heroSecondaryBtnText,
   heroSecondaryBtnLink = '/#verified-reviews',
@@ -177,8 +177,9 @@ export default function Hero({
     if (guestCount && Number(guestCount) > 0) {
       params.set('guests', guestCount);
     }
+    const targetPath = activeVertical === 'STAY' ? '/stays' : '/experiences';
     const qs = params.toString();
-    router.push(qs ? `/tours?${qs}` : '/tours');
+    router.push(qs ? `${targetPath}?${qs}` : targetPath);
   };
 
   const EXPERIENCE_CATEGORIES = [
@@ -319,7 +320,7 @@ export default function Hero({
         tag: conciergeBadge || conciergePickBadge || heroDict.concierge?.pick || heroDict.badge || '',
         price: conciergePrice || conciergePickPrice || '',
         rating: '',
-        link: conciergePickLink || heroPrimaryBtnLink || '/tours',
+        link: conciergePickLink || heroPrimaryBtnLink || '/experiences',
       }
     : null;
 
@@ -441,7 +442,7 @@ export default function Hero({
               <div className={`mt-7 flex flex-wrap items-center gap-3 ${hasFeaturedCard ? '' : 'justify-center'}`}>
                 {showPrimaryBtn && (
                   <Link
-                    href={heroPrimaryBtnLink || '/tours'}
+                    href={heroPrimaryBtnLink || '/experiences'}
                     className="group inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] px-7 py-3.5 text-xs font-black uppercase tracking-[0.16em] text-[#070F1E] shadow-xl shadow-[#00E5FF]/20 transition-all duration-300 hover:scale-[1.03] hover:shadow-[#00E5FF]/40"
                   >
                     <span>{finalPrimaryBtn}</span>
@@ -469,8 +470,6 @@ export default function Hero({
                   { key: 'ALL' as const, label: 'All', show: true },
                   { key: 'EXPERIENCE' as const, label: 'Experiences', show: enabledVerticals.EXPERIENCE },
                   { key: 'STAY' as const, label: 'Stays', show: enabledVerticals.STAY },
-                  { key: 'TRANSFER' as const, label: 'Transfers', show: enabledVerticals.TRANSFER },
-                  { key: 'SERVICE' as const, label: 'Services', show: enabledVerticals.SERVICE },
                 ]
                   .filter((t) => t.show)
                   .map((tab) => (
@@ -511,12 +510,8 @@ export default function Hero({
                   }}
                   placeholder={
                     activeVertical === 'STAY'
-                      ? 'Destination or villa...'
-                      : activeVertical === 'TRANSFER'
-                      ? 'Pickup airport, hotel or route...'
-                      : activeVertical === 'SERVICE'
-                      ? 'Photographer, concierge, service...'
-                      : (dict?.hero as any)?.searchPlaceholder || 'Search tours, stays, transfers…'
+                      ? 'Destination or property...'
+                      : (dict?.hero as any)?.searchPlaceholder || 'Search experiences, stays, destinations…'
                   }
                   className="min-w-0 flex-1 bg-transparent py-3.5 pl-3 pr-2 text-sm text-white placeholder-slate-400 outline-none"
                 />
@@ -579,7 +574,7 @@ export default function Hero({
                             type="button"
                             onClick={() => {
                               setIsSearchFocused(false);
-                              router.push(`/tours?destination=${d.slug}`);
+                              router.push(`/experiences?destination=${d.slug}`);
                             }}
                             className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-white transition hover:bg-white/10"
                           >
@@ -609,7 +604,7 @@ export default function Hero({
                             type="button"
                             onClick={() => {
                               setIsSearchFocused(false);
-                              router.push(`/tours/${t.slug}`);
+                              router.push(`/experiences/${t.slug}`);
                             }}
                             className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-white transition hover:bg-white/10"
                           >
@@ -636,7 +631,7 @@ export default function Hero({
                             type="button"
                             onClick={() => {
                               setIsSearchFocused(false);
-                              router.push(`/tours?category=${c.key}`);
+                              router.push(`/experiences?category=${c.key}`);
                             }}
                             className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-300 transition hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 hover:text-white"
                           >
@@ -660,7 +655,7 @@ export default function Hero({
                       type="button"
                       onClick={() => {
                         setIsSearchFocused(false);
-                        router.push(`/tours?search=${encodeURIComponent(searchQuery.trim())}`);
+                        router.push(`/experiences?search=${encodeURIComponent(searchQuery.trim())}`);
                       }}
                       className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-center text-xs font-bold text-[#00E5FF] transition hover:bg-[#00E5FF]/10"
                     >

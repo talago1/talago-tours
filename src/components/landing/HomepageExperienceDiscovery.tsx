@@ -80,11 +80,12 @@ export default function HomepageExperienceDiscovery({
   }, [activeTours, collections, language]);
 
   // If no tours exist and no vertical shelves, return null gracefully
+  const allExperiences = verticalShelves
+    ? [...verticalShelves.experiences, ...verticalShelves.transfers]
+    : [];
   const hasShelves = Boolean(
     verticalShelves &&
-      (verticalShelves.stays.length > 0 ||
-        verticalShelves.experiences.length > 0 ||
-        verticalShelves.transfers.length > 0)
+      (verticalShelves.stays.length > 0 || allExperiences.length > 0)
   );
   if (activeTours.length === 0 && !hasShelves) {
     return null;
@@ -98,25 +99,16 @@ export default function HomepageExperienceDiscovery({
           title="Stays, Villas & Boutique Resorts"
           subtitle="Handpicked private villas, beachfront apartments & stays booked per night"
           tours={verticalShelves.stays}
-          viewAllLink="/tours?vertical=STAY"
+          viewAllLink="/stays"
         />
       )}
-      {verticalShelves && verticalShelves.experiences.length > 0 && (
+      {allExperiences.length > 0 && (
         <ExperienceCarousel
           id="vertical-experiences"
-          title="Top Rated Tours & Experiences"
-          subtitle="Instant confirmation excursions, sea cruises & guided adventures"
-          tours={verticalShelves.experiences}
-          viewAllLink="/tours?vertical=EXPERIENCE"
-        />
-      )}
-      {verticalShelves && verticalShelves.transfers.length > 0 && (
-        <ExperienceCarousel
-          id="vertical-transfers"
-          title="Private Transfers & Local Services"
-          subtitle="Direct airport pickups, private drivers & vetted destination concierge"
-          tours={verticalShelves.transfers}
-          viewAllLink="/tours?vertical=TRANSFER"
+          title="Top Rated Experiences"
+          subtitle="Instant confirmation excursions, sea cruises, transfers & local services"
+          tours={allExperiences}
+          viewAllLink="/experiences"
         />
       )}
       {collectionElements}

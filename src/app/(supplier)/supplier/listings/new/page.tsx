@@ -273,9 +273,9 @@ export default function NewSupplierListingPage() {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={
                   vertical === 'STAY'
-                    ? 'e.g. Beachfront 3BR Pool Villa in El Gouna'
+                    ? 'e.g. Beachfront 3BR Pool Villa in Marina Town'
                     : vertical === 'TRANSFER'
-                    ? 'e.g. Private VIP Van: Hurghada Airport (HRG) to Soma Bay'
+                    ? 'e.g. Private VIP Van: International Airport (HRG) to Peninsula Bay'
                     : vertical === 'SERVICE'
                     ? 'e.g. Private Vacation Photographer (2-Hour Sunset Shoot)'
                     : 'e.g. Private Sunset Yacht Charter with Snorkeling'
@@ -353,7 +353,7 @@ export default function NewSupplierListingPage() {
                   {TRANSFER_VEHICLE_CLASSES.map((vc) => <option key={vc} value={vc}>{vc}</option>)}
                 </select>
                 <input type="text" value={verticalSpecs.routeFrom || ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeFrom: e.target.value })} placeholder="Route From (e.g. HRG Airport)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
-                <input type="text" value={verticalSpecs.routeTo || ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeTo: e.target.value })} placeholder="Route To (e.g. El Gouna)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
+                <input type="text" value={verticalSpecs.routeTo || ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, routeTo: e.target.value })} placeholder="Route To (e.g. Marina Town)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
                 <input type="number" min={0} value={verticalSpecs.maxLuggage ?? 3} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, maxLuggage: Number(e.target.value) || 0 })} placeholder="Max Luggage Bags" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
                 <input type="number" min={0} value={verticalSpecs.roundTripPrice ?? ''} onChange={(e) => setVerticalSpecs({ ...verticalSpecs, roundTripPrice: Number(e.target.value) || 0 })} placeholder="Round-Trip Price (USD)" className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white" />
               </div>

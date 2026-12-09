@@ -5,7 +5,7 @@ import { timingSafeEqual, createHmac } from 'crypto';
 import type { WebhookPayload, PaymentGatewayLog, WebhookResponse } from '@/types/payment';
 
 // Paymob HMAC specification: these fields must appear in exactly this order.
-// See: https://developers.paymob.com/egypt/hmac-calculation
+// See: https://developers.paymob.com/your destination/hmac-calculation
 const PAYMOB_HMAC_FIELDS = [
   'amount_cents',
   'created_at',

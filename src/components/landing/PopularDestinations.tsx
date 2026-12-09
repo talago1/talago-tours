@@ -51,11 +51,11 @@ export default function PopularDestinations({ destinations }: PopularDestination
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
               {(dict.catalog as any).popularDestinationsSubtitle ||
-                'Explore Egypt’s most iconic regions across the Red Sea, Nile Valley, and desert oases.'}
+                'Explore your destination’s most iconic regions across the coastal, Nile Valley, and desert oases.'}
             </p>
           </div>
           <Link
-            href="/tours"
+            href="/experiences"
             className="inline-flex self-start sm:self-auto items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-black text-white transition-all duration-300 hover:scale-[1.02] hover:border-[#EAB308]/40 hover:bg-[#EAB308]/10 hover:text-[#EAB308]"
           >
             {dict.catalog.viewAllDestinations}
@@ -76,7 +76,7 @@ export default function PopularDestinations({ destinations }: PopularDestination
             return (
               <Link
                 key={dest.id}
-                href={`/tours?destination=${dest.slug}`}
+                href={`/experiences?destination=${dest.slug}`}
                 className="group relative w-[72vw] max-w-[270px] shrink-0 snap-start sm:w-auto overflow-hidden rounded-[1.75rem] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[#00E5FF]/20"
               >
                 <div className={`aspect-[4/5] bg-gradient-to-br ${getGradient(index)} p-5 flex flex-col justify-end relative`}>

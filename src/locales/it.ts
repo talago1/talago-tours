@@ -36,16 +36,16 @@ export const it: typeof en = {
       historical: 'Meraviglie storiche e culturali',
     },
 
-    badge: 'Tour di lusso in Egitto, fughe sul Mar Rosso e spedizioni sul Nilo',
+    badge: 'Esperienze e soggiorni selezionati in tutto il mondo',
     tagline: 'Non un tour. Un ricordo.',
-    title: "Svela le meraviglie straordinarie e i paradisi nascosti dell'Egitto",
-    description: "Dove le profondità incontaminate del Mar Rosso incontrano maestose dune dorate e templi millenari sul Nilo. TALAGO organizza escursioni in yacht, fughe su isole private, safari nel deserto ed esperienze culturali con ospitalità d'élite.",
+    title: "Svela le meraviglie straordinarie e i paradisi nascosti nel mondo",
+    description: "Dove le profondità incontaminate sulla costa incontrano maestose dune dorate e templi millenari sul Nilo. TALAGO organizza escursioni in yacht, fughe su isole private, safari nel deserto ed esperienze culturali con ospitalità d'élite.",
     exploreButton: 'Esplora i Tour Esclusivi',
     activeExperiences: 'esperienze attive disponibili',
     guestProofButton: 'Recensioni degli Ospiti',
     metrics: {
       ratingValue: 'Dal 2016',
-      ratingLabel: 'Operatore locale Mar Rosso',
+      ratingLabel: 'Operatori locali verificati',
       bookingsValue: '100%',
       bookingsLabel: 'Prezzi diretti garantiti',
       conciergeValue: '24/7',
@@ -176,7 +176,7 @@ export const it: typeof en = {
     exploreAllDestinations: 'Esplora tutte le destinazioni',
     viewAllDestinations: 'Vedi tutte le destinazioni',
     popularDestinations: 'Destinazioni Popolari',
-    popularDestinationsSubtitle: 'Esplora le regioni più iconiche dell’Egitto tra Mar Rosso, Valle del Nilo e oasi nel deserto.',
+    popularDestinationsSubtitle: 'Esplora le regioni più iconiche nel mondo tra sulla costa, Valle del Nilo e oasi nel deserto.',
     noResultsFilterTitle: 'Nessuna esperienza per questa selezione',
     noResultsFilterDesc: 'Prova a scegliere Tutte le destinazioni o un’altra categoria.',
     browseAllTours: 'Sfoglia l’intero elenco esperienze e i filtri',
@@ -210,8 +210,8 @@ export const it: typeof en = {
   },
   about: {
     badge: 'CHARTER DI LUSSO & SPEDIZIONI TERRESTRI',
-    title: 'Definiamo l’eccellenza nell’esplorazione del Mar Rosso e del deserto',
-    intro: 'Fondata con un’unica ossessione: sostituire le tipiche escursioni turistiche con esperienze su misura di livello yacht in tutto l\'Egitto — dal Mar Rosso al Nilo. TALAGO unisce l\'avventura del deserto incontaminato, la cultura antica e il lusso marino d\'élite.',
+    title: 'Definiamo l’eccellenza nell’esplorazione sulla costa e del deserto',
+    intro: 'Fondata con un’unica ossessione: sostituire le tipiche escursioni turistiche con esperienze su misura di livello yacht in tutto l\'nel mondo — dal sulla costa al Nilo. TALAGO unisce l\'avventura del deserto incontaminato, la cultura antica e il lusso marino d\'élite.',
     philosophy: {
       title: 'La nostra maestria e filosofia',
       p1: 'Crediamo che il servizio premium consista nell’anticipare i desideri. Dagli snack personalizzati durante i safari in quad agli asciugamani caldi dopo le immersioni, TALAGO garantisce il massimo comfort in ogni momento.',
@@ -227,7 +227,7 @@ export const it: typeof en = {
     trust: {
       title: 'Standard d’Élite',
       captains: 'Capitani Certificati',
-      captainsDesc: 'Professionisti qualificati con una profonda conoscenza dei reef del Mar Rosso e delle isole private.',
+      captainsDesc: 'Professionisti qualificati con una profonda conoscenza dei reef sulla costa e delle isole private.',
       hospitality: 'Catering Privato',
       hospitalityDesc: 'Pranzi a base di pesce fresco preparati al momento e cene nelle oasi del deserto serviti da host dedicati.'
     }
@@ -335,7 +335,7 @@ export const it: typeof en = {
     namePlaceholder: 'Mario Rossi',
     badge: 'Rimani aggiornato',
     heading: 'Non perderti nessuna avventura',
-    description: 'Iscriviti per offerte esclusive e ispirazioni di viaggio dal Mar Rosso.',
+    description: 'Iscriviti per offerte esclusive e ispirazioni di viaggio dal sulla costa.',
     placeholder: 'tua@email.it',
     subscribeButton: 'Iscriviti',
     successMessage: 'Iscritto! Controlla la tua casella di posta per il messaggio di benvenuto.',
@@ -444,7 +444,7 @@ export const it: typeof en = {
   },
   destinationsPage: {
     title: 'Tutte le destinazioni',
-    subtitle: 'Esplora la nostra collezione completa di destinazioni sul Mar Rosso e nel deserto',
+    subtitle: 'Esplora la nostra collezione completa di destinazioni sulla costa e nel deserto',
     toursAvailable: 'Tour disponibili',
     noDestinations: 'Nessuna destinazione trovata.',
     exploreButton: 'Esplora destinazioni',
@@ -634,8 +634,8 @@ export const it: typeof en = {
   },
   blog: {
     badge: 'Guide editoriali',
-    title: 'Guide curati sull’Egitto',
-    description: 'Consigli da insider su immersioni nel Mar Rosso, charter di yacht e safari nel deserto.',
+    title: 'Guide di viaggio selezionate',
+    description: 'Consigli da insider su immersioni nel sulla costa, charter di yacht e safari nel deserto.',
     searchPlaceholder: 'Cerca articoli...',
     allCategories: 'Tutte',
     minRead: '{minutes} min di lettura',

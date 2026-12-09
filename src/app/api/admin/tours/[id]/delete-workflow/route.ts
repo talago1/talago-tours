@@ -229,8 +229,8 @@ export async function POST(
 
       // Clear caches
       try {
-        revalidatePath('/tours');
-        revalidatePath(`/tours/${tour.slug}`);
+        revalidatePath('/experiences');
+        revalidatePath(`/experiences/${tour.slug}`);
         revalidatePath('/admin/tours');
       } catch (e) {}
 
@@ -295,8 +295,8 @@ export async function POST(
 
       // Clear caches
       try {
-        revalidatePath('/tours');
-        revalidatePath(`/tours/${tour.slug}`);
+        revalidatePath('/experiences');
+        revalidatePath(`/experiences/${tour.slug}`);
         revalidatePath('/admin/tours');
       } catch (e) {}
 
@@ -430,9 +430,9 @@ export async function POST(
 
       // Clear caches
       try {
-        revalidatePath('/tours');
-        revalidatePath(`/tours/${tour.slug}`);
-        revalidatePath(`/tours/${replacementTour.slug}`);
+        revalidatePath('/experiences');
+        revalidatePath(`/experiences/${tour.slug}`);
+        revalidatePath(`/experiences/${replacementTour.slug}`);
         revalidatePath('/admin/tours');
       } catch (e) {}
 

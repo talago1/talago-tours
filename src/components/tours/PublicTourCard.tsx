@@ -286,7 +286,7 @@ export default function PublicTourCard({
               </span>
             ) : (
               <span className="rounded bg-[#070F1E]/85 px-1.5 py-0.5 text-[9px] font-black uppercase text-[#00E5FF] border border-white/20">
-                {tour.destination?.name || 'Red Sea'}
+                {tour.destination?.name || 'coastal'}
               </span>
             )}
           </div>
@@ -302,14 +302,14 @@ export default function PublicTourCard({
 
         {/* Mobile Content Area — IS a Link for navigation */}
         <Link
-          href={`/tours/${tour.slug}`}
+          href={`/experiences/${tour.slug}`}
           className="flex flex-1 flex-col justify-between p-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
         >
           <div>
             {/* Top Row: Location & Rating */}
             <div className="flex items-center justify-between gap-1 mb-1.5 text-[11px]">
               <span className="font-bold text-[#00E5FF] truncate max-w-[130px]">
-                {(tour.destination?.name ? getLocalizedDestinationName(tour.destination.slug, language, tour.destination.name) : getLocalizedDestinationName('red-sea', language, 'Red Sea'))} · {formatTourCategory(tour.category)}
+                {(tour.destination?.name ? getLocalizedDestinationName(tour.destination.slug, language, tour.destination.name) : getLocalizedDestinationName('red-sea', language, 'coastal'))} · {formatTourCategory(tour.category)}
               </span>
               {tour.ratingCount > 0 ? (
                 <span className="flex items-center gap-0.5 font-bold text-white shrink-0">
@@ -371,7 +371,7 @@ export default function PublicTourCard({
           Full card is a Link. Hover triggers CarouselImages auto-advance.
           ════════════════════════════════════════════════════════════════ */}
       <Link
-        href={`/tours/${tour.slug}`}
+        href={`/experiences/${tour.slug}`}
         className="hidden sm:flex flex-col h-full cursor-pointer justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
       >
         {/* Desktop Media Container */}
@@ -396,7 +396,7 @@ export default function PublicTourCard({
           <div className="flex absolute left-3.5 right-3.5 top-3.5 z-10 items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/85 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
               <MapPin className="h-3 w-3 text-[#00E5FF]" />
-              {tour.destination?.name || 'Red Sea'}
+              {tour.destination?.name || 'coastal'}
             </span>
 
             {tour.isBestSeller ? (

@@ -25,7 +25,7 @@ export default function AdminSettingsCompanyPage() {
             Company & Legal Profile
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-            Configure your registered Egyptian corporate identity, Commercial Registry (السجل التجاري), Tax Card, Ministry of Tourism licenses, and business operating models securely without exposing sensitive secrets in public code.
+            Configure your registered local corporate identity, Commercial Registry (السجل التجاري), Tax Card, Ministry of Tourism licenses, and business operating models securely without exposing sensitive secrets in public code.
           </p>
         </div>
 

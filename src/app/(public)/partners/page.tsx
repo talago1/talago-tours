@@ -104,7 +104,7 @@ export default function PartnersPage() {
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
             Public online supplier onboarding is temporarily paused while we calibrate our operator dispatch network.
-            If you are a licensed Egyptian excursion operator or yacht fleet owner interested in working with TALAGO,
+            If you are a licensed local excursion operator or yacht fleet owner interested in working with TALAGO,
             please reach out directly to our concierge operations desk.
           </p>
 
@@ -252,7 +252,7 @@ export default function PartnersPage() {
                       required
                       value={formState.companyName}
                       onChange={(e) => setFormState({ ...formState, companyName: e.target.value })}
-                      placeholder="e.g. Red Sea Marine Charters"
+                      placeholder="e.g. coastal Marine Charters"
                       className="w-full rounded-2xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#00E5FF]"
                     />
                   </label>
@@ -312,7 +312,7 @@ export default function PartnersPage() {
                       required
                       value={formState.country}
                       onChange={(e) => setFormState({ ...formState, country: e.target.value })}
-                      placeholder="e.g. Egypt, UAE, Turkey..."
+                      placeholder="e.g. your destination, UAE, Turkey..."
                       className="w-full rounded-2xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#00E5FF]"
                     />
                   </label>
@@ -326,7 +326,7 @@ export default function PartnersPage() {
                       required
                       value={formState.city}
                       onChange={(e) => setFormState({ ...formState, city: e.target.value })}
-                      placeholder="e.g. Hurghada, Dubai, Cairo"
+                      placeholder="e.g. Destination City, Dubai, Capital City"
                       className="w-full rounded-2xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#00E5FF]"
                     />
                   </label>

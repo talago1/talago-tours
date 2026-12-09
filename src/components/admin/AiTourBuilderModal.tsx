@@ -37,11 +37,11 @@ interface AiTourBuilderModalProps {
 type BuilderMode = 'prompt' | 'url' | 'text';
 
 const SUGGESTED_PROMPTS = [
-  'Desert Quad Biking Safari in Hurghada with Bedouin tea, camel ride and sunset photo stops.',
+  'Desert Quad Biking Safari in Destination City with Bedouin tea, camel ride and sunset photo stops.',
   'Full-day Snorkeling Boat Cruise to Giftun Island & Orange Bay with buffet lunch and water sports.',
-  'Private Day Tour to Luxor from Hurghada: Valley of the Kings, Karnak Temple and Colossi of Memnon.',
-  'Red Sea Dolphin House & Snorkeling Experience with guided reef swimming and hotel transfers.',
-  'Cairo & Pyramids of Giza day excursion by flight with Egyptian Museum and private Egyptologist guide.',
+  'Private Day Tour to Heritage City from Destination City: Valley of the Kings, Karnak Temple and Colossi of Memnon.',
+  'coastal Dolphin House & Snorkeling Experience with guided reef swimming and hotel transfers.',
+  'Historic Capital & Landmarks day excursion by flight with local Museum and private your destinationologist guide.',
 ];
 
 const CATEGORIES = [
@@ -513,7 +513,7 @@ export default function AiTourBuilderModal({
                   onChange={(e) => setDestinationId(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs text-white focus:border-[#00E5FF] focus:outline-none"
                 >
-                  <option value="">Auto-detect / Egypt General</option>
+                  <option value="">Auto-detect / your destination General</option>
                   {destinations.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
@@ -551,7 +551,7 @@ export default function AiTourBuilderModal({
                     rows={4}
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
-                    placeholder="Describe your tour in plain English (e.g. 'Create a luxury catamaran snorkeling trip in Hurghada with seafood lunch, hotel transfers, and swimming with dolphins at Shaab El Erg...')"
+                    placeholder="Describe your tour in plain English (e.g. 'Create a luxury catamaran snorkeling trip in Destination City with seafood lunch, hotel transfers, and swimming with dolphins at Shaab El Erg...')"
                     className="w-full rounded-2xl border border-white/10 bg-black/40 p-4 text-xs text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none leading-relaxed"
                   />
                 </div>
@@ -589,7 +589,7 @@ export default function AiTourBuilderModal({
                       type="url"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
-                      placeholder="https://www.viator.com/tours/Hurghada/... or GetYourGuide URL"
+                      placeholder="https://www.viator.com/tours/Destination City/... or GetYourGuide URL"
                       className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 pl-10 text-xs text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none font-mono"
                     />
                     <Globe className="h-4 w-4 text-slate-400 absolute left-3.5 top-3.5" />

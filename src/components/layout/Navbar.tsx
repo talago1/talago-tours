@@ -9,7 +9,6 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { useAuth } from '@/context/AuthContext';
 import NavLinks from './NavLinks';
 import NavActions from './NavActions';
-import GlobalSearch from './GlobalSearch';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string }[] = [
@@ -59,17 +58,10 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 lg:flex">
-          <Link
-            href="/"
-            className="rounded-xl px-4 py-2 text-sm font-semibold tracking-wide text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
-          >
-            {dict?.navbar?.home || 'Home'}
-          </Link>
+        <nav className="hidden items-center gap-2 lg:flex">
           <Suspense fallback={null}>
             <NavLinks />
           </Suspense>
-          <GlobalSearch />
           <NavActions />
         </nav>
 
@@ -95,46 +87,22 @@ export default function Navbar() {
             {/* Links */}
             <nav className="flex flex-col gap-1.5">
               <Link
-                href="/"
+                href="/experiences"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
               >
-                {dict?.navbar?.home || 'Home'}
+                {(dict.navbar as Record<string, string>)?.experiences || 'Experiences'}
               </Link>
               <Link
-                href="/tours"
+                href="/stays"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
               >
-                {dict.navbar.tours}
+                {(dict.navbar as Record<string, string>)?.stays || 'Stays'}
               </Link>
               <Link
-                href="/destinations"
+                href="/partners"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
               >
-                {dict.navbar.destinations}
-              </Link>
-              <Link
-                href="/blog"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
-              >
-                {dict.navbar.blog}
-              </Link>
-              <Link
-                href="/about"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
-              >
-                {dict.navbar.aboutUs}
-              </Link>
-              <Link
-                href="/faq"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
-              >
-                {dict.navbar.faq}
-              </Link>
-              <Link
-                href="/support"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
-              >
-                {dict.footer?.contactUs || 'Concierge & Support'}
+                Become a partner
               </Link>
             </nav>
 

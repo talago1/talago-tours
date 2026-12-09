@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     const generated = await generateAiBlogPost({
       topic: topic.trim(),
-      destinationName: destinationName || 'Egypt',
+      destinationName: destinationName || 'your destination',
       category: category || 'Travel Guide',
     });
 

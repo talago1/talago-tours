@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Sputnik8-style Continuous Booking & Registration UX', () => {
   test('1. Floating Check Availability, lower booking section, horizontal date tiles, live price & single-step Customer Details form', async ({ page }) => {
-    await page.goto('/tours');
+    await page.goto('/experiences');
     const firstTourLink = page.locator('a[href^="/tours/"]').locator('visible=true').first();
     await expect(firstTourLink).toBeVisible({ timeout: 10000 });
     const href = await firstTourLink.getAttribute('href');

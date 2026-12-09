@@ -90,7 +90,7 @@ function SupplierShell({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-white/10 p-3 space-y-2">
           <Link
-            href="/tours"
+            href="/experiences"
             className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs font-bold text-slate-300 hover:border-[#00E5FF]/40 hover:text-white transition"
           >
             <Compass className="h-4 w-4 text-[#00E5FF]" />

@@ -252,7 +252,7 @@ export default function AdminCampaignsPage() {
 
   const handleCopyUrl = (c: string) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://talago-tours.com';
-    const url = `${origin}/tours?promo=${encodeURIComponent(c)}`;
+    const url = `${origin}/experiences?promo=${encodeURIComponent(c)}`;
     navigator.clipboard.writeText(url);
     setCopiedUrl(c);
     setTimeout(() => setCopiedUrl(null), 2500);
@@ -412,7 +412,7 @@ export default function AdminCampaignsPage() {
                   minLength={4}
                   value={blastSubject}
                   onChange={(e) => setBlastSubject(e.target.value)}
-                  placeholder="e.g. Exclusive Flash Sale — 20% Off All Egypt Tours This Weekend"
+                  placeholder="e.g. Exclusive Flash Sale — 20% Off All your destination Tours This Weekend"
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#06B6D4]"
                 />
               </div>
@@ -427,7 +427,7 @@ export default function AdminCampaignsPage() {
                   rows={8}
                   value={blastBody}
                   onChange={(e) => setBlastBody(e.target.value)}
-                  placeholder={"<h2>Explore Egypt like never before</h2>\n<p>We have incredible new tours just for you...</p>"}
+                  placeholder={"<h2>Explore your destination like never before</h2>\n<p>We have incredible new tours just for you...</p>"}
                   className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 font-mono text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#06B6D4] resize-y"
                 />
                 <p className="mt-1.5 text-[11px] text-slate-500">

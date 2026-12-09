@@ -101,7 +101,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     type: 'featured',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?sort=popular',
+    viewAllLink: '/experiences?sort=popular',
     order: 0,
     translations: {
       de: { title: 'Top-Erlebnisse in Ägypten', subtitle: 'Handverlesene und beliebteste Aktivitäten mit verifizierten Bewertungen' },
@@ -121,7 +121,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'hurghada',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?destination=hurghada',
+    viewAllLink: '/experiences?destination=hurghada',
     order: 1,
     translations: {
       de: { title: 'Aktivitäten in Hurghada', subtitle: 'Kristallklare Riffe, Giftun-Insel-Bootstouren und Quad-Safaris' },
@@ -141,7 +141,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'sharm-el-sheikh',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?destination=sharm-el-sheikh',
+    viewAllLink: '/experiences?destination=sharm-el-sheikh',
     order: 2,
     translations: {
       de: { title: 'Aktivitäten in Sharm El Sheikh', subtitle: 'Weltbekanntes Tauchen in Ras Mohammed & Sinai-Bergtouren' },
@@ -161,7 +161,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'marsa-alam',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?destination=marsa-alam',
+    viewAllLink: '/experiences?destination=marsa-alam',
     order: 3,
     translations: {
       de: { title: 'Aktivitäten in Marsa Alam', subtitle: 'Meeresschildkröten beobachten, unberührte Buchten und Delfinriffe' },
@@ -177,7 +177,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'cairo',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?destination=cairo',
+    viewAllLink: '/experiences?destination=cairo',
     order: 4,
     translations: {
       de: { title: 'Aktivitäten in Kairo', subtitle: 'Die großen Pyramiden von Gizeh, das Grand Museum & Nil-Dinner-Kreuzfahrten' },
@@ -193,7 +193,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'luxor',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?destination=luxor',
+    viewAllLink: '/experiences?destination=luxor',
     order: 5,
     translations: {
       de: { title: 'Aktivitäten in Luxor', subtitle: 'Tal der Könige, Karnak-Tempel & Heißluftballonfahrten zum Sonnenaufgang' },
@@ -209,7 +209,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'sea',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?type=sea',
+    viewAllLink: '/experiences?type=sea',
     order: 6,
     translations: {
       de: { title: 'See- & Bootstouren', subtitle: 'Private Katamarane, Inselhüpfen und Halbtauchboot-Touren' },
@@ -225,7 +225,7 @@ export const DEFAULT_HOMEPAGE_COLLECTIONS: HomepageCollectionConfig[] = [
     targetSlug: 'safari',
     enabled: true,
     maxItems: 8,
-    viewAllLink: '/tours?type=safari',
+    viewAllLink: '/experiences?type=safari',
     order: 7,
     translations: {
       de: { title: 'Wüsten- & Safari-Abenteuer', subtitle: 'Quads, Dünenbuggys, Beduinentee und Abendessen unter den Sternen' },
