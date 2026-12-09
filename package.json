@@ -12,16 +12,10 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:seed": "node scripts/seed_comprehensive_catalog.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "@supabase/functions-js": "^2.106.2",
-    "@supabase/gotrue-js": "^2.105.4",
-    "@supabase/postgrest-js": "^2.106.2",
-    "@supabase/realtime-js": "^2.106.2",
-    "@supabase/storage-js": "^2.106.2",
     "@supabase/supabase-js": "^2.106.2",
     "jose": "^6.2.15",
     "lucide-react": "^1.17.0",

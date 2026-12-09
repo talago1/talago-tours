@@ -1,79 +1,65 @@
-# AGENTS.md — Talago Tours Engineering Directives
+# AGENTS.md — TALAGO Engineering Constitution
 
-Talago Tours is a high-performance Next.js 14 (App Router) tourism platform with Supabase authentication, PostgreSQL via Prisma ORM, and multi-lingual storefront (8 locales: `en`, `de`, `ru`, `uk`, `fr`, `it`, `pl`, `es`).
-
----
-
-## 1. Fast Orientation (Never Rescan the Entire Codebase)
-
-Before making any changes, future agents MUST follow this sequence:
-
-1. **Read this file (`AGENTS.md`)** for project invariants and quality gates.
-2. **Read `docs/README.md`** to locate the authoritative subsystem documentation.
-3. **Check Graphify knowledge graph** (`graphify-out/`):
-   - Run `graphify query "<feature or component>"` for scoped dependency exploration.
-   - Run `graphify path "<ComponentA>" "<ComponentB>"` for relationship tracing.
-4. **Never scan the codebase file-by-file**: Use targeted search, Grep, or Graphify. Do not reinstall existing skills or recreate existing modules.
+This is the **sole authoritative** development policy for **TALAGO** (never "Talago Tours", never separate brands).
 
 ---
 
-## 2. Core Subsystem Ownership (Single Source of Truth)
+## 1. Product & Domain Separation (Mandatory)
 
-Every major responsibility has exactly one canonical owner:
+TALAGO is ONE brand with **two independent commercial domains**:
 
-| Responsibility | Canonical Owner | Key Path |
-|---|---|---|
-| **Authentication State** | Central `AuthContext` + JWT verified server cookie | `src/context/AuthContext.tsx`, `src/app/api/auth/session/route.ts` |
-| **Booking Engine** | Unified Booking API + DB unique idempotencyKey | `src/app/api/checkout/initialize/route.ts`, `src/utils/bookingDraftStorage.ts` |
-| **UI Components** | Modular Domain Components (`ContinuousBookingModal`, `PublicTourCard`) | `src/components/tours/`, `src/components/landing/` |
-| **Taxonomy & Translations** | Canonical destination & category maps | `src/utils/destinationTranslations.ts`, `src/locales/` |
-| **Database Access** | Authoritative Prisma client & schema | `src/lib/prisma.ts`, `prisma/schema.prisma` |
-| **Notification Center** | Portal-mounted notification component (`z-[9999]`) | `src/components/admin/AdminNotificationCenter.tsx` |
+1. **Experiences (`experiences`)** — Tours, excursions, activities, adventures, water/cultural/historical experiences, tourist services.
+   - Flow: Discover → Search → Experience Details → Date/Participants → 2-Step Booking → Confirmation.
+2. **Stays & Property Marketplace (`stays`)** — Apartments, studios, rooms, hotels, villas, chalets, holiday homes:
+   - **Short-Term Stay** (nightly booking, unit/room capacity, double-booking prevention)
+   - **Long-Term Rental** (monthly/configured term, enquiry/booking)
+   - **Property for Sale** (sale listing, enquiry/viewing request only — NEVER accommodation reservation)
 
-**Rules:**
-- **Never create competing duplicate booking or auth engines.**
-- **Never invent fields** that do not exist in `prisma/schema.prisma`.
-- **Never bypass server-side validation or idempotency.**
+**Non-negotiable separation rules:**
+- Separate Creators (Experience Creator vs Stay Creator). Never one generic Listing Creator.
+- Separate Booking models, availability engines, and booking forms (`ExperienceBooking` vs `StayBooking` vs `PropertyEnquiry`).
+- Shared core services only: authentication, media, notifications, payments, localization, geography (`Country → Region → City → Destination`), auditing.
 
 ---
 
-## 3. Standard Commands & Quality Gates
+## 2. Four Independent Portals & Approval Workflow
 
-Run these commands to verify changes:
-
-- **Type Check:** `npx tsc --noEmit` (Must be 0 errors)
-- **Production Build:** `npm run build` (All 93+ routes must be green)
-- **End-to-End Tests:** `npx playwright test` (Must pass without failures)
-- **Prisma DB Sync:** `npx prisma db push` (Only after verifying schema changes)
-- **Graphify Update:** `graphify update .` (After modifying code)
+- **Public & Customer (`/`, `/experiences`, `/stays`, `/account`)**: One account accesses both domains; booking records stay separate.
+- **Supplier (`/supplier`)**: Manage profile, create/edit drafts for Experiences and/or Stays, submit for Admin approval. Suppliers can **never** publish directly.
+- **Affiliate (`/affiliate`)**: Registration, referral links, tracking, conversions, commissions, withdrawals.
+- **Admin (`/admin`)**: Central control of users, suppliers, affiliates, roles/permissions, feature switches (portals/domains/auth methods/channels), approvals (`Draft → Submitted → Under Review → Approved → Published`, plus `Changes Requested`, `Rejected`, `Paused`, `Archived`), content, AI, translations, payments, audit logs.
 
 ---
 
-## 4. Code Standards & Patterns
+## 3. Architecture, Code & Database Standards
 
-- **Language:** TypeScript Strict (`strict: true`), `@/*` alias for `./src/*`.
-- **Styling:** Tailwind CSS only. Use design tokens defined in `src/styles/` or standard Tailwind classes.
-- **Components:** Server Components by default; add `'use client'` only when interactive state, hooks, or browser events are required.
-- **Data Fetching:** Server-side queries where possible; API routes for client mutations.
-- **Idempotency:** All payment and reservation initialization requests must submit and enforce an `idempotencyKey`.
-- **Localization:** 8 supported locales (`en`, `de`, `es`, `fr`, `it`, `pl`, `ru`, `uk`). Always test that non-English languages do not leak hardcoded English strings.
-
----
-
-## 5. Security & Data Protection
-
-- **Production Data is Sacred:** Never delete real customer accounts, bookings, transactions, or reviews.
-- **Fail-Closed Auth:** Server-side API routes must verify JWT or session tokens before exposing customer or admin data.
-- **Secrets:** Never commit `.env` or API keys. Always use environment variables.
+- **Structure**: `src/app/` (App Router shells), `src/domains/experiences/`, `src/domains/stays/`, `src/core/` (auth, payments, notifications, ai, localization, media, audit, geography), `src/components/`, `prisma/`.
+- **Code quality**: TypeScript `strict: true`; no giant monolithic files; no duplicated business logic; no dead code or unused deps; no fake production data/reviews/counts; no hardcoded business rules.
+- **Database**: PostgreSQL via Prisma (`prisma/schema.prisma`). Explicit relations, indexes, constraints, transactional writes, integer minor units + ISO currency for all money fields. Row-Level Security (RLS) enabled on all Supabase tables with zero anon read policies.
+- **Booking limits**: Maximum **2 primary steps** for both Experience Booking and Stay Booking. Reuse saved customer details; never re-ask known fields.
+- **AI**: Separate `AI Experience Creation` and `AI Stay Creation` assistants behind one provider adapter; never auto-publish; never invent real-world facts/prices/availability; keys encrypted server-side only.
+- **Localization**: `en`, `ru`, `de`, `it`, `fr`, `pl`, `es` (+ extensible, e.g. `ar` RTL). Replaceable translation provider layer.
+- **Design**: Preserve the approved TALAGO ocean-navy/turquoise/amber visual identity, light & dark modes, mobile-first, accessible contrast, zero promotional fluff.
 
 ---
 
-## 6. Documentation Index
+## 4. Security & Verification
 
-Detailed engineering documentation is organized under `docs/`:
-- `docs/README.md` — Master documentation index.
-- `docs/architecture/` — System architecture, authentication, booking, and database specifications.
-- `docs/development/` — Developer setup, TDD workflow, and debugging guides.
-- `docs/operations/` — Deployment, migrations, email, and incident runbooks.
-- `docs/design-system/` — Visual philosophy, design tokens, and UI/UX guidelines.
-- `docs/archive/` — Historical project audits, closure reports, and legacy roadmaps.
+- **Fail closed**: Every protected API/portal route verifies session, role, permissions, and resource ownership on the server.
+- **Auth**: Configurable per method (Email+Password, Google, Phone, WhatsApp OTP, Telegram) via Admin switches. Email/WhatsApp verification uses real providers; never treat phone number alone as proof of ownership.
+- **Payments**: Never treat payment initiation as confirmation; verify via server-side provider webhook/signature; audit all financial actions.
+- **Testing & Git**: Targeted checks during module work; integrated checks at milestones; never commit `.env*` or backups; never force-push or rewrite remote history without approval.
+
+---
+
+## 5. Active Project Skills (`.agents/skills/`)
+
+| Skill | Purpose |
+|---|---|
+| `security-audit` | Auth, ownership, HMAC webhooks, RBAC, PII protection |
+| `supabase-postgres-best-practices` | Schema design, indexes, RLS, transactions, locking |
+| `vercel-react-best-practices` | RSC vs client boundaries, bundle size, caching |
+| `vercel-optimize` | Production caching, edge/function cost optimization |
+| `speed-engineer` | N+1 prevention, pagination, image optimization, skeletons |
+| `frontend-design` / `ui-styling` / `ui-ux-pro-max` / `unslop` / `web-design-guidelines` | Preserving TALAGO visual identity, accessibility, responsive UI |
+| `webapp-testing` / `superpowers` | Playwright E2E, systematic debugging, TDD |
