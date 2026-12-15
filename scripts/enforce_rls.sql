@@ -147,3 +147,24 @@ CREATE POLICY "m1_service_only_audit_logs" ON "audit_logs" FOR ALL USING (auth.r
 ALTER TABLE "secret_credentials" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "m1_service_only_secret_credentials" ON "secret_credentials";
 CREATE POLICY "m1_service_only_secret_credentials" ON "secret_credentials" FOR ALL USING (auth.role() = 'service_role');
+
+-- ─── Milestone 2 Experience Domain Tables (RLS enabled, zero anon read policies) ───
+ALTER TABLE "experiences" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m2_service_only_experiences" ON "experiences";
+CREATE POLICY "m2_service_only_experiences" ON "experiences" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "experience_translations" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m2_service_only_experience_translations" ON "experience_translations";
+CREATE POLICY "m2_service_only_experience_translations" ON "experience_translations" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "experience_schedule_slots" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m2_service_only_experience_schedule_slots" ON "experience_schedule_slots";
+CREATE POLICY "m2_service_only_experience_schedule_slots" ON "experience_schedule_slots" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "experience_date_overrides" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m2_service_only_experience_date_overrides" ON "experience_date_overrides";
+CREATE POLICY "m2_service_only_experience_date_overrides" ON "experience_date_overrides" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "experience_bookings" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m2_service_only_experience_bookings" ON "experience_bookings";
+CREATE POLICY "m2_service_only_experience_bookings" ON "experience_bookings" FOR ALL USING (auth.role() = 'service_role');
