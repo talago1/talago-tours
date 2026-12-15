@@ -84,13 +84,30 @@ function AuthPageContent() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
 
-  const targetReturn = safeReturnTarget(searchParams.get('returnTo'));
+  const targetReturn = safeReturnTarget(
+    searchParams.get('next') || searchParams.get('returnTo'),
+  );
 
-  // Initialize mode and prefill email from query params
+  const [enabledMethods, setEnabledMethods] = useState({
+    emailPassword: true,
+    google: true,
+    phone: true,
+    whatsappOtp: true,
+    telegram: true,
+  });
+
   useEffect(() => {
-    if (searchParams.get('mode') === 'register') {
-      setMode('REGISTER');
-    }
+    fetch('/api/auth/methods')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.methods) setEnabledMethods(d.methods);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Sync mode and prefill email from query params
+  useEffect(() => {
+    setMode(searchParams.get('mode') === 'register' ? 'REGISTER' : 'LOGIN');
     const prefillEmail = searchParams.get('email');
     if (prefillEmail) {
       setEmail(prefillEmail);
@@ -266,29 +283,33 @@ function AuthPageContent() {
           )}
 
           {/* 1-Click Instant Social Auth */}
-          <div className="space-y-3 mb-6">
-            {/* Telegram 1-Click */}
-            <button
-              type="button"
-              onClick={handleTelegramLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 rounded-xl bg-[#229ED9] hover:bg-[#1E8EC4] text-white py-3 px-4 text-xs font-black tracking-wide shadow-lg shadow-[#229ED9]/25 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
-            >
-              <TelegramIcon className="h-4 w-4 shrink-0" />
-              <span>Continue with Telegram</span>
-            </button>
+          {(enabledMethods.telegram || enabledMethods.google) && (
+            <div className="space-y-3 mb-6">
+              {enabledMethods.telegram && (
+                <button
+                  type="button"
+                  onClick={handleTelegramLogin}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 rounded-xl bg-[#229ED9] hover:bg-[#1E8EC4] text-white py-3 px-4 text-xs font-black tracking-wide shadow-lg shadow-[#229ED9]/25 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
+                >
+                  <TelegramIcon className="h-4 w-4 shrink-0" />
+                  <span>Continue with Telegram</span>
+                </button>
+              )}
 
-            {/* Google 1-Click */}
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white py-3 px-4 text-xs font-bold tracking-wide hover:border-white/30 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
-            >
-              <GoogleIcon className="h-4 w-4 shrink-0" />
-              <span>Continue with Google</span>
-            </button>
-          </div>
+              {enabledMethods.google && (
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white py-3 px-4 text-xs font-bold tracking-wide hover:border-white/30 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
+                >
+                  <GoogleIcon className="h-4 w-4 shrink-0" />
+                  <span>Continue with Google</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Divider */}
           <div className="relative flex items-center justify-center mb-6">

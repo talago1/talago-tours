@@ -15,6 +15,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import GlobeHeroCanvas from './GlobeHeroCanvas';
 
 export interface HeroSearchDestination {
   name: string;
@@ -41,9 +42,19 @@ export interface HeroShowcaseDestination {
 }
 
 export interface HeroProps {
+  heroBackgroundMode?: 'globe' | 'image' | 'video' | 'slides';
   heroBackground?: string;
   heroBackgroundMobile?: string;
+  heroVideoUrl?: string;
+  heroSlides?: string[];
   heroOverlayOpacity?: number;
+  globeAutoRotate?: boolean;
+  globeRotationSpeed?: number;
+  globeArcCount?: number;
+  globeDotColor?: string;
+  globeArcColor?: string;
+  compact?: boolean;
+  searchTarget?: '/experiences' | '/stays';
   showHero?: boolean;
   showHeroBackground?: boolean;
   conciergePickImage?: string;
@@ -93,9 +104,19 @@ export interface HeroProps {
 }
 
 export default function Hero({
+  heroBackgroundMode = 'globe',
   heroBackground,
   heroBackgroundMobile,
+  heroVideoUrl,
+  heroSlides = [],
   heroOverlayOpacity = 40,
+  globeAutoRotate = true,
+  globeRotationSpeed = 1,
+  globeArcCount = 12,
+  globeDotColor = '#00E5FF',
+  globeArcColor = '#EAB308',
+  compact = false,
+  searchTarget = '/experiences',
   showHero = true,
   showHeroBackground = true,
   conciergePickImage,
@@ -155,8 +176,8 @@ export default function Hero({
     e.preventDefault();
     setIsSearchFocused(false);
     const q = searchQuery.trim();
-    if (q) router.push(`/tours?search=${encodeURIComponent(q)}`);
-    else router.push('/tours');
+    if (q) router.push(`${searchTarget}?q=${encodeURIComponent(q)}`);
+    else router.push(searchTarget);
   };
 
   const EXPERIENCE_CATEGORIES = [
@@ -284,10 +305,12 @@ export default function Hero({
   // The featured card is only active if showConciergePick is explicitly enabled AND
   // a title or image is provided.
   // When disabled or unconfigured, NO replacement card or fallback destination is displayed.
-  const hasFeaturedCard = Boolean(
-    showConciergePick !== false &&
-    (conciergeTitle || conciergePickTitle || conciergePickImage)
-  );
+  const hasFeaturedCard =
+    !compact &&
+    Boolean(
+      showConciergePick !== false &&
+      (conciergeTitle || conciergePickTitle || conciergePickImage),
+    );
 
   const currentShowcase: HeroShowcaseDestination | null = hasFeaturedCard
     ? {
@@ -307,13 +330,53 @@ export default function Hero({
     { value: heroMetric3Value, label: heroMetric3Label },
   ].filter((m) => Boolean(m.value && m.label));
 
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  useEffect(() => {
+    if (heroBackgroundMode !== 'slides' || heroSlides.length <= 1) return;
+    const id = setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
+    return () => clearInterval(id);
+  }, [heroBackgroundMode, heroSlides.length]);
+
+  const effectiveShowCard = !compact && hasFeaturedCard;
+
   if (!showHero) return null;
 
   return (
     <section className="relative z-30 overflow-visible bg-[#070F1E] text-[#F8FAFC]">
-      {/* Background Image / Ambient Backdrop Wrapped with overflow-hidden */}
+      {/* Background Mode: 3D Globe / Video / Slides / Image */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {showHeroBackground !== false && !heroError && heroBackgroundMobile && (
+        {showHeroBackground !== false && heroBackgroundMode === 'globe' && (
+          <GlobeHeroCanvas
+            autoRotate={globeAutoRotate}
+            rotationSpeed={globeRotationSpeed}
+            arcCount={globeArcCount}
+            dotColor={globeDotColor}
+            arcColor={globeArcColor}
+          />
+        )}
+
+        {showHeroBackground !== false && heroBackgroundMode === 'video' && heroVideoUrl && (
+          <video
+            src={heroVideoUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="h-full w-full object-cover"
+          />
+        )}
+
+        {showHeroBackground !== false && heroBackgroundMode === 'slides' && heroSlides.length > 0 && (
+          <img
+            src={heroSlides[activeSlideIdx % heroSlides.length]}
+            alt="TALAGO showcase slide"
+            className="h-full w-full object-cover transition-opacity duration-700"
+          />
+        )}
+
+        {showHeroBackground !== false && heroBackgroundMode === 'image' && !heroError && heroBackgroundMobile && (
           <Image
             src={heroBackgroundMobile}
             alt="Global luxury experiences and coastal landscapes"
@@ -324,7 +387,7 @@ export default function Hero({
             className="scale-105 object-cover object-center md:hidden"
           />
         )}
-        {showHeroBackground !== false && !heroError && (
+        {showHeroBackground !== false && heroBackgroundMode === 'image' && !heroError && (
           <Image
             src={heroBackground || '/talago-hero-red-sea-desert.png'}
             alt="Global luxury experiences and coastal landscapes"
@@ -346,8 +409,8 @@ export default function Hero({
         )}
 
         {/* Cinematic Dark & Ambient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E] via-[#070F1E]/90 to-[#070F1E]/75" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/80 via-transparent to-[#070F1E]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E] via-[#070F1E]/80 to-[#070F1E]/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/75 via-transparent to-[#070F1E]" />
 
         {/* Glowing Ambient Light Orbs */}
         <div className="pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-[#00E5FF]/10 blur-[120px]" />
@@ -355,17 +418,21 @@ export default function Hero({
         <div className="pointer-events-none absolute bottom-10 left-1/3 h-80 w-80 rounded-full bg-[#06B6D4]/10 blur-[100px]" />
       </div>
 
-      {/* Main Container - Compact and Balanced */}
-      <div className="relative mx-auto max-w-7xl px-5 pt-28 pb-16 sm:px-8 lg:px-10 lg:pt-32 lg:pb-20">
+      {/* Main Container - Compact on inner domain pages */}
+      <div
+        className={`relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 ${
+          compact ? 'pt-24 pb-10 lg:pt-28 lg:pb-12' : 'pt-28 pb-16 lg:pt-32 lg:pb-20'
+        }`}
+      >
         <div
           className={
-            hasFeaturedCard
+            effectiveShowCard
               ? 'grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14'
               : 'mx-auto max-w-4xl flex flex-col items-center text-center'
           }
         >
           {/* Left / Main Column: Global Typography & Value Proposition */}
-          <div className={hasFeaturedCard ? 'w-full' : 'w-full flex flex-col items-center text-center'}>
+          <div className={effectiveShowCard ? 'w-full' : 'w-full flex flex-col items-center text-center'}>
             {/* Global Badge */}
             {showHeroBadge && (
               <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] text-[#00E5FF] shadow-2xl backdrop-blur-md">

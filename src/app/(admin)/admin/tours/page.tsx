@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import AdminToursClient from './AdminToursClient';
+import AdminProductApprovals from '@/components/admin/AdminProductApprovals';
 import { safeParseItinerary, safeParseReviews } from '@/utils/tourJsonSchemas';
 
 export const dynamic = 'force-dynamic';
@@ -106,10 +107,13 @@ export default async function AdminToursPage() {
   }));
 
   return (
-    <AdminToursClient
-      initialTours={mappedTours}
-      destinations={destinations}
-      zones={zones}
-    />
+    <div className="space-y-6 bg-[#070F1E]">
+      <AdminProductApprovals />
+      <AdminToursClient
+        initialTours={mappedTours}
+        destinations={destinations}
+        zones={zones}
+      />
+    </div>
   );
 }

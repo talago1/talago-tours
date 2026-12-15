@@ -193,9 +193,18 @@ export default async function HomePage({
   return (
     <div className="min-h-screen bg-[#070F1E]">
       <Hero
+        heroBackgroundMode={(bannerData as any).heroBackgroundMode || 'globe'}
         heroBackground={bannerData.heroBackground}
         heroBackgroundMobile={bannerData.heroBackgroundMobile}
+        heroVideoUrl={(bannerData as any).heroVideoUrl}
+        heroSlides={(bannerData as any).heroSlides}
         heroOverlayOpacity={bannerData.heroOverlayOpacity}
+        globeAutoRotate={(bannerData as any).globeAutoRotate ?? true}
+        globeRotationSpeed={(bannerData as any).globeRotationSpeed ?? 1}
+        globeArcCount={(bannerData as any).globeArcCount ?? 12}
+        globeDotColor={(bannerData as any).globeDotColor || '#00E5FF'}
+        globeArcColor={(bannerData as any).globeArcColor || '#EAB308'}
+        searchTarget="/experiences"
         showHero={shouldRenderHero}
         showHeroBackground={bannerData.showHeroBackground}
         conciergePickImage={bannerData.conciergePickImage}

@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StayPropertyType, StayPurpose } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { parseSettingValue, DEFAULT_SETTINGS } from '@/lib/systemSettings';
 import { isFeatureEnabled } from '@/core/flags/featureFlags';
 import { listPublishedStays } from '@/domains/stays/stayService';
 import { formatMinorMoney } from '@/core/money/money';
+import Hero from '@/components/landing/Hero';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,63 +27,61 @@ export default async function StaysPage({
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Stays & Properties are currently unavailable
+          Stays &amp; Properties are currently unavailable
         </h1>
       </main>
     );
   }
 
-  const stays = await listPublishedStays({
-    query: searchParams?.q,
-    purpose: (searchParams?.purpose as StayPurpose) || undefined,
-    propertyType: (searchParams?.propertyType as StayPropertyType) || undefined,
-    guests: searchParams?.guests ? Number(searchParams.guests) : undefined,
-  });
+  const [stays, bannerSetting] = await Promise.all([
+    listPublishedStays({
+      query: searchParams?.q,
+      purpose: (searchParams?.purpose as StayPurpose) || undefined,
+      propertyType: (searchParams?.propertyType as StayPropertyType) || undefined,
+      guests: searchParams?.guests ? Number(searchParams.guests) : undefined,
+    }),
+    prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
+  ]);
+
+  const bannerData = bannerSetting
+    ? { ...DEFAULT_SETTINGS.banners, ...parseSettingValue<Record<string, any>>(bannerSetting.value, {}) }
+    : DEFAULT_SETTINGS.banners;
 
   const activePurpose = searchParams?.purpose || '';
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="mb-8 space-y-5 border-b border-slate-200 pb-6 dark:border-slate-800">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">
-              TALAGO Stays & Properties
-            </p>
-            <h1 className="mt-1 text-3xl font-bold text-slate-900 dark:text-white">
-              Find a Stay or Property
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Short-term stays, long-term rentals, and properties for sale.
-            </p>
-          </div>
+    <div className="min-h-screen bg-[#070F1E]">
+      <Hero
+        compact
+        searchTarget="/stays"
+        heroBackgroundMode={(bannerData as any).heroBackgroundMode || 'globe'}
+        heroBackground={bannerData.heroBackground}
+        heroBackgroundMobile={bannerData.heroBackgroundMobile}
+        heroVideoUrl={(bannerData as any).heroVideoUrl}
+        heroSlides={(bannerData as any).heroSlides}
+        heroOverlayOpacity={bannerData.heroOverlayOpacity}
+        globeAutoRotate={(bannerData as any).globeAutoRotate ?? true}
+        globeRotationSpeed={(bannerData as any).globeRotationSpeed ?? 1}
+        globeArcCount={(bannerData as any).globeArcCount ?? 12}
+        globeDotColor={(bannerData as any).globeDotColor || '#00E5FF'}
+        globeArcColor={(bannerData as any).globeArcColor || '#EAB308'}
+        showHero={bannerData.showHero !== false}
+        showHeroBackground={bannerData.showHeroBackground !== false}
+        heroBadge="TALAGO STAYS & PROPERTIES"
+        heroTitle="Find a Stay or Property"
+        heroTagline="Short-term stays, long-term rentals, villas, hotels, and properties for sale."
+        showHeroBadge={bannerData.showHeroBadge}
+        showHeroTitle={bannerData.showHeroTitle}
+        showHeroTagline={bannerData.showHeroTagline}
+        showHeroDescription={false}
+        showHeroTrust={false}
+        showPrimaryBtn={false}
+        showSecondaryBtn={false}
+        showHeroSearch={bannerData.showHeroSearch !== false}
+      />
 
-          <form method="GET" action="/stays" className="flex w-full max-w-lg gap-2">
-            <input
-              type="search"
-              name="q"
-              defaultValue={searchParams?.q || ''}
-              placeholder="Search destination or property..."
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
-            <input
-              type="number"
-              name="guests"
-              min={1}
-              defaultValue={searchParams?.guests || ''}
-              placeholder="Guests"
-              className="w-24 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
-            <button
-              type="submit"
-              className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-
-        <nav className="flex flex-wrap gap-2">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <nav className="mb-8 flex flex-wrap gap-2">
           {[
             { label: 'All Stays', value: '' },
             { label: 'Short-Term Stays', value: 'SHORT_TERM_STAY' },
@@ -90,80 +91,78 @@ export default async function StaysPage({
             <Link
               key={tab.label}
               href={tab.value ? `/stays?purpose=${tab.value}` : '/stays'}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full px-4 py-2 text-xs font-bold transition ${
                 activePurpose === tab.value
-                  ? 'bg-sky-600 text-white'
-                  : 'border border-slate-300 text-slate-700 hover:border-sky-400 dark:border-slate-700 dark:text-slate-200'
+                  ? 'bg-[#00E5FF] text-[#070F1E]'
+                  : 'border border-white/15 text-slate-300 hover:border-[#00E5FF]/50 hover:text-white'
               }`}
             >
               {tab.label}
             </Link>
           ))}
         </nav>
-      </header>
 
-      {stays.length === 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-12 text-center dark:border-slate-800 dark:bg-slate-900/50">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            No stays yet
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Approved apartments, villas, rentals, and properties will appear here once published.
-          </p>
-        </section>
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {stays.map((stay) => {
-            const displayMinor =
-              stay.purpose === 'PROPERTY_FOR_SALE'
-                ? stay.salePriceMinor
-                : stay.purpose === 'LONG_TERM_RENTAL'
-                  ? stay.monthlyPriceMinor || stay.nightlyPriceMinor
-                  : stay.nightlyPriceMinor;
-            const unitLabel =
-              stay.purpose === 'PROPERTY_FOR_SALE'
-                ? 'Sale'
-                : stay.purpose === 'LONG_TERM_RENTAL'
-                  ? '/ month'
-                  : '/ night';
+        {stays.length === 0 ? (
+          <section className="rounded-2xl border border-white/10 bg-[#0B1528] p-12 text-center text-white">
+            <h2 className="text-lg font-semibold">No stays yet</h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Approved apartments, villas, rentals, and properties will appear here once published.
+            </p>
+          </section>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {stays.map((stay) => {
+              const displayMinor =
+                stay.purpose === 'PROPERTY_FOR_SALE'
+                  ? stay.salePriceMinor
+                  : stay.purpose === 'LONG_TERM_RENTAL'
+                    ? stay.monthlyPriceMinor || stay.nightlyPriceMinor
+                    : stay.nightlyPriceMinor;
+              const unitLabel =
+                stay.purpose === 'PROPERTY_FOR_SALE'
+                  ? 'Sale'
+                  : stay.purpose === 'LONG_TERM_RENTAL'
+                    ? '/ month'
+                    : '/ night';
 
-            return (
-              <Link
-                key={stay.id}
-                href={`/stays/${stay.slug}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-sky-400 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div className="aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800">
-                  {stay.coverImage && (
-                    <img
-                      src={stay.coverImage}
-                      alt={stay.localized?.title || stay.slug}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <div className="p-5">
-                  <p className="text-xs font-medium uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                    {stay.propertyType} · {stay.destination?.name || stay.city?.name || stay.purpose}
-                  </p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
-                    {stay.localized?.title || stay.slug}
-                  </h2>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {stay.bedrooms} bd · {stay.bathrooms} ba · Up to {stay.maxGuests} guests
-                  </p>
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{unitLabel}</span>
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      {displayMinor ? formatMinorMoney(BigInt(displayMinor), stay.currency) : 'Enquire'}
-                    </span>
+              return (
+                <Link
+                  key={stay.id}
+                  href={`/stays/${stay.slug}`}
+                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] shadow-sm transition hover:border-[#00E5FF]/50"
+                >
+                  <div className="aspect-[16/10] w-full bg-[#0F1E36]">
+                    {stay.coverImage && (
+                      <img
+                        src={stay.coverImage}
+                        alt={stay.localized?.title || stay.slug}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    )}
                   </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
-    </main>
+                  <div className="p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#EAB308]">
+                      {stay.propertyType} · {stay.destination?.name || stay.city?.name || stay.purpose}
+                    </p>
+                    <h2 className="mt-1 text-lg font-bold text-white">
+                      {stay.localized?.title || stay.slug}
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {stay.bedrooms} bd · {stay.bathrooms} ba · Up to {stay.maxGuests} guests
+                    </p>
+                    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-sm">
+                      <span className="text-xs text-slate-400">{unitLabel}</span>
+                      <span className="font-bold text-white">
+                        {displayMinor ? formatMinorMoney(BigInt(displayMinor), stay.currency) : 'Enquire'}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

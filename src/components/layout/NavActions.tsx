@@ -209,21 +209,13 @@ export default function NavActions() {
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-2">
-          <Link
-            href="/auth"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-300 transition-colors hover:text-white"
-          >
-            <span>{dict?.navbar?.signIn || 'Sign In'}</span>
-          </Link>
-          <Link
-            href="/auth?mode=register"
-            className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-[#00E5FF] transition-all hover:bg-[#00E5FF]/20 hover:scale-[1.02] hover:shadow-lg hover:shadow-[#00E5FF]/10"
-          >
-            <User className="h-3.5 w-3.5" />
-            <span>{dict?.navbar?.register || 'Register'}</span>
-          </Link>
-        </div>
+        <Link
+          href="/auth"
+          className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-[#00E5FF] transition-all hover:bg-[#00E5FF]/20 hover:scale-[1.02] hover:shadow-lg hover:shadow-[#00E5FF]/10"
+        >
+          <User className="h-3.5 w-3.5" />
+          <span>{dict?.navbar?.signIn || 'Sign In'}</span>
+        </Link>
       )}
     </div>
   );

@@ -1029,6 +1029,137 @@ export default function AdminSettingsPage() {
                       </div>
 
                       <div className="space-y-4">
+                        {/* Hero Background Mode Selector: 3D Globe / Video / Image / Slides */}
+                        <div className="rounded-2xl border border-[#00E5FF]/20 bg-[#070F1E] p-4 space-y-3">
+                          <label className="block text-xs font-black uppercase tracking-[0.18em] text-[#00E5FF]">
+                            Hero Background Mode
+                          </label>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {([
+                              { id: 'globe', label: '3D Globe' },
+                              { id: 'image', label: 'Static Image' },
+                              { id: 'video', label: 'Video' },
+                              { id: 'slides', label: 'Slides' },
+                            ] as const).map((mode) => (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                onClick={() =>
+                                  setSettings((prev) => ({
+                                    ...prev,
+                                    banners: { ...prev.banners, heroBackgroundMode: mode.id } as any,
+                                  }))
+                                }
+                                className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                                  ((settings.banners as any).heroBackgroundMode || 'globe') === mode.id
+                                    ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]'
+                                    : 'border-white/10 text-slate-300 hover:border-white/25'
+                                }`}
+                              >
+                                {mode.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          {((settings.banners as any).heroBackgroundMode || 'globe') === 'globe' && (
+                            <div className="grid gap-3 pt-2 sm:grid-cols-4">
+                              <label className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-white">
+                                <input
+                                  type="checkbox"
+                                  checked={(settings.banners as any).globeAutoRotate !== false}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeAutoRotate: e.target.checked } as any,
+                                    }))
+                                  }
+                                />
+                                Auto-Rotate
+                              </label>
+                              <div>
+                                <span className="block text-[10px] text-slate-400">Speed</span>
+                                <input
+                                  type="number"
+                                  step="0.2"
+                                  min="0.2"
+                                  max="4"
+                                  value={(settings.banners as any).globeRotationSpeed ?? 1}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeRotationSpeed: Number(e.target.value) } as any,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B1528] px-2 py-1 text-xs text-white"
+                                />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] text-slate-400">Arcs Count</span>
+                                <input
+                                  type="number"
+                                  min="2"
+                                  max="20"
+                                  value={(settings.banners as any).globeArcCount ?? 12}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeArcCount: Number(e.target.value) } as any,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-lg border border-white/10 bg-[#0B1528] px-2 py-1 text-xs text-white"
+                                />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] text-slate-400">Arc Color</span>
+                                <input
+                                  type="color"
+                                  value={(settings.banners as any).globeArcColor || '#EAB308'}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeArcColor: e.target.value } as any,
+                                    }))
+                                  }
+                                  className="mt-1 h-7 w-full rounded border border-white/10 bg-[#0B1528]"
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {((settings.banners as any).heroBackgroundMode) === 'video' && (
+                            <input
+                              type="url"
+                              value={(settings.banners as any).heroVideoUrl || ''}
+                              onChange={(e) =>
+                                setSettings((prev) => ({
+                                  ...prev,
+                                  banners: { ...prev.banners, heroVideoUrl: e.target.value } as any,
+                                }))
+                              }
+                              placeholder="https://... (MP4/WebM Hero Video URL)"
+                              className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white"
+                            />
+                          )}
+
+                          {((settings.banners as any).heroBackgroundMode) === 'slides' && (
+                            <textarea
+                              rows={2}
+                              value={((settings.banners as any).heroSlides || []).join('\n')}
+                              onChange={(e) =>
+                                setSettings((prev) => ({
+                                  ...prev,
+                                  banners: {
+                                    ...prev.banners,
+                                    heroSlides: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                                  } as any,
+                                }))
+                              }
+                              placeholder="One slide image URL per line..."
+                              className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white"
+                            />
+                          )}
+                        </div>
+
                         <div>
                           <label className="mb-2 flex items-center justify-between text-xs font-black uppercase tracking-[0.18em] text-[#FFD700]">
                             <span>Overlay Darkness</span>

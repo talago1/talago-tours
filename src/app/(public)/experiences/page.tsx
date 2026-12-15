@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { prisma } from '@/lib/prisma';
+import { parseSettingValue, DEFAULT_SETTINGS } from '@/lib/systemSettings';
 import { isFeatureEnabled } from '@/core/flags/featureFlags';
 import { listPublishedExperiences } from '@/domains/experiences/experienceService';
 import { formatMinorMoney } from '@/core/money/money';
+import Hero from '@/components/landing/Hero';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,95 +31,101 @@ export default async function ExperiencesPage({
     );
   }
 
-  const experiences = await listPublishedExperiences({
-    query: searchParams?.q,
-    category: searchParams?.category,
-    destinationSlug: searchParams?.destination,
-  });
+  const [experiences, bannerSetting] = await Promise.all([
+    listPublishedExperiences({
+      query: searchParams?.q,
+      category: searchParams?.category,
+      destinationSlug: searchParams?.destination,
+    }),
+    prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
+  ]);
+
+  const bannerData = bannerSetting
+    ? { ...DEFAULT_SETTINGS.banners, ...parseSettingValue<Record<string, any>>(bannerSetting.value, {}) }
+    : DEFAULT_SETTINGS.banners;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <header className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 dark:border-slate-800 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">
-            TALAGO Experiences
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-slate-900 dark:text-white">
-            Explore Experiences
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Tours, excursions, cultural activities, and private experiences.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#070F1E]">
+      <Hero
+        compact
+        searchTarget="/experiences"
+        heroBackgroundMode={(bannerData as any).heroBackgroundMode || 'globe'}
+        heroBackground={bannerData.heroBackground}
+        heroBackgroundMobile={bannerData.heroBackgroundMobile}
+        heroVideoUrl={(bannerData as any).heroVideoUrl}
+        heroSlides={(bannerData as any).heroSlides}
+        heroOverlayOpacity={bannerData.heroOverlayOpacity}
+        globeAutoRotate={(bannerData as any).globeAutoRotate ?? true}
+        globeRotationSpeed={(bannerData as any).globeRotationSpeed ?? 1}
+        globeArcCount={(bannerData as any).globeArcCount ?? 12}
+        globeDotColor={(bannerData as any).globeDotColor || '#00E5FF'}
+        globeArcColor={(bannerData as any).globeArcColor || '#EAB308'}
+        showHero={bannerData.showHero !== false}
+        showHeroBackground={bannerData.showHeroBackground !== false}
+        heroBadge="TALAGO EXPERIENCES"
+        heroTitle="Explore Experiences"
+        heroTagline="Tours, excursions, transfers, water activities, and private journeys."
+        showHeroBadge={bannerData.showHeroBadge}
+        showHeroTitle={bannerData.showHeroTitle}
+        showHeroTagline={bannerData.showHeroTagline}
+        showHeroDescription={false}
+        showHeroTrust={false}
+        showPrimaryBtn={false}
+        showSecondaryBtn={false}
+        showHeroSearch={bannerData.showHeroSearch !== false}
+      />
 
-        <form method="GET" action="/experiences" className="flex w-full max-w-md gap-2">
-          <input
-            type="search"
-            name="q"
-            defaultValue={searchParams?.q || ''}
-            placeholder="Search experiences..."
-            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
-          >
-            Search
-          </button>
-        </form>
-      </header>
-
-      {experiences.length === 0 ? (
-        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-12 text-center dark:border-slate-800 dark:bg-slate-900/50">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            No published experiences yet
-          </h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Experiences will appear here as soon as they are approved and published.
-          </p>
-        </section>
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {experiences.map((exp) => (
-            <Link
-              key={exp.id}
-              href={`/experiences/${exp.slug}`}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-sky-400 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800">
-                {exp.coverImage && (
-                  <img
-                    src={exp.coverImage}
-                    alt={exp.localized?.title || exp.slug}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                )}
-              </div>
-              <div className="p-5">
-                <p className="text-xs font-medium uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                  {exp.destination?.name || exp.city?.name || exp.category}
-                </p>
-                <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
-                  {exp.localized?.title || exp.slug}
-                </h2>
-                {exp.localized?.summary && (
-                  <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
-                    {exp.localized.summary}
-                  </p>
-                )}
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {Math.round(exp.durationMinutes / 60)}h
-                  </span>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {formatMinorMoney(BigInt(exp.basePriceMinor), exp.currency)}
-                  </span>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        {experiences.length === 0 ? (
+          <section className="rounded-2xl border border-white/10 bg-[#0B1528] p-12 text-center text-white">
+            <h2 className="text-lg font-semibold">No published experiences yet</h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Experiences will appear here as soon as they are approved and published.
+            </p>
+          </section>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {experiences.map((exp) => (
+              <Link
+                key={exp.id}
+                href={`/experiences/${exp.slug}`}
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] shadow-sm transition hover:border-[#00E5FF]/50"
+              >
+                <div className="aspect-[16/10] w-full bg-[#0F1E36]">
+                  {exp.coverImage && (
+                    <img
+                      src={exp.coverImage}
+                      alt={exp.localized?.title || exp.slug}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  )}
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-    </main>
+                <div className="p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#00E5FF]">
+                    {exp.destination?.name || exp.city?.name || exp.category}
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold text-white">
+                    {exp.localized?.title || exp.slug}
+                  </h2>
+                  {exp.localized?.summary && (
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-300">
+                      {exp.localized.summary}
+                    </p>
+                  )}
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-sm">
+                    <span className="text-slate-400">
+                      {Math.round(exp.durationMinutes / 60)}h
+                    </span>
+                    <span className="font-bold text-white">
+                      {formatMinorMoney(BigInt(exp.basePriceMinor), exp.currency)}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

@@ -40,6 +40,34 @@ export default function MarketplaceModulesDashboard({
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
   const [loadingApps, setLoadingApps] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [featureFlags, setFeatureFlags] = useState<Array<{ key: string; enabled: boolean; scope: string; description?: string }>>([]);
+  const [togglingFlag, setTogglingFlag] = useState<string | null>(null);
+
+  const fetchFlags = async () => {
+    try {
+      const res = await fetch('/api/admin/feature-flags');
+      if (res.ok) {
+        const data = await res.json();
+        setFeatureFlags(data.flags || []);
+      }
+    } catch {}
+  };
+
+  const handleToggleFlag = async (key: string, enabled: boolean) => {
+    setTogglingFlag(key);
+    try {
+      const res = await fetch('/api/admin/feature-flags', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key, enabled }),
+      });
+      if (res.ok) {
+        setFeatureFlags((prev) => prev.map((f) => (f.key === key ? { ...f, enabled } : f)));
+      }
+    } finally {
+      setTogglingFlag(null);
+    }
+  };
 
   const fetchApplications = async () => {
     setLoadingApps(true);
@@ -58,6 +86,7 @@ export default function MarketplaceModulesDashboard({
 
   useEffect(() => {
     fetchApplications();
+    fetchFlags();
   }, []);
 
   const handleUpdateStatus = async (id: string, status: PartnerApplication['status']) => {
@@ -560,6 +589,57 @@ export default function MarketplaceModulesDashboard({
             </table>
           </div>
         )}
+      </div>
+
+      {/* Live Database Feature Flags (Portals, Domains, Auth, AI, Channels) */}
+      <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <h3 className="text-base font-black text-white">
+              Live Platform Controls (Portals, Domains, Auth, AI &amp; Channels)
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Changes take effect immediately server-side across all portals, booking flows, auth methods, and AI assistants.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={fetchFlags}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/10"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </button>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {featureFlags.map((flag) => (
+            <div
+              key={flag.key}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#070F1E] p-4"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded bg-[#00E5FF]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00E5FF]">
+                  {flag.scope}
+                </span>
+                <p className="mt-1 truncate font-mono text-xs font-bold text-white">{flag.key}</p>
+                {flag.description && (
+                  <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">{flag.description}</p>
+                )}
+              </div>
+              <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  disabled={togglingFlag === flag.key}
+                  checked={flag.enabled}
+                  onChange={(e) => handleToggleFlag(flag.key, e.target.checked)}
+                  className="peer sr-only"
+                />
+                <div className="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#00E5FF] peer-checked:after:translate-x-full peer-checked:after:border-white" />
+              </label>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
