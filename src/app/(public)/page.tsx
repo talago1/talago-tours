@@ -8,6 +8,7 @@ import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/types/settings';
 import { resolveServerLanguage } from '@/lib/i18n.server';
 import type { Metadata } from 'next';
 import Hero from '@/components/landing/Hero';
+import DomainSplitSection from '@/components/landing/DomainSplitSection';
 import BentoGridUSPs from '@/components/landing/BentoGridUSPs';
 import TourCatalog from '@/components/landing/TourCatalog';
 import ExploreByInterest from '@/components/landing/ExploreByInterest';
@@ -233,6 +234,7 @@ export default async function HomePage({
         activeTourCount={activeTourCount}
         heroTranslations={bannerData.heroTranslations}
       />
+      <DomainSplitSection />
       {Boolean(
         searchParams?.search ||
         searchParams?.destination ||
