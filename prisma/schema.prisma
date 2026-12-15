@@ -490,6 +490,7 @@ model CustomerProfile {
   experienceBookings ExperienceBooking[]
   stayBookings       StayBooking[]
   propertyEnquiries  PropertyEnquiry[]
+  threads            PlatformThread[]
 
   @@index([email])
   @@index([telegramId])
@@ -959,9 +960,11 @@ model SupplierProfile {
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
-  user           CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
-  experiences    Experience[]
+  user         CustomerProfile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experiences  Experience[]
   stayProperties StayProperty[]
+  withdrawals  PayoutWithdrawal[]
+  threads      PlatformThread[]
 
   @@index([status])
   @@map("supplier_profiles")
@@ -981,7 +984,10 @@ model AffiliateProfile {
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
-  user CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        CustomerProfile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clicks      AffiliateClick[]
+  conversions AffiliateConversion[]
+  withdrawals PayoutWithdrawal[]
 
   @@index([status])
   @@map("affiliate_profiles")
@@ -1573,6 +1579,166 @@ model PropertyEnquiry {
   @@index([stayId, status])
   @@index([customerId, createdAt])
   @@map("property_enquiries")
+}
+
+// ─── Milestone 4 & 6: Affiliate Attribution, Finance, Payments & Internal Messaging ───
+
+enum ConversionStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum PaymentRecordStatus {
+  INITIATED
+  VERIFIED
+  FAILED
+  REFUNDED
+}
+
+model AffiliateClick {
+  id            String   @id @default(cuid())
+  affiliateId   String
+  referralCode  String
+  ipHash        String
+  landingPath   String?
+  userAgentHash String?
+  createdAt     DateTime @default(now())
+
+  affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+
+  @@index([affiliateId, createdAt])
+  @@index([referralCode, ipHash, createdAt])
+  @@map("affiliate_clicks")
+}
+
+model AffiliateConversion {
+  id                    String           @id @default(cuid())
+  affiliateId           String
+  domain                String
+  bookingId             String
+  bookingReference      String
+  currency              String           @default("USD")
+  bookingAmountMinor    BigInt
+  commissionAmountMinor BigInt
+  status                ConversionStatus @default(PENDING)
+  idempotencyKey        String           @unique
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  affiliate AffiliateProfile @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+
+  @@index([affiliateId, status])
+  @@index([domain, bookingId])
+  @@map("affiliate_conversions")
+}
+
+model PayoutWithdrawal {
+  id              String       @id @default(cuid())
+  ownerType       String
+  supplierId      String?
+  affiliateId     String?
+  currency        String       @default("USD")
+  amountMinor     BigInt
+  payoutMethod    String
+  payoutReference String?
+  status          PayoutStatus @default(REQUESTED)
+  processedById   String?
+  processedAt     DateTime?
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  supplier  SupplierProfile?  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  affiliate AffiliateProfile? @relation(fields: [affiliateId], references: [id], onDelete: Restrict)
+
+  @@index([ownerType, status])
+  @@index([supplierId])
+  @@index([affiliateId])
+  @@map("payout_withdrawals")
+}
+
+model PaymentRecord {
+  id                 String              @id @default(cuid())
+  domain             String
+  bookingId          String
+  bookingReference   String
+  provider           String
+  providerReference  String?
+  currency           String              @default("USD")
+  amountMinor        BigInt
+  status             PaymentRecordStatus @default(INITIATED)
+  verifiedViaWebhook Boolean             @default(false)
+  webhookPayloadJson Json?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  refunds RefundRecord[]
+
+  @@index([domain, bookingId])
+  @@index([providerReference])
+  @@map("payment_records")
+}
+
+model RefundRecord {
+  id            String   @id @default(cuid())
+  paymentId     String
+  currency      String   @default("USD")
+  amountMinor   BigInt
+  reason        String?
+  status        String   @default("REQUESTED")
+  processedById String?
+  createdAt     DateTime @default(now())
+
+  payment PaymentRecord @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("refund_records")
+}
+
+model PlatformThread {
+  id            String   @id @default(cuid())
+  customerId    String?
+  supplierId    String?
+  domain        String?
+  bookingId     String?
+  subject       String
+  status        String   @default("OPEN")
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customer CustomerProfile?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  supplier SupplierProfile?  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  messages PlatformMessage[]
+
+  @@index([customerId, lastMessageAt])
+  @@index([supplierId, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@map("platform_threads")
+}
+
+model PlatformMessage {
+  id         String   @id @default(cuid())
+  threadId   String
+  senderType String
+  senderId   String?
+  body       String   @db.Text
+  readAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  thread PlatformThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@map("platform_messages")
 }
 
 

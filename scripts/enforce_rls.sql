@@ -193,3 +193,32 @@ CREATE POLICY "m3_service_only_stay_bookings" ON "stay_bookings" FOR ALL USING (
 ALTER TABLE "property_enquiries" ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "m3_service_only_property_enquiries" ON "property_enquiries";
 CREATE POLICY "m3_service_only_property_enquiries" ON "property_enquiries" FOR ALL USING (auth.role() = 'service_role');
+
+-- ─── Milestone 4 & 6 Tables (RLS enabled, zero anon read policies) ───
+ALTER TABLE "affiliate_clicks" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m4_service_only_affiliate_clicks" ON "affiliate_clicks";
+CREATE POLICY "m4_service_only_affiliate_clicks" ON "affiliate_clicks" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "affiliate_conversions" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m4_service_only_affiliate_conversions" ON "affiliate_conversions";
+CREATE POLICY "m4_service_only_affiliate_conversions" ON "affiliate_conversions" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "payout_withdrawals" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m4_service_only_payout_withdrawals" ON "payout_withdrawals";
+CREATE POLICY "m4_service_only_payout_withdrawals" ON "payout_withdrawals" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "payment_records" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m6_service_only_payment_records" ON "payment_records";
+CREATE POLICY "m6_service_only_payment_records" ON "payment_records" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "refund_records" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m6_service_only_refund_records" ON "refund_records";
+CREATE POLICY "m6_service_only_refund_records" ON "refund_records" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "platform_threads" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m6_service_only_platform_threads" ON "platform_threads";
+CREATE POLICY "m6_service_only_platform_threads" ON "platform_threads" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "platform_messages" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "m6_service_only_platform_messages" ON "platform_messages";
+CREATE POLICY "m6_service_only_platform_messages" ON "platform_messages" FOR ALL USING (auth.role() = 'service_role');
