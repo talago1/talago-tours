@@ -14,22 +14,22 @@ export function FooterBrandColumn() {
       </Link>
       <p className="mt-5 max-w-md text-sm leading-7 text-slate-400">
         {dict.footer?.tagline ||
-          'Discover and book top-rated tours, unique activities, and unforgettable experiences worldwide with instant confirmation and flexible cancellation.'}
+          'Curated experiences, stays, and properties on one global marketplace.'}
       </p>
 
       {/* Global Platform Value Pillars */}
       <div className="mt-6 space-y-2.5 text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <Globe className="h-3.5 w-3.5 text-[#00E5FF]" />
-          <span>Curated Global Destinations &amp; Local Guides</span>
+          <span>Experiences, Stays &amp; Property Marketplace</span>
         </div>
         <div className="flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-[#FFD700]" />
-          <span>Instant Digital Confirmation &amp; QR E-Tickets</span>
+          <span>Digital Booking Vouchers &amp; Account Portal</span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Flexible Cancellation &amp; 24/7 Concierge Support</span>
+          <span>In-App Customer &amp; Partner Support</span>
         </div>
       </div>
     </div>
@@ -41,24 +41,25 @@ export default function FooterContent() {
 
   const FOOTER_SECTIONS = [
     {
-      title: dict.footer?.experiences || 'Experiences',
+      title: dict.footer?.experiences || 'Explore',
       icon: Compass,
       links: [
-        { label: dict.navbar?.tours || 'All Tours', href: '/tours' },
-        { label: dict.navbar?.destinations || 'Destinations', href: '/tours' },
-        { label: dict.catalog?.bestSeller || 'Top Rated', href: '/tours?sort=rating_desc' },
+        { label: 'Experiences', href: '/experiences' },
+        { label: 'Stays & Properties', href: '/stays' },
+        { label: dict.navbar?.destinations || 'Destinations', href: '/destinations' },
         { label: dict.navbar?.blog || 'Travel Journal', href: '/blog' },
         { label: dict.navbar?.faq || 'FAQ', href: '/faq' },
       ],
     },
     {
-      title: dict.footer?.company || 'Company',
+      title: dict.footer?.company || 'Platform & Partners',
       icon: Globe,
       links: [
-        { label: dict.navbar?.aboutUs || 'About Us', href: '/about' },
+        { label: dict.navbar?.aboutUs || 'About TALAGO', href: '/about' },
+        { label: 'Supplier Portal', href: '/supplier' },
+        { label: 'Affiliate Program', href: '/affiliate' },
         { label: dict.footer?.safetyPolicies || 'Safety & Standards', href: '/safety-policies' },
-        { label: 'Concierge Help', href: '/concierge-help' },
-        { label: dict.footer?.flexibleProtection || 'Flexible Protection', href: '/flexible-protection' },
+        { label: 'Help Center', href: '/support' },
       ],
     },
     {
