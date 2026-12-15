@@ -1,7 +1,6 @@
 import path from 'path';
-import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+export default {
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
@@ -10,4 +9,4 @@ export default defineConfig({
   test: {
     environment: 'node',
   },
-});
+};
