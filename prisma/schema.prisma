@@ -90,9 +90,10 @@ model Destination {
   updatedAt   DateTime @updatedAt
 
   cityRef     City?        @relation(fields: [cityId], references: [id], onDelete: SetNull)
-  tours       Tour[]
-  zones       Zone[]
-  experiences Experience[]
+  tours          Tour[]
+  zones          Zone[]
+  experiences    Experience[]
+  stayProperties StayProperty[]
 
   @@index([slug])
   @@index([cityId])
@@ -487,6 +488,8 @@ model CustomerProfile {
   authChallenges     AuthChallenge[]
   auditLogs          AuditLog[]
   experienceBookings ExperienceBooking[]
+  stayBookings       StayBooking[]
+  propertyEnquiries  PropertyEnquiry[]
 
   @@index([email])
   @@index([telegramId])
@@ -956,8 +959,9 @@ model SupplierProfile {
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
 
-  user        CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
-  experiences Experience[]
+  user           CustomerProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experiences    Experience[]
+  stayProperties StayProperty[]
 
   @@index([status])
   @@map("supplier_profiles")
@@ -1015,9 +1019,10 @@ model Country {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  regions     Region[]
-  cities      City[]
-  experiences Experience[]
+  regions        Region[]
+  cities         City[]
+  experiences    Experience[]
+  stayProperties StayProperty[]
 
   @@index([isActive, sortOrder])
   @@map("countries")
@@ -1034,9 +1039,10 @@ model Region {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  country     Country      @relation(fields: [countryId], references: [id], onDelete: Cascade)
-  cities      City[]
-  experiences Experience[]
+  country        Country        @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  cities         City[]
+  experiences    Experience[]
+  stayProperties StayProperty[]
 
   @@unique([countryId, slug])
   @@index([countryId, isActive])
@@ -1060,8 +1066,9 @@ model City {
 
   country      Country       @relation(fields: [countryId], references: [id], onDelete: Cascade)
   region       Region?       @relation(fields: [regionId], references: [id], onDelete: SetNull)
-  destinations Destination[]
-  experiences  Experience[]
+  destinations   Destination[]
+  experiences    Experience[]
+  stayProperties StayProperty[]
 
   @@unique([countryId, slug])
   @@index([countryId, isActive])
@@ -1325,6 +1332,247 @@ model ExperienceBooking {
   @@index([customerId, createdAt])
   @@index([status, expiresAt])
   @@map("experience_bookings")
+}
+
+// ─── Milestone 3: Separated Stays & Property Marketplace Domain ───────────────
+
+enum StayPurpose {
+  SHORT_TERM_STAY
+  LONG_TERM_RENTAL
+  PROPERTY_FOR_SALE
+}
+
+enum StayPropertyType {
+  APARTMENT
+  STUDIO
+  ROOM
+  HOTEL
+  VILLA
+  CHALET
+  HOLIDAY_HOME
+}
+
+enum StayBookingStatus {
+  PENDING_PAYMENT
+  PENDING_CONFIRMATION
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PropertyEnquiryStatus {
+  NEW
+  CONTACTED
+  VIEWING_SCHEDULED
+  CLOSED
+}
+
+model StayProperty {
+  id                     String                @id @default(cuid())
+  slug                   String                @unique
+  supplierId             String?
+  createdById            String?
+  lastEditedById         String?
+  purpose                StayPurpose           @default(SHORT_TERM_STAY)
+  propertyType           StayPropertyType      @default(APARTMENT)
+  countryId              String?
+  regionId               String?
+  cityId                 String?
+  destinationId          String?
+  address                String?
+  addressVisibility      String                @default("CITY_ONLY")
+  latitude               Float?
+  longitude              Float?
+  bedrooms               Int                   @default(1)
+  bathrooms              Int                   @default(1)
+  beds                   Int                   @default(1)
+  maxGuests              Int                   @default(2)
+  amenities              String[]              @default([])
+  facilities             String[]              @default([])
+  houseRules             String[]              @default([])
+  checkInTime            String                @default("15:00")
+  checkOutTime           String                @default("11:00")
+  minNights              Int                   @default(1)
+  maxNights              Int?
+  rentalTermMonths       Int?
+  cancellationPolicyText String?               @db.Text
+  currency               String                @default("USD")
+  nightlyPriceMinor      BigInt?
+  monthlyPriceMinor      BigInt?
+  salePriceMinor         BigInt?
+  depositAmountMinor     BigInt?
+  coverImage             String?
+  galleryImages          String[]              @default([])
+  instantConfirm         Boolean               @default(false)
+  approvalStatus         ListingApprovalStatus @default(DRAFT)
+  submittedAt            DateTime?
+  reviewedById           String?
+  reviewedAt             DateTime?
+  approvedAt             DateTime?
+  publishedAt            DateTime?
+  rejectionReason        String?               @db.Text
+  requestedChanges       String?               @db.Text
+  archivedAt             DateTime?
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  supplier     SupplierProfile?  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  country      Country?          @relation(fields: [countryId], references: [id], onDelete: SetNull)
+  region       Region?           @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  city         City?             @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  destination  Destination?      @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  translations StayTranslation[]
+  units        StayUnit[]
+  dateLocks    StayUnitDateLock[]
+  bookings     StayBooking[]
+  enquiries    PropertyEnquiry[]
+
+  @@index([purpose, approvalStatus, publishedAt])
+  @@index([propertyType, approvalStatus])
+  @@index([supplierId, approvalStatus])
+  @@index([destinationId])
+  @@index([countryId, regionId, cityId])
+  @@index([archivedAt])
+  @@map("stay_properties")
+}
+
+model StayTranslation {
+  id             String   @id @default(cuid())
+  stayId         String
+  locale         String
+  title          String
+  summary        String?  @db.Text
+  description    String   @db.Text
+  houseRulesText String?  @db.Text
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  stay StayProperty @relation(fields: [stayId], references: [id], onDelete: Cascade)
+
+  @@unique([stayId, locale])
+  @@index([locale])
+  @@map("stay_translations")
+}
+
+model StayUnit {
+  id                String   @id @default(cuid())
+  stayId            String
+  name              String
+  unitType          String   @default("ENTIRE_UNIT")
+  quantity          Int      @default(1)
+  maxGuests         Int      @default(2)
+  bedrooms          Int      @default(1)
+  bathrooms         Int      @default(1)
+  beds              Int      @default(1)
+  nightlyPriceMinor BigInt?
+  monthlyPriceMinor BigInt?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  stay      StayProperty       @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  dateLocks StayUnitDateLock[]
+  bookings  StayBooking[]
+
+  @@index([stayId, isActive])
+  @@map("stay_units")
+}
+
+model StayUnitDateLock {
+  id                 String   @id @default(cuid())
+  stayId             String
+  unitId             String
+  date               DateTime @db.Date
+  isBlocked          Boolean  @default(false)
+  priceOverrideMinor BigInt?
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  stay StayProperty @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  unit StayUnit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([unitId, date])
+  @@index([stayId, date])
+  @@map("stay_unit_date_locks")
+}
+
+model StayBooking {
+  id                       String            @id @default(cuid())
+  bookingReference         String            @unique
+  accessToken              String            @unique
+  idempotencyKey           String?           @unique
+  stayId                   String
+  unitId                   String
+  customerId               String?
+  stayTitleSnapshot        String
+  staySlugSnapshot         String
+  unitNameSnapshot         String
+  checkInDate              DateTime          @db.Date
+  checkOutDate             DateTime          @db.Date
+  nights                   Int
+  guestsCount              Int               @default(1)
+  unitsCount               Int               @default(1)
+  pricingSnapshotJson      Json
+  currency                 String            @default("USD")
+  totalAmountMinor         BigInt
+  paidAmountMinor          BigInt            @default(0)
+  remainingBalanceMinor    BigInt            @default(0)
+  platformFeeMinor         BigInt            @default(0)
+  supplierNetMinor         BigInt            @default(0)
+  affiliateCommissionMinor BigInt            @default(0)
+  customerName             String
+  customerPhone            String
+  customerEmail            String?
+  policyAccepted           Boolean           @default(true)
+  specialRequests          String?           @db.Text
+  paymentMethod            String            @default("PAY_ON_ARRIVAL")
+  status                   StayBookingStatus @default(PENDING_CONFIRMATION)
+  expiresAt                DateTime?
+  confirmedAt              DateTime?
+  cancelledAt              DateTime?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  stay     StayProperty     @relation(fields: [stayId], references: [id], onDelete: Restrict)
+  unit     StayUnit         @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  customer CustomerProfile? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([unitId, checkInDate, checkOutDate, status])
+  @@index([stayId, status])
+  @@index([customerId, createdAt])
+  @@index([status, expiresAt])
+  @@map("stay_bookings")
+}
+
+model PropertyEnquiry {
+  id                   String                @id @default(cuid())
+  enquiryReference     String                @unique
+  accessToken          String                @unique
+  stayId               String
+  customerId           String?
+  stayTitleSnapshot    String
+  staySlugSnapshot     String
+  customerName         String
+  customerPhone        String
+  customerEmail        String?
+  message              String                @db.Text
+  requestViewing       Boolean               @default(false)
+  preferredViewingDate DateTime?             @db.Date
+  status               PropertyEnquiryStatus @default(NEW)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  stay     StayProperty     @relation(fields: [stayId], references: [id], onDelete: Restrict)
+  customer CustomerProfile? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([stayId, status])
+  @@index([customerId, createdAt])
+  @@map("property_enquiries")
 }
 
 
