@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
 
-const languages = ['en', 'de', 'ru', 'it', 'fr', 'pl', 'es', 'uk'] as const;
+const languages = ['en', 'de', 'ru', 'it', 'fr', 'pl', 'es'] as const;
 
 function buildAlternates(path: string) {
   const languageMap: Record<string, string> = {
@@ -18,7 +18,8 @@ function buildAlternates(path: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     '',
-    '/tours',
+    '/experiences',
+    '/stays',
     '/destinations',
     '/blog',
     '/about',
@@ -35,14 +36,52 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: route === '' || route === '/tours' || route === '/blog' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : route === '/tours' ? 0.9 : 0.7,
+    changeFrequency: route === '' || route === '/experiences' || route === '/stays' || route === '/blog' ? 'daily' : 'weekly',
+    priority: route === '' ? 1.0 : route === '/experiences' || route === '/stays' ? 0.9 : 0.7,
     alternates: {
       languages: buildAlternates(route),
     },
   }));
 
-  // Fetch active tours dynamically
+  // Fetch published experiences & stays dynamically
+  let experienceEntries: MetadataRoute.Sitemap = [];
+  let stayEntries: MetadataRoute.Sitemap = [];
+  try {
+    const [experiences, stays] = await Promise.all([
+      prisma.experience.findMany({
+        where: { approvalStatus: 'PUBLISHED', archivedAt: null },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.stayProperty.findMany({
+        where: { approvalStatus: 'PUBLISHED', archivedAt: null },
+        select: { slug: true, updatedAt: true },
+      }),
+    ]);
+
+    experienceEntries = experiences.map((e) => ({
+      url: `${baseUrl}/experiences/${e.slug}`,
+      lastModified: e.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+      alternates: {
+        languages: buildAlternates(`/experiences/${e.slug}`),
+      },
+    }));
+
+    stayEntries = stays.map((s) => ({
+      url: `${baseUrl}/stays/${s.slug}`,
+      lastModified: s.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+      alternates: {
+        languages: buildAlternates(`/stays/${s.slug}`),
+      },
+    }));
+  } catch (err) {
+    console.warn('Failed to query experiences/stays for sitemap:', err);
+  }
+
+  // Fetch active legacy tours dynamically (for transition compatibility)
   let tourEntries: MetadataRoute.Sitemap = [];
   try {
     const tours = await prisma.tour.findMany({
@@ -53,12 +92,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     tourEntries = tours.map((t) => ({
-      url: `${baseUrl}/tours/${t.slug}`,
+      url: `${baseUrl}/experiences/${t.slug}`,
       lastModified: t.updatedAt,
       changeFrequency: 'weekly',
       priority: 0.85,
       alternates: {
-        languages: buildAlternates(`/tours/${t.slug}`),
+        languages: buildAlternates(`/experiences/${t.slug}`),
       },
     }));
   } catch (err) {
@@ -107,5 +146,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn('Failed to query blog posts for sitemap:', err);
   }
 
-  return [...staticEntries, ...tourEntries, ...destinationEntries, ...blogEntries];
+  return [
+    ...staticEntries,
+    ...experienceEntries,
+    ...stayEntries,
+    ...tourEntries,
+    ...destinationEntries,
+    ...blogEntries,
+  ];
 }
