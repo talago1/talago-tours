@@ -218,6 +218,7 @@ export default async function HomePage({
     <div className="min-h-screen bg-[#070F1E]">
       <Hero
         heroBackgroundMode={(bannerData as any).heroBackgroundMode || 'image'}
+        globeBackdropMode={(bannerData as any).globeBackdropMode || 'dark'}
         heroBackground={bannerData.heroBackground}
         heroBackgroundMobile={bannerData.heroBackgroundMobile}
         heroVideoUrl={(bannerData as any).heroVideoUrl}

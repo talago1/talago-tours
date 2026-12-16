@@ -100,6 +100,10 @@ export default function GlobeHeroCanvas({
 
     resize();
     window.addEventListener('resize', resize);
+    const ro = typeof ResizeObserver !== 'undefined' && canvas.parentElement
+      ? new ResizeObserver(resize)
+      : null;
+    if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
 
     let lastTime = performance.now();
     const render = (now: number) => {
@@ -111,9 +115,9 @@ export default function GlobeHeroCanvas({
       const h = canvas.clientHeight;
       ctx.clearRect(0, 0, w, h);
 
-      const radius = Math.min(w, h) * 0.44;
+      const radius = Math.min(w, h) * (w < 640 ? 0.48 : 0.44);
       const cx = w > 900 ? w * 0.72 : w * 0.5;
-      const cy = h * 0.52;
+      const cy = h * 0.5;
 
       const grad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius * 1.15);
       grad.addColorStop(0, 'rgba(0, 229, 255, 0.14)');
@@ -128,7 +132,7 @@ export default function GlobeHeroCanvas({
         const proj = project(pt, cx, cy, radius);
         if (proj.z < -0.15) continue;
         ctx.fillStyle = dotColor;
-        ctx.globalAlpha = 0.14 + Math.max(0, proj.z) * 0.55;
+        ctx.globalAlpha = 0.22 + Math.max(0, proj.z) * 0.72;
         ctx.beginPath();
         ctx.arc(proj.sx, proj.sy, proj.z > 0.3 ? 1.7 : 1.1, 0, Math.PI * 2);
         ctx.fill();
@@ -175,6 +179,7 @@ export default function GlobeHeroCanvas({
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      ro?.disconnect();
     };
   }, [autoRotate, rotationSpeed, arcCount, dotColor, arcColor]);
 

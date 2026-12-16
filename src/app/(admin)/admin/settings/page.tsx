@@ -1146,67 +1146,94 @@ export default function AdminSettingsPage() {
                           </div>
 
                           {settings.banners.heroBackgroundMode === 'globe' && (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10">
-                              <label className="flex items-center gap-2 text-xs text-white">
-                                <input
-                                  type="checkbox"
-                                  checked={settings.banners.globeAutoRotate !== false}
-                                  onChange={(e) =>
-                                    setSettings((prev) => ({
-                                      ...prev,
-                                      banners: { ...prev.banners, globeAutoRotate: e.target.checked },
-                                    }))
-                                  }
-                                  className="h-4 w-4 accent-[#00E5FF]"
-                                />
-                                Auto-Rotate
-                              </label>
-                              <div>
-                                <label className="block text-[10px] text-slate-400 mb-1">Speed</label>
-                                <input
-                                  type="number"
-                                  step="0.1"
-                                  min="0.1"
-                                  max="3"
-                                  value={settings.banners.globeRotationSpeed ?? 0.6}
-                                  onChange={(e) =>
-                                    setSettings((prev) => ({
-                                      ...prev,
-                                      banners: { ...prev.banners, globeRotationSpeed: Number(e.target.value) },
-                                    }))
-                                  }
-                                  className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
-                                />
+                            <div className="space-y-3 pt-3 border-t border-white/10">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Globe Backdrop
+                                  </label>
+                                  <select
+                                    value={settings.banners.globeBackdropMode ?? 'dark'}
+                                    onChange={(e) =>
+                                      setSettings((prev) => ({
+                                        ...prev,
+                                        banners: {
+                                          ...prev.banners,
+                                          globeBackdropMode: e.target.value as 'dark' | 'image',
+                                        },
+                                      }))
+                                    }
+                                    className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
+                                  >
+                                    <option value="dark">Pure Dark Backdrop (Globe Only)</option>
+                                    <option value="image">Show Hero Image Behind Globe</option>
+                                  </select>
+                                </div>
+                                <div className="flex items-end pb-1">
+                                  <label className="flex items-center gap-2 text-xs text-white">
+                                    <input
+                                      type="checkbox"
+                                      checked={settings.banners.globeAutoRotate !== false}
+                                      onChange={(e) =>
+                                        setSettings((prev) => ({
+                                          ...prev,
+                                          banners: { ...prev.banners, globeAutoRotate: e.target.checked },
+                                        }))
+                                      }
+                                      className="h-4 w-4 accent-[#00E5FF]"
+                                    />
+                                    Auto-Rotate Globe (Desktop &amp; Mobile)
+                                  </label>
+                                </div>
                               </div>
-                              <div>
-                                <label className="block text-[10px] text-slate-400 mb-1">Arcs</label>
-                                <input
-                                  type="number"
-                                  min="1"
-                                  max="24"
-                                  value={settings.banners.globeArcCount ?? 10}
-                                  onChange={(e) =>
-                                    setSettings((prev) => ({
-                                      ...prev,
-                                      banners: { ...prev.banners, globeArcCount: Number(e.target.value) },
-                                    }))
-                                  }
-                                  className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[10px] text-slate-400 mb-1">Arc Color</label>
-                                <input
-                                  type="color"
-                                  value={settings.banners.globeArcColor ?? '#00E5FF'}
-                                  onChange={(e) =>
-                                    setSettings((prev) => ({
-                                      ...prev,
-                                      banners: { ...prev.banners, globeArcColor: e.target.value },
-                                    }))
-                                  }
-                                  className="h-8 w-full rounded-lg border border-white/10 bg-[#0B1528] p-1"
-                                />
+                              <div className="grid grid-cols-3 gap-3">
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-1">Speed</label>
+                                  <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0.1"
+                                    max="3"
+                                    value={settings.banners.globeRotationSpeed ?? 0.6}
+                                    onChange={(e) =>
+                                      setSettings((prev) => ({
+                                        ...prev,
+                                        banners: { ...prev.banners, globeRotationSpeed: Number(e.target.value) },
+                                      }))
+                                    }
+                                    className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-1">Arcs</label>
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    max="24"
+                                    value={settings.banners.globeArcCount ?? 10}
+                                    onChange={(e) =>
+                                      setSettings((prev) => ({
+                                        ...prev,
+                                        banners: { ...prev.banners, globeArcCount: Number(e.target.value) },
+                                      }))
+                                    }
+                                    className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] text-slate-400 mb-1">Arc Color</label>
+                                  <input
+                                    type="color"
+                                    value={settings.banners.globeArcColor ?? '#00E5FF'}
+                                    onChange={(e) =>
+                                      setSettings((prev) => ({
+                                        ...prev,
+                                        banners: { ...prev.banners, globeArcColor: e.target.value },
+                                      }))
+                                    }
+                                    className="h-8 w-full rounded-lg border border-white/10 bg-[#0B1528] p-1"
+                                  />
+                                </div>
                               </div>
                             </div>
                           )}

@@ -47,6 +47,7 @@ export interface SystemSettings {
     showHero?: boolean;
     showHeroBackground?: boolean;
     heroBackgroundMode?: 'image' | 'globe' | 'video' | 'slides';
+    globeBackdropMode?: 'dark' | 'image';
     heroVideoUrl?: string;
     heroSlides?: string[];
     globeAutoRotate?: boolean;

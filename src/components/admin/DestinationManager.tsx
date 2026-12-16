@@ -736,28 +736,43 @@ export default function DestinationManager() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Country Code
+                      Country
                     </span>
-                    <input
+                    <select
                       value={form.countryCode}
                       onChange={(event) =>
-                        setForm((current) => ({ ...current, countryCode: event.target.value.toUpperCase().slice(0, 2) }))
+                        setForm((current) => ({ ...current, countryCode: event.target.value }))
                       }
-                      maxLength={2}
-                      placeholder="EG"
-                      className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm uppercase text-white outline-none transition-all focus:border-[#06B6D4]"
-                    />
+                      className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2.5 text-sm text-white outline-none transition-all focus:border-[#06B6D4]"
+                    >
+                      <option value="EG">Egypt (EG)</option>
+                      <option value="TR">Turkey (TR)</option>
+                      <option value="AE">United Arab Emirates (AE)</option>
+                      <option value="SA">Saudi Arabia (SA)</option>
+                      <option value="GR">Greece (GR)</option>
+                      <option value="IT">Italy (IT)</option>
+                      <option value="FR">France (FR)</option>
+                      <option value="ES">Spain (ES)</option>
+                      <option value="TH">Thailand (TH)</option>
+                      <option value="ID">Indonesia (ID)</option>
+                    </select>
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Region
+                      Continent / Region
                     </span>
-                    <input
-                      value={form.region}
+                    <select
+                      value={form.region || 'Africa'}
                       onChange={(event) => setForm((current) => ({ ...current, region: event.target.value }))}
-                      placeholder="Red Sea"
-                      className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none transition-all focus:border-[#06B6D4]"
-                    />
+                      className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2.5 text-sm text-white outline-none transition-all focus:border-[#06B6D4]"
+                    >
+                      <option value="Africa">Africa</option>
+                      <option value="Middle East">Middle East</option>
+                      <option value="Europe">Europe</option>
+                      <option value="Asia">Asia</option>
+                      <option value="Americas">Americas</option>
+                      <option value="Oceania">Oceania</option>
+                    </select>
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-400">

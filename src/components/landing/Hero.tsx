@@ -43,6 +43,7 @@ export interface HeroShowcaseDestination {
 
 export interface HeroProps {
   heroBackgroundMode?: 'image' | 'globe' | 'video' | 'slides';
+  globeBackdropMode?: 'dark' | 'image';
   heroBackground?: string;
   heroBackgroundMobile?: string;
   heroVideoUrl?: string;
@@ -103,6 +104,7 @@ export interface HeroProps {
 
 export default function Hero({
   heroBackgroundMode = 'image',
+  globeBackdropMode = 'dark',
   heroBackground,
   heroBackgroundMobile,
   heroVideoUrl,
@@ -330,7 +332,10 @@ export default function Hero({
     <section className="relative z-30 overflow-visible bg-[#070F1E] text-[#F8FAFC]">
       {/* Background Image / Ambient Backdrop Wrapped with overflow-hidden */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {showHeroBackground !== false && !heroError && heroBackgroundMobile && (
+        {showHeroBackground !== false &&
+          (heroBackgroundMode !== 'globe' || globeBackdropMode === 'image') &&
+          !heroError &&
+          heroBackgroundMobile && (
           <Image
             src={heroBackgroundMobile}
             alt="Global luxury experiences and coastal landscapes"
@@ -341,7 +346,9 @@ export default function Hero({
             className="scale-105 object-cover object-center md:hidden"
           />
         )}
-        {showHeroBackground !== false && !heroError && (
+        {showHeroBackground !== false &&
+          (heroBackgroundMode !== 'globe' || globeBackdropMode === 'image') &&
+          !heroError && (
           <Image
             src={heroBackground || '/talago-hero-red-sea-desert.png'}
             alt="Global luxury experiences and coastal landscapes"
@@ -354,21 +361,17 @@ export default function Hero({
           />
         )}
 
-        {/* Adjustable Scrim (admin-controlled overlay) */}
-        {showHeroBackground !== false && (
+        {/* Adjustable Scrim — 0% means completely transparent, no forced dark layer */}
+        {showHeroBackground !== false && heroOverlayOpacity > 0 && (
           <div
             className="absolute inset-0 bg-[#070F1E]"
             style={{ opacity: Math.min(Math.max(heroOverlayOpacity, 0), 95) / 100 }}
           />
         )}
 
-        {/* Cinematic Dark & Ambient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E] via-[#070F1E]/90 to-[#070F1E]/75" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/80 via-transparent to-[#070F1E]" />
-
-        {/* Optional 3D Globe Mode (controlled in Admin Settings) */}
+        {/* Optional 3D Globe Mode (controlled in Admin Settings, visible on desktop + mobile) */}
         {showHeroBackground !== false && heroBackgroundMode === 'globe' && (
-          <div className="absolute inset-0 z-10">
+          <div className="absolute inset-0 z-10 min-h-[380px]">
             <GlobeHeroCanvas
               autoRotate={globeAutoRotate}
               rotationSpeed={globeRotationSpeed}

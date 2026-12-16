@@ -3,6 +3,9 @@ import Image from 'next/image';
 import { MapPin, Compass, Building2, ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { isStaysModuleEnabled } from '@/domains/stays/stayService';
+import { parseSettingValue } from '@/lib/systemSettings';
+import { DEFAULT_SYSTEM_SETTINGS, type SystemSettings } from '@/types/settings';
+import PageHero from '@/components/public/PageHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,9 +20,15 @@ const COUNTRY_LABELS: Record<string, string> = {
   ES: 'Spain',
 };
 
-export default async function DestinationsPage() {
-  const [destinations, staysEnabled] = await Promise.all([
+export default async function DestinationsPage({
+  searchParams,
+}: {
+  searchParams?: { q?: string };
+}) {
+  const q = searchParams?.q?.trim().toLowerCase() || '';
+  const [destinationsRaw, staysEnabled, bannerSetting] = await Promise.all([
     prisma.destination.findMany({
+      where: { isVisible: true },
       orderBy: { name: 'asc' },
       include: {
         _count: {
@@ -31,7 +40,21 @@ export default async function DestinationsPage() {
       },
     }),
     isStaysModuleEnabled(),
+    prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
   ]);
+
+  const bannerData = bannerSetting
+    ? parseSettingValue<SystemSettings['banners']>(bannerSetting.value, DEFAULT_SYSTEM_SETTINGS.banners)
+    : DEFAULT_SYSTEM_SETTINGS.banners;
+
+  const destinations = q
+    ? destinationsRaw.filter(
+        (d) =>
+          d.name.toLowerCase().includes(q) ||
+          (d.countryCode || '').toLowerCase().includes(q) ||
+          (d.region || '').toLowerCase().includes(q)
+      )
+    : destinationsRaw;
 
   // Group destinations by Country
   const grouped = new Map<string, typeof destinations>();
@@ -44,34 +67,32 @@ export default async function DestinationsPage() {
 
   return (
     <div className="min-h-screen bg-[#070F1E] text-white">
-      {/* Compact App Header Banner */}
-      <section className="border-b border-white/10 bg-gradient-to-b from-[#0B1528] to-[#070F1E] px-5 py-12 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/10 px-3.5 py-1 text-xs font-black uppercase tracking-[0.2em] text-[#00E5FF]">
-            <MapPin className="h-3.5 w-3.5" />
-            Explore Regions
-          </div>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
-            Destinations
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
-            Browse every city and coastal hub across Egypt, Turkey, and beyond — jump straight into curated Experiences or verified Stays.
-          </p>
+      <PageHero
+        badge="Explore Regions"
+        title="Destinations"
+        description="Browse every city and coastal hub across Egypt, Turkey, and beyond — jump straight into curated Experiences or verified Stays."
+        searchAction="/destinations"
+        searchParamName="q"
+        initialQuery={searchParams?.q || ''}
+        searchPlaceholder="Search destinations, cities, countries..."
+        totalLabel={`${destinations.length} Destinations`}
+        banners={bannerData}
+      />
 
-          {/* Country Quick Jump Pills */}
-          <div className="mt-6 flex flex-wrap gap-2">
-            {Array.from(grouped.keys()).map((code) => (
-              <a
-                key={code}
-                href={`#country-${code}`}
-                className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold text-slate-200 hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
-              >
-                {COUNTRY_LABELS[code] || code} ({grouped.get(code)?.length || 0})
-              </a>
-            ))}
-          </div>
+      {/* Country Quick Jump Pills */}
+      <div className="mx-auto max-w-7xl px-5 pt-8 lg:px-10">
+        <div className="flex flex-wrap gap-2">
+          {Array.from(grouped.keys()).map((code) => (
+            <a
+              key={code}
+              href={`#country-${code}`}
+              className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-bold text-slate-200 hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
+            >
+              {COUNTRY_LABELS[code] || code} ({grouped.get(code)?.length || 0})
+            </a>
+          ))}
         </div>
-      </section>
+      </div>
 
       {/* Country Sections */}
       <div className="mx-auto max-w-7xl space-y-14 px-5 py-12 lg:px-10">

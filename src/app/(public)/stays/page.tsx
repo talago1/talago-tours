@@ -4,6 +4,9 @@ import { StayPropertyType, StayPurpose } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { isStaysModuleEnabled, listPublishedStays } from '@/domains/stays/stayService';
 import { formatMinorMoney } from '@/core/money/money';
+import { parseSettingValue } from '@/lib/systemSettings';
+import { DEFAULT_SYSTEM_SETTINGS, type SystemSettings } from '@/types/settings';
+import PageHero from '@/components/public/PageHero';
 import { MapPin, BedDouble, Users } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +32,7 @@ export default async function StaysPage({
     );
   }
 
-  const [stays, destinations] = await Promise.all([
+  const [stays, destinations, bannerSetting] = await Promise.all([
     listPublishedStays({
       query: searchParams?.q,
       purpose: (searchParams?.purpose as StayPurpose) || undefined,
@@ -41,26 +44,32 @@ export default async function StaysPage({
       orderBy: { name: 'asc' },
       select: { id: true, name: true, slug: true, countryCode: true },
     }),
+    prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
   ]);
+
+  const bannerData = bannerSetting
+    ? parseSettingValue<SystemSettings['banners']>(bannerSetting.value, DEFAULT_SYSTEM_SETTINGS.banners)
+    : DEFAULT_SYSTEM_SETTINGS.banners;
 
   const activePurpose = searchParams?.purpose || '';
   const activeDest = searchParams?.destination || '';
 
   return (
-    <main className="min-h-screen bg-[#070F1E] px-4 pt-28 pb-16 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-[#070F1E] text-white">
+      <PageHero
+        badge="TALAGO Stays & Properties"
+        title="Stays, Rentals & Properties"
+        description="Handpicked hotels, luxury villas, long-term apartments, and properties for sale."
+        searchAction="/stays"
+        searchParamName="q"
+        initialQuery={searchParams?.q || ''}
+        searchPlaceholder="Search hotels, villas, apartments, cities..."
+        totalLabel={`${stays.length} Available`}
+        banners={bannerData}
+      />
+
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-8 space-y-5 border-b border-white/10 pb-6">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-[#EAB308]">
-              TALAGO Stays &amp; Properties
-            </p>
-            <h1 className="mt-1 text-3xl sm:text-4xl font-black">
-              Stays, Rentals &amp; Properties
-            </h1>
-            <p className="mt-1 text-sm text-slate-300">
-              Short-term accommodation, long-term rentals, and properties for sale.
-            </p>
-          </div>
 
           <div className="flex flex-wrap gap-2">
             {[

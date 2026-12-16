@@ -9,7 +9,6 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { useAuth } from '@/context/AuthContext';
 import NavLinks from './NavLinks';
 import NavActions from './NavActions';
-import GlobalSearch from './GlobalSearch';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string }[] = [
@@ -67,7 +66,6 @@ export default function Navbar() {
             {dict?.navbar?.home || 'Home'}
           </Link>
           <NavLinks />
-          <GlobalSearch />
           <NavActions />
         </nav>
 

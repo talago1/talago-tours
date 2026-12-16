@@ -162,32 +162,52 @@ export default function ExploreByInterest() {
           </div>
         </div>
 
-        {/* Horizontal scroll chips with touch-momentum support */}
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 px-0.5 scrollbar-none snap-x snap-mandatory scroll-smooth -webkit-overflow-scrolling-touch">
-          {INTERESTS.map((interest) => {
-            const Icon = interest.icon;
-            const camelKey = interest.id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-            const label =
-              interestsDict[interest.id] ||
-              interestsDict[camelKey] ||
-              interest.translations?.[language] ||
-              interest.defaultLabel;
+        {/* Smooth relaxing auto-scrolling marquee — zero scrollbar, pauses on hover */}
+        <div className="relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+          <style jsx>{`
+            @keyframes talagoMarquee {
+              0% {
+                transform: translateX(0);
+              }
+              100% {
+                transform: translateX(-50%);
+              }
+            }
+            .talago-marquee-track {
+              display: flex;
+              width: max-content;
+              animation: talagoMarquee 38s linear infinite;
+            }
+            .talago-marquee-track:hover {
+              animation-play-state: paused;
+            }
+          `}</style>
+          <div className="talago-marquee-track gap-3">
+            {[...INTERESTS, ...INTERESTS].map((interest, idx) => {
+              const Icon = interest.icon;
+              const camelKey = interest.id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+              const label =
+                interestsDict[interest.id] ||
+                interestsDict[camelKey] ||
+                interest.translations?.[language] ||
+                interest.defaultLabel;
 
-            return (
-              <Link
-                key={interest.id}
-                href={interest.link}
-                className={`group flex shrink-0 items-center gap-2.5 rounded-2xl border bg-gradient-to-r px-4 py-2.5 transition-all duration-300 hover:scale-[1.03] hover:shadow-lg active:scale-95 snap-start ${interest.accent}`}
-              >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/10 transition-transform group-hover:scale-110">
-                  <Icon className="h-3.5 w-3.5" />
-                </div>
-                <span className="text-xs font-bold text-white whitespace-nowrap">
-                  {label}
-                </span>
-              </Link>
-            );
-          })}
+              return (
+                <Link
+                  key={`${interest.id}-${idx}`}
+                  href={interest.link}
+                  className={`group flex shrink-0 items-center gap-2.5 rounded-2xl border bg-gradient-to-r px-4 py-2.5 transition-all duration-300 hover:scale-[1.03] hover:shadow-lg active:scale-95 ${interest.accent}`}
+                >
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/10 transition-transform group-hover:scale-110">
+                    <Icon className="h-3.5 w-3.5" />
+                  </div>
+                  <span className="text-xs font-bold text-white whitespace-nowrap">
+                    {label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

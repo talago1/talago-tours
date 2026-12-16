@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useDropzone } from 'react-dropzone';
 import {
   ArrowLeft,
   Building2,
@@ -21,7 +23,12 @@ import {
   Home,
   KeyRound,
   Landmark,
+  FolderOpen,
+  UploadCloud,
+  X,
 } from 'lucide-react';
+
+const MediaLibraryModal = dynamic(() => import('@/components/admin/MediaLibraryModal'), { ssr: false });
 
 interface DestinationOption {
   id: string;
@@ -243,10 +250,37 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
     (initialData?.status as 'DRAFT' | 'PUBLISHED' | 'PAUSED') || 'PUBLISHED'
   );
   const [aiNotes, setAiNotes] = useState('');
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [mediaTarget, setMediaTarget] = useState<'cover' | 'gallery' | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const onDropCover = useCallback(async (acceptedFiles: File[]) => {
+    const file = acceptedFiles[0];
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+      if (data.url) setCoverImage(data.url);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploadingCover(false);
+    }
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop: onDropCover,
+    accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] },
+    maxFiles: 1,
+  });
 
   const toggleItem = (list: string[], setList: (v: string[]) => void, item: string) => {
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -415,7 +449,32 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Top 8-Language Switcher Bar (matching UnifiedTourEditor) */}
+          <div className="hidden xl:flex items-center gap-1 rounded-xl border border-white/10 bg-[#070F1E] p-1">
+            {LOCALES.map((loc) => (
+              <button
+                key={loc}
+                type="button"
+                onClick={() => setActiveLang(loc)}
+                className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase transition-colors ${
+                  activeLang === loc ? 'bg-[#00E5FF] text-[#070F1E]' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {loc}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAiModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-2 text-xs font-black text-[#FFD700] hover:bg-[#FFD700]/20"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            AI Build Stay
+          </button>
+
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as 'DRAFT' | 'PUBLISHED' | 'PAUSED')}
@@ -853,10 +912,49 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
             </div>
           )}
 
-          {/* STEP 5: Photos & Media */}
+          {/* STEP 5: Photos & Media (Upload + MediaLibraryModal) */}
           {step === 5 && (
-            <div className="rounded-2xl border border-white/10 bg-[#0B1528] p-6 space-y-5">
-              <h2 className="text-xl font-black">5. Photos &amp; Media Gallery</h2>
+            <div className="rounded-2xl border border-white/10 bg-[#0B1528] p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-black">5. Photos &amp; Media Gallery</h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMediaTarget('cover')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00E5FF]/40 bg-[#00E5FF]/10 px-3 py-2 text-xs font-bold text-[#00E5FF]"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    Choose Cover from Studio
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMediaTarget('gallery')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-2 text-xs font-bold text-[#FFD700]"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    Add Gallery from Studio
+                  </button>
+                </div>
+              </div>
+
+              <div
+                {...getRootProps()}
+                className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+                  isDragActive ? 'border-[#00E5FF] bg-[#00E5FF]/10' : 'border-white/15 bg-[#070F1E] hover:border-white/30'
+                }`}
+              >
+                <input {...getInputProps()} />
+                {uploadingCover ? (
+                  <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#00E5FF]" />
+                ) : (
+                  <UploadCloud className="mx-auto h-7 w-7 text-[#00E5FF]" />
+                )}
+                <p className="mt-2 text-xs font-bold text-white">
+                  Drag &amp; drop Cover Photo here, or click to upload
+                </p>
+                <p className="mt-1 text-[11px] text-slate-400">PNG, JPG, WebP</p>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Cover Image Path / URL
@@ -1148,6 +1246,70 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
           </div>
         </div>
       </div>
+      {/* Media Library Modal */}
+      <MediaLibraryModal
+        isOpen={mediaTarget !== null}
+        onClose={() => setMediaTarget(null)}
+        multiple={mediaTarget === 'gallery'}
+        onSelect={(urls) => {
+          if (mediaTarget === 'cover' && urls[0]) {
+            setCoverImage(urls[0]);
+          } else if (mediaTarget === 'gallery' && urls.length > 0) {
+            const existing = galleryText.split('\n').map((s) => s.trim()).filter(Boolean);
+            setGalleryText(Array.from(new Set([...existing, ...urls])).join('\n'));
+          }
+          setMediaTarget(null);
+        }}
+        title={mediaTarget === 'cover' ? 'Select Stay Cover Photo' : 'Add Gallery Photos'}
+      />
+
+      {/* AI Build Entire Stay Modal */}
+      {aiModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-xl rounded-3xl border border-[#FFD700]/30 bg-[#0B1528] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-black text-[#FFD700]">
+                <Sparkles className="h-4 w-4" />
+                AI Build Entire Stay from Text ({activeLang.toUpperCase()})
+              </div>
+              <button type="button" onClick={() => setAiModalOpen(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">
+              Paste a hotel brochure, villa listing, or property notes. AI will generate title, summary, description, amenities, and SEO in {activeLang.toUpperCase()}.
+            </p>
+            <textarea
+              rows={5}
+              value={aiNotes}
+              onChange={(e) => setAiNotes(e.target.value)}
+              placeholder="e.g. 5-star beachfront resort in Hurghada with 120 rooms, Deluxe Sea View suites, private beach, spa, airport shuttle..."
+              className="w-full rounded-2xl border border-white/10 bg-[#070F1E] p-4 text-sm text-white"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAiModalOpen(false)}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={async () => {
+                  await handleAiGenerate();
+                  setAiModalOpen(false);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FFD700] px-5 py-2 text-xs font-black text-[#070F1E]"
+              >
+                {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                Generate Stay Content
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
