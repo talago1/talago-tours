@@ -131,14 +131,12 @@ export default async function StaysPage({
                   href={`/stays/${stay.slug}`}
                   className="group overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] shadow-sm transition hover:border-[#00E5FF]/50"
                 >
-                  <div className="aspect-[16/10] w-full bg-[#0F1E36]">
-                    {stay.coverImage && (
-                      <img
-                        src={stay.coverImage}
-                        alt={stay.localized?.title || stay.slug}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    )}
+                  <div className="aspect-[16/10] w-full bg-[#0F1E36] overflow-hidden">
+                    <img
+                      src={stay.coverImage || '/talago-hero-red-sea-desert.png'}
+                      alt={stay.localized?.title || stay.slug}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
                   </div>
                   <div className="p-5">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#EAB308]">

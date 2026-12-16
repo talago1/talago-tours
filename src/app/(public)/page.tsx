@@ -4,6 +4,7 @@ export const revalidate = 60;
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue } from '@/lib/systemSettings';
+import { isFeatureEnabled } from '@/core/flags/featureFlags';
 import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/types/settings';
 import { resolveServerLanguage } from '@/lib/i18n.server';
 import type { Metadata } from 'next';
@@ -186,6 +187,11 @@ export default async function HomePage({
     };
   });
 
+  const [staysEnabled, experiencesEnabled] = await Promise.all([
+    isFeatureEnabled('domain.stays'),
+    isFeatureEnabled('domain.experiences'),
+  ]);
+
   const heroSectionConfig = homepageSections.find((s) => s.key === 'hero');
   const isHeroSectionEnabled = heroSectionConfig ? heroSectionConfig.enabled : true;
   const shouldRenderHero = bannerData.showHero !== false && isHeroSectionEnabled;
@@ -243,7 +249,7 @@ export default async function HomePage({
         activeTourCount={activeTourCount}
         heroTranslations={bannerData.heroTranslations}
       />
-      <DomainSplitSection />
+      <DomainSplitSection staysEnabled={staysEnabled} experiencesEnabled={experiencesEnabled} />
       {Boolean(
         searchParams?.search ||
         searchParams?.destination ||

@@ -347,16 +347,6 @@ export default function Hero({
     <section className="relative z-30 overflow-visible bg-[#070F1E] text-[#F8FAFC]">
       {/* Background Mode: 3D Globe / Video / Slides / Image */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {showHeroBackground !== false && heroBackgroundMode === 'globe' && (
-          <GlobeHeroCanvas
-            autoRotate={globeAutoRotate}
-            rotationSpeed={globeRotationSpeed}
-            arcCount={globeArcCount}
-            dotColor={globeDotColor}
-            arcColor={globeArcColor}
-          />
-        )}
-
         {showHeroBackground !== false && heroBackgroundMode === 'video' && heroVideoUrl && (
           <video
             src={heroVideoUrl}
@@ -376,29 +366,34 @@ export default function Hero({
           />
         )}
 
-        {showHeroBackground !== false && heroBackgroundMode === 'image' && !heroError && heroBackgroundMobile && (
-          <Image
-            src={heroBackgroundMobile}
-            alt="Global luxury experiences and coastal landscapes"
-            fill
-            priority
-            unoptimized={isRemote(heroBackgroundMobile)}
-            sizes="100vw"
-            className="scale-105 object-cover object-center md:hidden"
-          />
-        )}
-        {showHeroBackground !== false && heroBackgroundMode === 'image' && !heroError && (
-          <Image
-            src={heroBackground || '/talago-hero-red-sea-desert.png'}
-            alt="Global luxury experiences and coastal landscapes"
-            fill
-            priority
-            unoptimized={isRemote(heroBackground)}
-            sizes="100vw"
-            className={`scale-105 object-cover object-center ${heroBackgroundMobile ? 'hidden md:block' : ''}`}
-            onError={() => setHeroError(true)}
-          />
-        )}
+        {showHeroBackground !== false &&
+          (heroBackgroundMode === 'image' || (heroBackgroundMode === 'globe' && heroBackground)) &&
+          !heroError &&
+          heroBackgroundMobile && (
+            <Image
+              src={heroBackgroundMobile}
+              alt="Global luxury experiences and coastal landscapes"
+              fill
+              priority
+              unoptimized={isRemote(heroBackgroundMobile)}
+              sizes="100vw"
+              className="scale-105 object-cover object-center md:hidden"
+            />
+          )}
+        {showHeroBackground !== false &&
+          (heroBackgroundMode === 'image' || (heroBackgroundMode === 'globe' && heroBackground)) &&
+          !heroError && (
+            <Image
+              src={heroBackground || '/talago-hero-red-sea-desert.png'}
+              alt="Global luxury experiences and coastal landscapes"
+              fill
+              priority
+              unoptimized={isRemote(heroBackground)}
+              sizes="100vw"
+              className={`scale-105 object-cover object-center ${heroBackgroundMobile ? 'hidden md:block' : ''}`}
+              onError={() => setHeroError(true)}
+            />
+          )}
 
         {/* Adjustable Scrim (admin-controlled overlay) */}
         {showHeroBackground !== false && (
@@ -409,8 +404,21 @@ export default function Hero({
         )}
 
         {/* Cinematic Dark & Ambient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E] via-[#070F1E]/80 to-[#070F1E]/55" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/75 via-transparent to-[#070F1E]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E]/90 via-[#070F1E]/55 to-[#070F1E]/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/60 via-transparent to-[#070F1E]" />
+
+        {/* 3D Interactive Globe renders ABOVE the dark backdrop so arcs & dots shine clearly */}
+        {showHeroBackground !== false && heroBackgroundMode === 'globe' && (
+          <div className="absolute inset-0 z-10">
+            <GlobeHeroCanvas
+              autoRotate={globeAutoRotate}
+              rotationSpeed={globeRotationSpeed}
+              arcCount={globeArcCount}
+              dotColor={globeDotColor}
+              arcColor={globeArcColor}
+            />
+          </div>
+        )}
 
         {/* Glowing Ambient Light Orbs */}
         <div className="pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-[#00E5FF]/10 blur-[120px]" />

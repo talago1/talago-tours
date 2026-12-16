@@ -591,16 +591,21 @@ export default function MarketplaceModulesDashboard({
         )}
       </div>
 
-      {/* Live Database Feature Flags (Portals, Domains, Auth, AI, Channels) */}
+      {/* Live Database Feature Flags — Matching Site Card Style */}
       <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6">
-        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-4">
-          <div>
-            <h3 className="text-base font-black text-white">
-              Live Platform Controls (Portals, Domains, Auth, AI &amp; Channels)
-            </h3>
-            <p className="mt-1 text-xs text-slate-400">
-              Changes take effect immediately server-side across all portals, booking flows, auth methods, and AI assistants.
-            </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00E5FF]/10 text-[#00E5FF]">
+              <SlidersHorizontal className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-white">
+                Platform Domain, Auth &amp; AI Controls
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Server-enforced toggles for Experiences, Stays, Portals, Auth Methods, and AI Assistants.
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -612,31 +617,44 @@ export default function MarketplaceModulesDashboard({
           </button>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {featureFlags.map((flag) => (
             <div
               key={flag.key}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#070F1E] p-4"
+              className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 transition-all hover:border-white/20"
             >
-              <div className="min-w-0">
-                <span className="inline-block rounded bg-[#00E5FF]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00E5FF]">
-                  {flag.scope}
-                </span>
-                <p className="mt-1 truncate font-mono text-xs font-bold text-white">{flag.key}</p>
-                {flag.description && (
-                  <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">{flag.description}</p>
-                )}
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00E5FF]/10 text-[#00E5FF]">
+                    <ListChecks className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-black text-white">{flag.key}</h4>
+                    <span
+                      className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        flag.enabled
+                          ? 'bg-emerald-400/10 text-emerald-400'
+                          : 'bg-slate-500/15 text-slate-400'
+                      }`}
+                    >
+                      {flag.scope} · {flag.enabled ? 'Active' : 'Disabled'}
+                    </span>
+                  </div>
+                </div>
+                <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    disabled={togglingFlag === flag.key}
+                    checked={flag.enabled}
+                    onChange={(e) => handleToggleFlag(flag.key, e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <div className="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#00E5FF] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none" />
+                </label>
               </div>
-              <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-                <input
-                  type="checkbox"
-                  disabled={togglingFlag === flag.key}
-                  checked={flag.enabled}
-                  onChange={(e) => handleToggleFlag(flag.key, e.target.checked)}
-                  className="peer sr-only"
-                />
-                <div className="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#00E5FF] peer-checked:after:translate-x-full peer-checked:after:border-white" />
-              </label>
+              {flag.description && (
+                <p className="mt-3 text-xs leading-5 text-slate-400">{flag.description}</p>
+              )}
             </div>
           ))}
         </div>

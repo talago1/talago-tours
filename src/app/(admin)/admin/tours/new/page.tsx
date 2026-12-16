@@ -1,17 +1,23 @@
 import { prisma } from '@/lib/prisma';
-import ProductCreator from '@/components/admin/ProductCreator';
+import ProductStudioShell from '@/components/admin/ProductStudioShell';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NewProductPage() {
-  const destinations = await prisma.destination.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true },
-  });
+  const [zones, destinations] = await Promise.all([
+    prisma.zone.findMany({
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
+    prisma.destination.findMany({
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
+  ]);
 
   return (
     <main className="min-h-screen bg-[#070F1E]">
-      <ProductCreator destinations={destinations} />
+      <ProductStudioShell zones={zones} destinations={destinations} />
     </main>
   );
 }

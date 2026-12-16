@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Compass, MessageCircle, ShieldCheck, Globe, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -38,6 +39,16 @@ export function FooterBrandColumn() {
 
 export default function FooterContent() {
   const { dict } = useLanguage();
+  const [staysEnabled, setStaysEnabled] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/public/flags')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.stays === false) setStaysEnabled(false);
+      })
+      .catch(() => {});
+  }, []);
 
   const FOOTER_SECTIONS = [
     {
@@ -45,7 +56,7 @@ export default function FooterContent() {
       icon: Compass,
       links: [
         { label: 'Experiences', href: '/experiences' },
-        { label: 'Stays & Properties', href: '/stays' },
+        ...(staysEnabled ? [{ label: 'Stays & Properties', href: '/stays' }] : []),
         { label: dict.navbar?.destinations || 'Destinations', href: '/destinations' },
         { label: dict.navbar?.blog || 'Travel Journal', href: '/blog' },
         { label: dict.navbar?.faq || 'FAQ', href: '/faq' },
