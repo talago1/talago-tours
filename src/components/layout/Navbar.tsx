@@ -31,6 +31,17 @@ export default function Navbar() {
   const [mobileLangOpen, setMobileLangOpen] = useState(false);
   const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
 
+  const [staysEnabled, setStaysEnabled] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/public/modules')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.stays === false) setStaysEnabled(false);
+      })
+      .catch(() => {});
+  }, []);
+
   // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -97,16 +108,24 @@ export default function Navbar() {
                 {dict?.navbar?.home || 'Home'}
               </Link>
               <Link
-                href="/tours"
+                href="/experiences"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
               >
-                {dict.navbar.tours}
+                Experiences
               </Link>
+              {staysEnabled && (
+                <Link
+                  href="/stays"
+                  className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#FFD700]"
+                >
+                  Stays
+                </Link>
+              )}
               <Link
-                href="/tours"
+                href="/destinations"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
               >
-                {dict.navbar.destinations}
+                {dict.navbar.destinations || 'Destinations'}
               </Link>
               <Link
                 href="/blog"
@@ -270,22 +289,14 @@ export default function Navbar() {
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col gap-2.5 pt-2 border-t border-white/10">
+                <div className="pt-2 border-t border-white/10">
                   <Link
                     href="/auth"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/10 active:scale-98"
-                  >
-                    <LogIn className="h-4 w-4 text-[#00E5FF]" />
-                    <span>{dict?.navbar?.signIn || 'Sign In'}</span>
-                  </Link>
-                  <Link
-                    href="/auth?mode=register"
-                    onClick={() => setMobileMenuOpen(false)}
                     className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] py-3 text-xs font-black uppercase tracking-wider text-[#070F1E] shadow-lg shadow-[#00E5FF]/20 transition hover:scale-[1.02] active:scale-98"
                   >
-                    <UserPlus className="h-4 w-4" />
-                    <span>{dict?.navbar?.register || 'Register'}</span>
+                    <LogIn className="h-4 w-4" />
+                    <span>{dict?.navbar?.signIn || 'Sign In'}</span>
                   </Link>
                 </div>
               )}

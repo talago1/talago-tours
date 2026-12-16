@@ -87,7 +87,7 @@ export const DEFAULT_SETTINGS = {
     showHeroSearch: true,
 
     heroPrimaryBtnText: '',
-    heroPrimaryBtnLink: '/tours',
+    heroPrimaryBtnLink: '/experiences',
     showPrimaryBtn: true,
     heroSecondaryBtnText: '',
     heroSecondaryBtnLink: '/#verified-reviews',

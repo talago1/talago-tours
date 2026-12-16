@@ -135,7 +135,7 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
                   <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 to-black/20" />
 
                   <Link
-                    href={`/destinations/${dest.slug}`}
+                    href={`/experiences?destination=${dest.slug}`}
                     className="relative z-10 self-start inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md border border-white/15 hover:border-[#00E5FF]"
                   >
                     <MapPin className="h-3 w-3 text-[#FFD700]" />
@@ -143,7 +143,7 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
                   </Link>
 
                   <div className="relative z-10">
-                    <Link href={`/destinations/${dest.slug}`}>
+                    <Link href={`/experiences?destination=${dest.slug}`}>
                       <h3 className="text-lg font-black text-white hover:text-[#00E5FF] transition-colors">
                         {localizedName}
                       </h3>

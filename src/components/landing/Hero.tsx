@@ -316,7 +316,7 @@ export default function Hero({
         tag: conciergeBadge || conciergePickBadge || heroDict.concierge?.pick || heroDict.badge || '',
         price: conciergePrice || conciergePickPrice || '',
         rating: '',
-        link: conciergePickLink || heroPrimaryBtnLink || '/tours',
+        link: conciergePickLink || heroPrimaryBtnLink || '/experiences',
       }
     : null;
 
