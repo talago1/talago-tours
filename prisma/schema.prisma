@@ -934,6 +934,11 @@ model StayProperty {
   monthlyPriceMinor      BigInt?
   salePriceMinor         BigInt?
   depositAmountMinor     BigInt?
+  cleaningFeeMinor       BigInt            @default(0)
+  securityDepositMinor   BigInt            @default(0)
+  areaSqm                Int?
+  safetyFeatures         String[]          @default([])
+  purposeSpecs           Json?
   coverImage             String?
   galleryImages          String[]          @default([])
   instantConfirm         Boolean           @default(false)
@@ -987,6 +992,14 @@ model StayUnit {
   bedrooms          Int      @default(1)
   bathrooms         Int      @default(1)
   beds              Int      @default(1)
+  roomCategory      String?
+  roomSizeSqm       Int?
+  bedConfig         Json?
+  maxAdults         Int      @default(2)
+  maxChildren       Int      @default(0)
+  mealPlan          String?
+  amenities         String[] @default([])
+  photos            String[] @default([])
   nightlyPriceMinor BigInt?
   monthlyPriceMinor BigInt?
   isActive          Boolean  @default(true)

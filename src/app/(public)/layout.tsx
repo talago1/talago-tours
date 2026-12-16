@@ -9,6 +9,7 @@ const FooterContent = dynamic(() => import('@/components/layout/FooterContent'),
 const FooterBrandColumn = dynamic(() => import('@/components/layout/FooterContent').then(m => m.FooterBrandColumn), { ssr: false });
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
 const FooterWorldMapCanvas = dynamic(() => import('@/components/layout/FooterWorldMapCanvas'), { ssr: false });
+const MobileAppTabBar = dynamic(() => import('@/components/layout/MobileAppTabBar'), { ssr: false });
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
 
@@ -75,7 +76,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
 
   return (
     <AuthProvider>
-      <div className="flex min-h-screen flex-col bg-[#070F1E] text-[#F8FAFC]">
+      <div className="flex min-h-screen flex-col bg-[#070F1E] text-[#F8FAFC] pb-16 md:pb-0">
         {/* ─── Sticky Glassmorphism Navbar ─── */}
         <Navbar />
 
@@ -83,6 +84,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
         <main className="flex-1">{children}</main>
 
         <LiveChatWidget />
+        <MobileAppTabBar />
 
         {/* ─── Premium Footer with Animated Flat World Map ─── */}
         <footer className="relative overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#0B1528] to-[#070F1E]">

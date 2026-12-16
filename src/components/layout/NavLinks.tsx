@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function NavLinks() {
   const { dict } = useLanguage();
+  const pathname = usePathname();
   const [staysEnabled, setStaysEnabled] = useState(true);
 
   useEffect(() => {
@@ -20,23 +22,28 @@ export default function NavLinks() {
   const links = [
     { key: 'experiences', href: '/experiences', label: 'Experiences' },
     ...(staysEnabled ? [{ key: 'stays', href: '/stays', label: 'Stays' }] : []),
-    { key: 'destinations', href: '/experiences#destinations', label: dict?.navbar?.destinations || 'Destinations' },
-    { key: 'blog', href: '/blog', label: dict?.navbar?.blog || 'Blog' },
-    { key: 'aboutUs', href: '/about', label: dict?.navbar?.aboutUs || 'About Us' },
-    { key: 'faq', href: '/faq', label: dict?.navbar?.faq || 'FAQ' },
+    { key: 'destinations', href: '/destinations', label: dict?.navbar?.destinations || 'Destinations' },
   ];
 
   return (
     <>
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="rounded-xl px-3.5 py-2 text-sm font-semibold tracking-wide text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
-        >
-          {link.label}
-        </Link>
-      ))}
+      {links.map((link) => {
+        const isActive =
+          pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={`rounded-xl px-3.5 py-2 text-sm font-semibold tracking-wide transition-all ${
+              isActive
+                ? 'bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/30'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+            }`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
     </>
   );
 }

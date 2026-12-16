@@ -1,8 +1,9 @@
 'use client';
 
+import { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { isSupabaseStorageImage } from '@/utils/imageOptimization';
 import { getLocalizedDestinationName } from '@/utils/destinationTranslations';
@@ -48,8 +49,14 @@ function getGradient(index: number): string {
 
 export default function PopularDestinations({ destinations, staysEnabled = true }: PopularDestinationsProps) {
   const { dict, language } = useLanguage();
+  const trackRef = useRef<HTMLDivElement>(null);
 
   if (destinations.length === 0) return null;
+
+  const scrollByAmount = (dir: -1 | 1) => {
+    if (!trackRef.current) return;
+    trackRef.current.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
 
   return (
     <section className="bg-[#070F1E] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
@@ -67,17 +74,38 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
                 'Explore Egypt’s most iconic regions across the Red Sea, Nile Valley, and desert oases.'}
             </p>
           </div>
-          <Link
-            href="/experiences"
-            className="inline-flex self-start sm:self-auto items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-black text-white transition-all duration-300 hover:scale-[1.02] hover:border-[#EAB308]/40 hover:bg-[#EAB308]/10 hover:text-[#EAB308]"
-          >
-            {dict.catalog.viewAllDestinations}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              aria-label="Scroll destinations left"
+              onClick={() => scrollByAmount(-1)}
+              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll destinations right"
+              onClick={() => scrollByAmount(1)}
+              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <Link
+              href="/destinations"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-black text-white transition-all duration-300 hover:scale-[1.02] hover:border-[#EAB308]/40 hover:bg-[#EAB308]/10 hover:text-[#EAB308]"
+            >
+              {dict.catalog.viewAllDestinations}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
-        {/* Responsive layout: Touch-friendly horizontal snap on mobile (scrollbar hidden), 5-col grid on desktop */}
-        <div className="flex gap-3.5 overflow-x-auto pb-4 pt-1 px-0.5 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 lg:gap-5 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        {/* Horizontal scrollbar-free snap carousel across all viewports */}
+        <div
+          ref={trackRef}
+          className="flex gap-4 overflow-x-auto pb-2 pt-1 px-0.5 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
           {destinations.map((dest, index) => {
             const t = dest.translations as
               | Record<string, { name?: string; description?: string }>
@@ -91,7 +119,7 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
             return (
               <div
                 key={dest.id}
-                className="group relative w-[72vw] max-w-[270px] shrink-0 snap-start sm:w-auto overflow-hidden rounded-[1.75rem] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[#00E5FF]/20"
+                className="group relative w-[72vw] sm:w-[255px] lg:w-[270px] shrink-0 snap-start overflow-hidden rounded-[1.75rem] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[#00E5FF]/20"
               >
                 <div className={`aspect-[4/5] bg-gradient-to-br ${getGradient(index)} p-5 flex flex-col justify-between relative`}>
                   {dest.imageUrl && (

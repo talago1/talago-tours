@@ -18,13 +18,16 @@ import {
   LogOut,
   Image as ImageIcon,
   Users,
+  Building2,
+  MapPin,
 } from 'lucide-react';
 import AdminNotificationCenter from '@/components/admin/AdminNotificationCenter';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/tours', label: 'Tours', icon: Ship },
-  { href: '/admin/destinations', label: 'Destinations', icon: Compass },
+  { href: '/admin/experiences', label: 'Experiences', icon: Compass },
+  { href: '/admin/stays', label: 'Stays & Properties', icon: Building2 },
+  { href: '/admin/destinations', label: 'Destinations', icon: MapPin },
   { href: '/admin/media', label: 'Media Library', icon: ImageIcon },
   { href: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
   { href: '/admin/content', label: 'Content Studio', icon: BookOpen },
