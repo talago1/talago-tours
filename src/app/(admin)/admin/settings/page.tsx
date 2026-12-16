@@ -1089,13 +1089,158 @@ export default function AdminSettingsPage() {
                             />
                             <div>
                               <span className="text-xs font-bold text-white block">
-                                Show Background Visual & Scrim
+                                Show Background Visual &amp; Scrim
                               </span>
                               <span className="text-[10px] text-slate-400">
                                 Uncheck for a solid dark background without images
                               </span>
                             </div>
                           </label>
+                        </div>
+
+                        {/* Hero Background Mode + 3D Globe & Footer Map Controls */}
+                        <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-4 space-y-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#00E5FF]">
+                                Hero Background Mode
+                              </label>
+                              <select
+                                value={settings.banners.heroBackgroundMode ?? 'image'}
+                                onChange={(e) =>
+                                  setSettings((prev) => ({
+                                    ...prev,
+                                    banners: {
+                                      ...prev.banners,
+                                      heroBackgroundMode: e.target.value as 'image' | 'globe' | 'video' | 'slides',
+                                    },
+                                  }))
+                                }
+                                className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white focus:border-[#00E5FF] focus:outline-none"
+                              >
+                                <option value="image">Static Image</option>
+                                <option value="globe">3D Interactive Globe</option>
+                                <option value="video">Background Video URL</option>
+                                <option value="slides">Slideshow</option>
+                              </select>
+                            </div>
+                            {settings.banners.heroBackgroundMode === 'video' && (
+                              <div>
+                                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                  Hero Video URL
+                                </label>
+                                <input
+                                  type="text"
+                                  value={settings.banners.heroVideoUrl ?? ''}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, heroVideoUrl: e.target.value },
+                                    }))
+                                  }
+                                  placeholder="https://.../hero.mp4"
+                                  className="w-full rounded-xl border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white"
+                                />
+                              </div>
+                            )}
+                          </div>
+
+                          {settings.banners.heroBackgroundMode === 'globe' && (
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+                              <label className="flex items-center gap-2 text-xs text-white">
+                                <input
+                                  type="checkbox"
+                                  checked={settings.banners.globeAutoRotate !== false}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeAutoRotate: e.target.checked },
+                                    }))
+                                  }
+                                  className="h-4 w-4 accent-[#00E5FF]"
+                                />
+                                Auto-Rotate
+                              </label>
+                              <div>
+                                <label className="block text-[10px] text-slate-400 mb-1">Speed</label>
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  min="0.1"
+                                  max="3"
+                                  value={settings.banners.globeRotationSpeed ?? 0.6}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeRotationSpeed: Number(e.target.value) },
+                                    }))
+                                  }
+                                  className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] text-slate-400 mb-1">Arcs</label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="24"
+                                  value={settings.banners.globeArcCount ?? 10}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeArcCount: Number(e.target.value) },
+                                    }))
+                                  }
+                                  className="w-full rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] text-slate-400 mb-1">Arc Color</label>
+                                <input
+                                  type="color"
+                                  value={settings.banners.globeArcColor ?? '#00E5FF'}
+                                  onChange={(e) =>
+                                    setSettings((prev) => ({
+                                      ...prev,
+                                      banners: { ...prev.banners, globeArcColor: e.target.value },
+                                    }))
+                                  }
+                                  className="h-8 w-full rounded-lg border border-white/10 bg-[#0B1528] p-1"
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                            <label className="flex items-center gap-2 text-xs font-bold text-white">
+                              <input
+                                type="checkbox"
+                                checked={settings.banners.footerMapEnabled !== false}
+                                onChange={(e) =>
+                                  setSettings((prev) => ({
+                                    ...prev,
+                                    banners: { ...prev.banners, footerMapEnabled: e.target.checked },
+                                  }))
+                                }
+                                className="h-4 w-4 accent-[#FFD700]"
+                              />
+                              Show Animated Flat World Map in Footer
+                            </label>
+                            <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                              <span>Map Arc Color</span>
+                              <input
+                                type="color"
+                                value={settings.banners.footerMapArcColor ?? '#00E5FF'}
+                                onChange={(e) =>
+                                  setSettings((prev) => ({
+                                    ...prev,
+                                    banners: { ...prev.banners, footerMapArcColor: e.target.value },
+                                  }))
+                                }
+                                className="h-7 w-10 rounded border border-white/10 bg-[#0B1528] p-0.5"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>

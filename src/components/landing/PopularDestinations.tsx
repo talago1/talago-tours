@@ -7,18 +7,31 @@ import { useLanguage } from '@/context/LanguageContext';
 import { isSupabaseStorageImage } from '@/utils/imageOptimization';
 import { getLocalizedDestinationName } from '@/utils/destinationTranslations';
 
+const COUNTRY_NAMES: Record<string, string> = {
+  EG: 'Egypt',
+  TR: 'Turkey',
+  AE: 'UAE',
+  SA: 'Saudi Arabia',
+  GR: 'Greece',
+  FR: 'France',
+  IT: 'Italy',
+  ES: 'Spain',
+};
+
 interface DestinationData {
   id: string;
   name: string;
   slug: string;
   description: string | null;
   imageUrl: string | null;
+  countryCode?: string;
   translations?: unknown;
-  _count: { tours: number };
+  _count: { tours: number; stayProperties?: number };
 }
 
 interface PopularDestinationsProps {
   destinations: DestinationData[];
+  staysEnabled?: boolean;
 }
 
 function getGradient(index: number): string {
@@ -33,7 +46,7 @@ function getGradient(index: number): string {
   return gradients[index % gradients.length];
 }
 
-export default function PopularDestinations({ destinations }: PopularDestinationsProps) {
+export default function PopularDestinations({ destinations, staysEnabled = true }: PopularDestinationsProps) {
   const { dict, language } = useLanguage();
 
   if (destinations.length === 0) return null;
@@ -55,7 +68,7 @@ export default function PopularDestinations({ destinations }: PopularDestination
             </p>
           </div>
           <Link
-            href="/tours"
+            href="/experiences"
             className="inline-flex self-start sm:self-auto items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-black text-white transition-all duration-300 hover:scale-[1.02] hover:border-[#EAB308]/40 hover:bg-[#EAB308]/10 hover:text-[#EAB308]"
           >
             {dict.catalog.viewAllDestinations}
@@ -63,8 +76,8 @@ export default function PopularDestinations({ destinations }: PopularDestination
           </Link>
         </div>
 
-        {/* Responsive layout: Touch-friendly horizontal snap on mobile, 5-col grid on desktop */}
-        <div className="flex gap-3.5 overflow-x-auto pb-4 pt-1 px-0.5 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 lg:gap-5 scrollbar-none snap-x snap-mandatory scroll-smooth -webkit-overflow-scrolling-touch">
+        {/* Responsive layout: Touch-friendly horizontal snap on mobile (scrollbar hidden), 5-col grid on desktop */}
+        <div className="flex gap-3.5 overflow-x-auto pb-4 pt-1 px-0.5 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 lg:gap-5 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {destinations.map((dest, index) => {
             const t = dest.translations as
               | Record<string, { name?: string; description?: string }>
@@ -72,48 +85,65 @@ export default function PopularDestinations({ destinations }: PopularDestination
               | undefined;
             const localizedName = t?.[language]?.name || getLocalizedDestinationName(dest.slug, language, t?.en?.name || dest.name);
             const localizedDesc = t?.[language]?.description || t?.en?.description || dest.description;
+            const countryLabel = COUNTRY_NAMES[dest.countryCode || 'EG'] || dest.countryCode || 'Egypt';
+            const staysCount = dest._count.stayProperties ?? 0;
 
             return (
-              <Link
+              <div
                 key={dest.id}
-                href={`/tours?destination=${dest.slug}`}
                 className="group relative w-[72vw] max-w-[270px] shrink-0 snap-start sm:w-auto overflow-hidden rounded-[1.75rem] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[#00E5FF]/20"
               >
-                <div className={`aspect-[4/5] bg-gradient-to-br ${getGradient(index)} p-5 flex flex-col justify-end relative`}>
+                <div className={`aspect-[4/5] bg-gradient-to-br ${getGradient(index)} p-5 flex flex-col justify-between relative`}>
                   {dest.imageUrl && (
                     <Image
                       src={dest.imageUrl}
                       alt={localizedName}
                       fill
                       sizes="(max-width: 640px) 72vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover opacity-60 transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
                       unoptimized={isSupabaseStorageImage(dest.imageUrl)}
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/40 to-transparent" />
-                  <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[16px] border-white/5" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 to-black/20" />
+
+                  <Link
+                    href={`/destinations/${dest.slug}`}
+                    className="relative z-10 self-start inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md border border-white/15 hover:border-[#00E5FF]"
+                  >
+                    <MapPin className="h-3 w-3 text-[#FFD700]" />
+                    <span>{localizedName} · {countryLabel}</span>
+                  </Link>
 
                   <div className="relative z-10">
-                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm border border-white/10">
-                      <MapPin className="h-3 w-3 text-[#FFD700]" />
-                      {localizedName}
-                    </div>
+                    <Link href={`/destinations/${dest.slug}`}>
+                      <h3 className="text-lg font-black text-white hover:text-[#00E5FF] transition-colors">
+                        {localizedName}
+                      </h3>
+                    </Link>
                     {localizedDesc && (
-                      <p className="mb-3 text-xs leading-5 text-white/80 line-clamp-2">
+                      <p className="mt-1 mb-3 text-xs leading-5 text-white/80 line-clamp-2">
                         {localizedDesc}
                       </p>
                     )}
-                    <div className="flex items-center justify-between pt-1 border-t border-white/10">
-                      <span className="text-[11px] font-bold text-slate-300">
-                        {dest._count.tours} {dest._count.tours === 1 ? 'tour' : 'tours'}
-                      </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white transition-all duration-300 group-hover:bg-[#00E5FF] group-hover:text-[#070F1E] group-hover:scale-110">
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/15">
+                      <Link
+                        href={`/experiences?destination=${dest.slug}`}
+                        className="rounded-lg bg-[#00E5FF]/15 border border-[#00E5FF]/30 px-2.5 py-1 text-[11px] font-bold text-[#00E5FF] hover:bg-[#00E5FF] hover:text-[#070F1E] transition-colors"
+                      >
+                        {dest._count.tours} Experiences
+                      </Link>
+                      {staysEnabled && (
+                        <Link
+                          href={`/stays?destination=${dest.slug}`}
+                          className="rounded-lg bg-[#EAB308]/15 border border-[#EAB308]/30 px-2.5 py-1 text-[11px] font-bold text-[#EAB308] hover:bg-[#EAB308] hover:text-[#070F1E] transition-colors"
+                        >
+                          {staysCount} Stays
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

@@ -8,6 +8,7 @@ const Navbar = dynamic(() => import('@/components/layout/Navbar'), { ssr: false 
 const FooterContent = dynamic(() => import('@/components/layout/FooterContent'), { ssr: false });
 const FooterBrandColumn = dynamic(() => import('@/components/layout/FooterContent').then(m => m.FooterBrandColumn), { ssr: false });
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
+const FooterWorldMapCanvas = dynamic(() => import('@/components/layout/FooterWorldMapCanvas'), { ssr: false });
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
 
@@ -40,13 +41,26 @@ export const metadata: Metadata = {
 
 export default async function PublicRouteLayout({ children }: { children: React.ReactNode }) {
   let socialLinks: { instagram?: string; facebook?: string; tiktok?: string; telegram?: string; twitter?: string } = {};
+  let footerMap = { enabled: true, speed: 1, dotColor: '#00E5FF', arcColor: '#EAB308' };
   try {
-    const contactSetting = await prisma.systemSetting.findUnique({ where: { key: 'contact' } });
+    const [contactSetting, bannerSetting] = await Promise.all([
+      prisma.systemSetting.findUnique({ where: { key: 'contact' } }),
+      prisma.systemSetting.findUnique({ where: { key: 'banners' } }),
+    ]);
     if (contactSetting?.value) {
       const parsed = JSON.parse(contactSetting.value);
       if (parsed?.socialLinks) {
         socialLinks = parsed.socialLinks;
       }
+    }
+    if (bannerSetting?.value) {
+      const b = JSON.parse(bannerSetting.value);
+      footerMap = {
+        enabled: b.footerMapEnabled !== false,
+        speed: typeof b.footerMapSpeed === 'number' ? b.footerMapSpeed : 1,
+        dotColor: b.footerMapDotColor || '#00E5FF',
+        arcColor: b.footerMapArcColor || '#EAB308',
+      };
     }
   } catch {
     // fallback to empty
@@ -70,10 +84,15 @@ export default async function PublicRouteLayout({ children }: { children: React.
 
         <LiveChatWidget />
 
-        {/* ─── Premium Footer ─── */}
-        <footer className="border-t border-white/[0.06] bg-gradient-to-b from-[#0B1528] to-[#070F1E]">
-
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-10">
+        {/* ─── Premium Footer with Animated Flat World Map ─── */}
+        <footer className="relative overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#0B1528] to-[#070F1E]">
+          <FooterWorldMapCanvas
+            enabled={footerMap.enabled}
+            speed={footerMap.speed}
+            dotColor={footerMap.dotColor}
+            arcColor={footerMap.arcColor}
+          />
+          <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 lg:px-10">
           {/* Top: Brand + Link Columns */}
           <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5">
             {/* Brand Column (spans 2 cols) */}

@@ -46,6 +46,18 @@ export interface SystemSettings {
     heroOverlayOpacity?: number;
     showHero?: boolean;
     showHeroBackground?: boolean;
+    heroBackgroundMode?: 'image' | 'globe' | 'video' | 'slides';
+    heroVideoUrl?: string;
+    heroSlides?: string[];
+    globeAutoRotate?: boolean;
+    globeRotationSpeed?: number;
+    globeArcCount?: number;
+    globeDotColor?: string;
+    globeArcColor?: string;
+    footerMapEnabled?: boolean;
+    footerMapSpeed?: number;
+    footerMapDotColor?: string;
+    footerMapArcColor?: string;
     splitSectionLeft: string;
     splitSectionRight: string;
     toursCatalogBackground: string;
@@ -109,6 +121,7 @@ export interface SystemSettings {
     affiliates: boolean;
     applications: boolean;
     additionalCountries: boolean;
+    stays?: boolean;
     wishlist?: boolean;
     showWishlistInNav?: boolean;
     stickyMobileBookingBar?: boolean;

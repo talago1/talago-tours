@@ -111,11 +111,11 @@ export default function ExperienceCarousel({
           </div>
         </div>
 
-        {/* Horizontal Carousel Track */}
+        {/* Horizontal Carousel Track (Scrollbar Hidden) */}
         <div
           ref={scrollRef}
           onScroll={checkScroll}
-          className="flex gap-4 overflow-x-auto pb-4 pt-1 scrollbar-none snap-x snap-mandatory"
+          className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {tours.map((tour) => (

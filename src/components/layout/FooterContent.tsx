@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Compass, MessageCircle, ShieldCheck, Globe, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -38,15 +39,26 @@ export function FooterBrandColumn() {
 
 export default function FooterContent() {
   const { dict } = useLanguage();
+  const [staysEnabled, setStaysEnabled] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/public/modules')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.stays === false) setStaysEnabled(false);
+      })
+      .catch(() => {});
+  }, []);
 
   const FOOTER_SECTIONS = [
     {
       title: dict.footer?.experiences || 'Experiences',
       icon: Compass,
       links: [
-        { label: dict.navbar?.tours || 'All Tours', href: '/tours' },
-        { label: dict.navbar?.destinations || 'Destinations', href: '/tours' },
-        { label: dict.catalog?.bestSeller || 'Top Rated', href: '/tours?sort=rating_desc' },
+        { label: 'All Experiences', href: '/experiences' },
+        ...(staysEnabled ? [{ label: 'Stays & Properties', href: '/stays' }] : []),
+        { label: dict.navbar?.destinations || 'Destinations', href: '/experiences' },
+        { label: dict.catalog?.bestSeller || 'Top Rated', href: '/experiences?sort=rating_desc' },
         { label: dict.navbar?.blog || 'Travel Journal', href: '/blog' },
         { label: dict.navbar?.faq || 'FAQ', href: '/faq' },
       ],

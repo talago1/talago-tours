@@ -2,7 +2,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 60;
 
 import { unstable_cache } from 'next/cache';
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { isStaysModuleEnabled } from '@/domains/stays/stayService';
 import { parseSettingValue } from '@/lib/systemSettings';
 import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/types/settings';
 import { resolveServerLanguage } from '@/lib/i18n.server';
@@ -87,10 +89,12 @@ const getCachedHomepageData = unstable_cache(
           imageUrl: true,
           region: true,
           city: true,
+          countryCode: true,
           translations: true,
           _count: {
             select: {
               tours: { where: { status: 'ACTIVE' } },
+              stayProperties: { where: { status: 'PUBLISHED', archivedAt: null } },
             },
           },
         },
@@ -130,8 +134,29 @@ export default async function HomePage({
 }: {
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
-  const { tours, destinations, bannerSetting, activeTourCount, reviews, collections, homepageSections } =
-    await getCachedHomepageData();
+  const [{ tours, destinations, bannerSetting, activeTourCount, reviews, collections, homepageSections }, staysEnabled] =
+    await Promise.all([getCachedHomepageData(), isStaysModuleEnabled()]);
+
+  // Prioritize tours matching visitor country/city via Vercel Geo headers (no browser permission prompt)
+  const reqHeaders = headers();
+  const visitorCountry = reqHeaders.get('x-vercel-ip-country')?.toUpperCase() || '';
+  const visitorCity = reqHeaders.get('x-vercel-ip-city')?.toLowerCase() || '';
+  const geoSortedTours =
+    visitorCountry || visitorCity
+      ? [...tours].sort((a, b) => {
+          const aMatch =
+            (visitorCity && a.destination?.name?.toLowerCase().includes(visitorCity)) ||
+            (visitorCountry && (a as any).countryCode === visitorCountry)
+              ? 1
+              : 0;
+          const bMatch =
+            (visitorCity && b.destination?.name?.toLowerCase().includes(visitorCity)) ||
+            (visitorCountry && (b as any).countryCode === visitorCountry)
+              ? 1
+              : 0;
+          return bMatch - aMatch;
+        })
+      : tours;
 
   const bannerData = bannerSetting
     ? parseSettingValue<SystemSettings['banners']>(bannerSetting.value, DEFAULT_SYSTEM_SETTINGS.banners)
@@ -192,9 +217,17 @@ export default async function HomePage({
   return (
     <div className="min-h-screen bg-[#070F1E]">
       <Hero
+        heroBackgroundMode={(bannerData as any).heroBackgroundMode || 'image'}
         heroBackground={bannerData.heroBackground}
         heroBackgroundMobile={bannerData.heroBackgroundMobile}
+        heroVideoUrl={(bannerData as any).heroVideoUrl}
+        heroSlides={(bannerData as any).heroSlides}
         heroOverlayOpacity={bannerData.heroOverlayOpacity}
+        globeAutoRotate={(bannerData as any).globeAutoRotate ?? true}
+        globeRotationSpeed={(bannerData as any).globeRotationSpeed ?? 1}
+        globeArcCount={(bannerData as any).globeArcCount ?? 12}
+        globeDotColor={(bannerData as any).globeDotColor || '#00E5FF'}
+        globeArcColor={(bannerData as any).globeArcColor || '#EAB308'}
         showHero={shouldRenderHero}
         showHeroBackground={bannerData.showHeroBackground}
         conciergePickImage={bannerData.conciergePickImage}
@@ -243,7 +276,7 @@ export default async function HomePage({
         searchParams?.maxPrice ||
         searchParams?.pickup
       ) ? (
-        <TourCatalog tours={tours} totalActiveCount={activeTourCount} />
+        <TourCatalog tours={geoSortedTours} totalActiveCount={activeTourCount} />
       ) : (
         <>
           {homepageSections
@@ -251,14 +284,14 @@ export default async function HomePage({
             .map((section) => {
               switch (section.key) {
                 case 'destinations':
-                  return <PopularDestinations key="destinations" destinations={destinations} />;
+                  return <PopularDestinations key="destinations" destinations={destinations} staysEnabled={staysEnabled} />;
                 case 'interests':
                   return <ExploreByInterest key="interests" />;
                 case 'collections':
                   return (
                     <HomepageExperienceDiscovery
                       key="collections"
-                      tours={tours as any}
+                      tours={geoSortedTours as any}
                       collections={collections}
                     />
                   );

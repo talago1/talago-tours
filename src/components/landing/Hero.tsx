@@ -15,6 +15,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import GlobeHeroCanvas from './GlobeHeroCanvas';
 
 export interface HeroSearchDestination {
   name: string;
@@ -41,9 +42,17 @@ export interface HeroShowcaseDestination {
 }
 
 export interface HeroProps {
+  heroBackgroundMode?: 'image' | 'globe' | 'video' | 'slides';
   heroBackground?: string;
   heroBackgroundMobile?: string;
+  heroVideoUrl?: string;
+  heroSlides?: string[];
   heroOverlayOpacity?: number;
+  globeAutoRotate?: boolean;
+  globeRotationSpeed?: number;
+  globeArcCount?: number;
+  globeDotColor?: string;
+  globeArcColor?: string;
   showHero?: boolean;
   showHeroBackground?: boolean;
   conciergePickImage?: string;
@@ -93,9 +102,17 @@ export interface HeroProps {
 }
 
 export default function Hero({
+  heroBackgroundMode = 'image',
   heroBackground,
   heroBackgroundMobile,
+  heroVideoUrl,
+  heroSlides = [],
   heroOverlayOpacity = 40,
+  globeAutoRotate = true,
+  globeRotationSpeed = 1,
+  globeArcCount = 12,
+  globeDotColor = '#00E5FF',
+  globeArcColor = '#EAB308',
   showHero = true,
   showHeroBackground = true,
   conciergePickImage,
@@ -348,6 +365,19 @@ export default function Hero({
         {/* Cinematic Dark & Ambient Overlays */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#070F1E] via-[#070F1E]/90 to-[#070F1E]/75" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#070F1E]/80 via-transparent to-[#070F1E]" />
+
+        {/* Optional 3D Globe Mode (controlled in Admin Settings) */}
+        {showHeroBackground !== false && heroBackgroundMode === 'globe' && (
+          <div className="absolute inset-0 z-10">
+            <GlobeHeroCanvas
+              autoRotate={globeAutoRotate}
+              rotationSpeed={globeRotationSpeed}
+              arcCount={globeArcCount}
+              dotColor={globeDotColor}
+              arcColor={globeArcColor}
+            />
+          </div>
+        )}
 
         {/* Glowing Ambient Light Orbs */}
         <div className="pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-[#00E5FF]/10 blur-[120px]" />

@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/prisma';
-import AdminToursClient from './AdminToursClient';
+import AdminCatalogTabs from './AdminCatalogTabs';
 import { safeParseItinerary, safeParseReviews } from '@/utils/tourJsonSchemas';
+import { formatMinorMoney } from '@/core/money/money';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminToursPage() {
-  const [tours, destinations, zones] = await Promise.all([
+  const [tours, destinations, zones, stays] = await Promise.all([
     prisma.tour.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
@@ -62,6 +63,14 @@ export default async function AdminToursPage() {
       orderBy: { name: 'asc' },
       select: { id: true, name: true },
     }),
+    prisma.stayProperty.findMany({
+      where: { archivedAt: null },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        translations: { where: { locale: 'en' }, take: 1 },
+        destination: { select: { name: true, countryCode: true } },
+      },
+    }),
   ]);
 
   // Convert decimal to number if needed or cast types
@@ -105,11 +114,37 @@ export default async function AdminToursPage() {
     galleryImages: Array.isArray(t.galleryImages) ? t.galleryImages : [],
   }));
 
+  const mappedStays = stays.map((s) => {
+    const priceMinor =
+      s.purpose === 'PROPERTY_FOR_SALE'
+        ? s.salePriceMinor
+        : s.purpose === 'LONG_TERM_RENTAL'
+          ? s.monthlyPriceMinor
+          : s.nightlyPriceMinor;
+    return {
+      id: s.id,
+      slug: s.slug,
+      title: s.translations[0]?.title || s.slug,
+      purpose: s.purpose,
+      propertyType: s.propertyType,
+      city: s.city || s.destination?.name || null,
+      countryCode: s.countryCode || s.destination?.countryCode || 'EG',
+      currency: s.currency,
+      priceDisplay:
+        priceMinor != null ? formatMinorMoney(priceMinor, s.currency) : 'Enquire',
+      status: s.status,
+      coverImage: s.coverImage,
+      bedrooms: s.bedrooms,
+      maxGuests: s.maxGuests,
+    };
+  });
+
   return (
-    <AdminToursClient
+    <AdminCatalogTabs
       initialTours={mappedTours}
       destinations={destinations}
       zones={zones}
+      initialStays={mappedStays}
     />
   );
 }

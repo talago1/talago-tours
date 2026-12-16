@@ -293,9 +293,9 @@ export default function PublicTourCard({
           )}
         </div>
 
-        {/* Mobile Content Area — IS a Link for navigation */}
+        {/* Mobile Content Area — Full-Bleed Link */}
         <Link
-          href={`/tours/${tour.slug}`}
+          href={`/experiences/${tour.slug}`}
           className="flex flex-1 flex-col justify-between p-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
         >
           <div>
@@ -360,15 +360,15 @@ export default function PublicTourCard({
       </div>
 
       {/* ════════════════════════════════════════════════════════════════
-          DESKTOP LAYOUT  (≥ sm)
-          Full card is a Link. Hover triggers CarouselImages auto-advance.
+          DESKTOP LAYOUT  (≥ sm) — Full-Bleed Image Card
+          Photo fills 100% of the card; all original details overlaid cleanly.
           ════════════════════════════════════════════════════════════════ */}
       <Link
-        href={`/tours/${tour.slug}`}
-        className="hidden sm:flex flex-col h-full cursor-pointer justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
+        href={`/experiences/${tour.slug}`}
+        className="relative hidden sm:flex h-[410px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
       >
-        {/* Desktop Media Container */}
-        <div className="relative w-full aspect-[4/3] overflow-hidden bg-white/[0.02]">
+        {/* Full-Bleed Background Media */}
+        <div className="absolute inset-0 z-0 overflow-hidden bg-[#070F1E]">
           {allImages.length > 0 ? (
             <CarouselImages
               images={allImages}
@@ -378,145 +378,136 @@ export default function PublicTourCard({
               priority={priority}
             />
           ) : (
-            <div className={`h-full w-full bg-gradient-to-br ${getCategoryGradient(cat)}`}>
-              <div className="flex h-full items-end p-6">
-                <span className="text-sm font-bold text-white">{getLocalizedCategory(cat)}</span>
-              </div>
-            </div>
+            <div className={`h-full w-full bg-gradient-to-br ${getCategoryGradient(cat)}`} />
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/65 to-black/30" />
+        </div>
 
-          {/* Top Badges (Desktop) */}
-          <div className="flex absolute left-3.5 right-3.5 top-3.5 z-10 items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/85 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
-              <MapPin className="h-3 w-3 text-[#00E5FF]" />
-              {tour.destination?.name || 'Red Sea'}
+        {/* Top Badges (Desktop) */}
+        <div className="relative z-10 flex items-center justify-between gap-2 p-4">
+          <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
+            <MapPin className="h-3 w-3 text-[#00E5FF]" />
+            {tour.destination?.name || 'Red Sea'}
+          </span>
+
+          {tour.isBestSeller ? (
+            <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FFD700] to-[#EAB308] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#070F1E] shadow-lg">
+              <Flame className="h-3 w-3 fill-[#070F1E]" />
+              {dict.catalog.bestSeller}
             </span>
+          ) : tour.isFeatured ? (
+            <span className="flex items-center gap-1 rounded-full border border-[#00E5FF]/40 bg-[#00E5FF]/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
+              <Sparkles className="h-3 w-3" />
+              {dict.catalog.featured}
+            </span>
+          ) : tour.isNew ? (
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 backdrop-blur-md">
+              {dict.catalog.isNew}
+            </span>
+          ) : hasDiscount ? (
+            <span className="rounded-full border border-red-500/40 bg-red-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-400 backdrop-blur-md">
+              -{discountPercent}%
+            </span>
+          ) : null}
+        </div>
 
-            {tour.isBestSeller ? (
-              <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FFD700] to-[#EAB308] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#070F1E] shadow-lg">
-                <Flame className="h-3 w-3 fill-[#070F1E]" />
-                {dict.catalog.bestSeller}
-              </span>
-            ) : tour.isFeatured ? (
-              <span className="flex items-center gap-1 rounded-full border border-[#00E5FF]/40 bg-[#00E5FF]/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#00E5FF]">
-                <Sparkles className="h-3 w-3" />
-                {dict.catalog.featured}
-              </span>
-            ) : tour.isNew ? (
-              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400">
-                {dict.catalog.isNew}
-              </span>
-            ) : hasDiscount ? (
-              <span className="rounded-full border border-red-500/40 bg-red-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-400">
-                -{discountPercent}%
-              </span>
-            ) : null}
-          </div>
-
-          {/* Bottom Image Overlay on Desktop */}
-          <div className="flex absolute bottom-3 left-3 right-3 z-10 items-center justify-between">
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#070F1E]/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-md">
+        {/* Bottom Content Overlay on Full-Bleed Card */}
+        <div className="relative z-10 flex flex-col justify-end p-5 min-w-0">
+          {/* Category & Duration Pills */}
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#070F1E]/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
               {getCategoryIcon(cat)}
               <span>{formatTourCategory(tour.category)}</span>
             </div>
-            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#070F1E]/80 px-2.5 py-1 text-xs font-bold text-slate-300 backdrop-blur-md">
-              <Clock className="h-3 w-3 text-slate-400" />
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#070F1E]/75 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+              <Clock className="h-3 w-3 text-[#FFD700]" />
               <span>{duration}</span>
             </div>
           </div>
-        </div>
 
-        {/* Desktop Content Body */}
-        <div className="flex flex-1 flex-col justify-between p-5 min-w-0">
-          <div>
-            {/* Desktop Rating Row */}
-            <div className="mb-2.5 flex items-center justify-between">
-              {tour.ratingCount > 0 ? (
-                <div className="flex items-center gap-1.5">
-                  <RatingStars ratingAverage={tour.ratingAverage} />
-                  <span className="text-xs font-bold text-white">
-                    {tour.ratingAverage.toFixed(1)}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    ({tour.ratingCount} {dict.catalog.reviews})
-                  </span>
-                </div>
-              ) : tour.isNew ? (
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#00E5FF]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#00E5FF]" />
-                  <span>{(dict.catalog as any)?.newExperience || 'New Experience'}</span>
-                </div>
-              ) : null}
-
-              {tour.instantConfirmation !== false && (
-                <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" />
-                  {dict.catalog.instant}
+          {/* Rating & Instant Row */}
+          <div className="mb-2 flex items-center justify-between">
+            {tour.ratingCount > 0 ? (
+              <div className="flex items-center gap-1.5">
+                <RatingStars ratingAverage={tour.ratingAverage} />
+                <span className="text-xs font-bold text-white">{tour.ratingAverage.toFixed(1)}</span>
+                <span className="text-[11px] text-slate-300">
+                  ({tour.ratingCount} {dict.catalog.reviews})
                 </span>
-              )}
-            </div>
+              </div>
+            ) : tour.isNew ? (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#00E5FF]">
+                <Sparkles className="h-3.5 w-3.5 text-[#00E5FF]" />
+                <span>{(dict.catalog as any)?.newExperience || 'New Experience'}</span>
+              </div>
+            ) : (
+              <span />
+            )}
 
-            {/* Title */}
-            <h3 className="text-base font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2">
-              {title}
-            </h3>
-
-            {/* Trust Pills */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                <Clock className="h-2.5 w-2.5 text-[#FFD700]" />
-                {duration}
+            {tour.instantConfirmation !== false && (
+              <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400">
+                <CheckCircle2 className="h-3 w-3" />
+                {dict.catalog.instant}
               </span>
-              {Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0) && (
-                <span className="rounded-md border border-teal-500/25 bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-400">
-                  Free cancel ({tour.freeCancellationHours}h)
-                </span>
-              )}
-              {tour.hotelPickupIncluded && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-400">
-                  <MapPin className="h-2.5 w-2.5" />
-                  Hotel Pickup
-                </span>
-              )}
-              {tour.allowPayAtLocation && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                  <Wallet className="h-2.5 w-2.5" />
-                  Pay on Arrival
-                </span>
-              )}
-            </div>
-
-            {/* Description excerpt */}
-            {description && (
-              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                {description}
-              </p>
             )}
           </div>
 
-          {/* Desktop Card Footer: Price */}
-          <div className="mt-4 border-t border-white/5 pt-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {dict.catalog.startingAt}
-                </p>
-                <div className="flex items-baseline gap-1.5">
-                  {price != null && price > 0 ? (
-                    <span className="text-xl font-black text-[#FFD700]">
-                      {formatPrice(price, { round: true })}
-                    </span>
-                  ) : (
-                    <span className="text-sm font-bold text-amber-400">Price on request</span>
-                  )}
-                  {hasDiscount && (
-                    <span className="text-xs text-slate-500 line-through">
-                      {formatPrice(tour.originalPrice!, { round: true })}
-                    </span>
-                  )}
-                </div>
+          {/* Title */}
+          <h3 className="text-base font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2 drop-shadow">
+            {title}
+          </h3>
+
+          {/* Trust Pills */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0) && (
+              <span className="rounded-md border border-teal-500/30 bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300 backdrop-blur-sm">
+                Free cancel ({tour.freeCancellationHours}h)
+              </span>
+            )}
+            {tour.hotelPickupIncluded && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300 backdrop-blur-sm">
+                <MapPin className="h-2.5 w-2.5" />
+                Hotel Pickup
+              </span>
+            )}
+            {tour.allowPayAtLocation && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
+                <Wallet className="h-2.5 w-2.5" />
+                Pay on Arrival
+              </span>
+            )}
+          </div>
+
+          {description && (
+            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
+              {description}
+            </p>
+          )}
+
+          {/* Price Footer */}
+          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                {dict.catalog.startingAt}
+              </p>
+              <div className="flex items-baseline gap-1.5">
+                {price != null && price > 0 ? (
+                  <span className="text-xl font-black text-[#FFD700]">
+                    {formatPrice(price, { round: true })}
+                  </span>
+                ) : (
+                  <span className="text-sm font-bold text-amber-400">Price on request</span>
+                )}
+                {hasDiscount && (
+                  <span className="text-xs text-slate-400 line-through">
+                    {formatPrice(tour.originalPrice!, { round: true })}
+                  </span>
+                )}
               </div>
             </div>
+            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-md group-hover:bg-[#00E5FF] group-hover:text-[#070F1E] transition-colors">
+              Explore →
+            </span>
           </div>
         </div>
       </Link>

@@ -102,3 +102,28 @@ CREATE POLICY "reviews_admin_manage" ON "reviews" FOR ALL USING (
   auth.jwt() ->> 'role' = 'admin' OR
   (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
 );
+
+-- ─── Stays & Property Marketplace Tables (RLS enabled, zero anon read policies) ───
+ALTER TABLE "stay_properties" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_stay_properties" ON "stay_properties";
+CREATE POLICY "stays_service_only_stay_properties" ON "stay_properties" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "stay_translations" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_stay_translations" ON "stay_translations";
+CREATE POLICY "stays_service_only_stay_translations" ON "stay_translations" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "stay_units" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_stay_units" ON "stay_units";
+CREATE POLICY "stays_service_only_stay_units" ON "stay_units" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "stay_unit_date_locks" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_stay_unit_date_locks" ON "stay_unit_date_locks";
+CREATE POLICY "stays_service_only_stay_unit_date_locks" ON "stay_unit_date_locks" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "stay_bookings" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_stay_bookings" ON "stay_bookings";
+CREATE POLICY "stays_service_only_stay_bookings" ON "stay_bookings" FOR ALL USING (auth.role() = 'service_role');
+
+ALTER TABLE "property_enquiries" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stays_service_only_property_enquiries" ON "property_enquiries";
+CREATE POLICY "stays_service_only_property_enquiries" ON "property_enquiries" FOR ALL USING (auth.role() = 'service_role');

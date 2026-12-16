@@ -66,6 +66,20 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: '/tours',
+        destination: '/experiences',
+        permanent: true,
+      },
+      {
+        source: '/tours/:slug((?!voucher|boarding-pass|checkout).*)',
+        destination: '/experiences/:slug',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

@@ -20,6 +20,7 @@ import {
   Smartphone,
   SlidersHorizontal,
   ListChecks,
+  Building2,
 } from 'lucide-react';
 import type { SystemSettings } from '@/types/settings';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
@@ -203,6 +204,53 @@ export default function MarketplaceModulesDashboard({
                 className="inline-flex items-center gap-1.5 font-bold text-[#FFD700] hover:underline"
               >
                 <span>Preview Public /partners Page</span>
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            </div>
+          </div>
+
+          {/* 2b. Stays & Property Marketplace */}
+          <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 transition-all hover:border-white/20">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFD700]/10 text-[#FFD700]">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-white">Stays &amp; Property Marketplace</h3>
+                  <span className="inline-block mt-0.5 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                    🏨 Hotels, Villas, Rentals &amp; Sales
+                  </span>
+                </div>
+              </div>
+              <label className="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  checked={settings.modules?.stays !== false}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      modules: {
+                        ...prev.modules,
+                        stays: e.target.checked,
+                      },
+                    }))
+                  }
+                  className="peer sr-only"
+                />
+                <div className="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#00E5FF] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none" />
+              </label>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-slate-400">
+              Shows or hides the entire Stays &amp; Properties domain across navigation, destination cards, and <code className="text-slate-300">/stays</code>.
+            </p>
+            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+              <Link
+                href="/stays"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 font-bold text-[#FFD700] hover:underline"
+              >
+                <span>Preview Public /stays Page</span>
                 <ExternalLink className="h-3 w-3" />
               </Link>
             </div>
