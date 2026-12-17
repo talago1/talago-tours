@@ -20,8 +20,10 @@ export default async function StayDetailPage({ params }: { params: { slug: strin
   const stay = await getPublishedStayBySlug(params.slug);
   if (!stay) notFound();
 
-  const cover = stay.coverImage || '/talago-hero-red-sea-desert.png';
-  const images = stay.galleryImages?.length ? stay.galleryImages : [cover];
+  const images = stay.galleryImages?.filter((u) => u && u !== '/talago-hero-red-sea-desert.png') || [];
+  if (stay.coverImage && stay.coverImage !== '/talago-hero-red-sea-desert.png' && !images.includes(stay.coverImage)) {
+    images.unshift(stay.coverImage);
+  }
 
   return (
     <StayDetailsClient

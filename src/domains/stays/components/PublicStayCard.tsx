@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, BedDouble, Users } from 'lucide-react';
+import { MapPin, BedDouble, Users, Building2 } from 'lucide-react';
 import { formatMinorMoney } from '@/core/money/money';
 
 export interface PublicStayCardData {
@@ -59,16 +59,24 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
     .filter(Boolean)
     .join(', ');
 
+  const hasCover = Boolean(stay.coverImage && stay.coverImage !== '/talago-hero-red-sea-desert.png');
+
   return (
     <Link
       href={`/stays/${stay.slug}`}
-      className="group relative block aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-[#0B1528] shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00E5FF]/40"
+      className="group relative block aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E] shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00E5FF]/40"
     >
-      <img
-        src={stay.coverImage || '/talago-hero-red-sea-desert.png'}
-        alt={title}
-        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-      />
+      {hasCover ? (
+        <img
+          src={stay.coverImage!}
+          alt={title}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center">
+          <Building2 className="h-14 w-14 text-[#00E5FF]/20" />
+        </div>
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/35 to-black/20" />
 
       <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3.5">

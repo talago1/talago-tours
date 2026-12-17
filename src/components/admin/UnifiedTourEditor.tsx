@@ -138,6 +138,7 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAiBuilderModal, setShowAiBuilderModal] = useState(false);
+  const [aiRewriteText, setAiRewriteText] = useState<string | undefined>(undefined);
   const [importText, setImportText] = useState('');
   const [importPreview, setImportPreview] = useState<TourTextParseResult | null>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
@@ -922,12 +923,41 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
           {/* AI Tour Builder */}
           <button
             type="button"
-            onClick={() => setShowAiBuilderModal(true)}
+            onClick={() => { setAiRewriteText(undefined); setShowAiBuilderModal(true); }}
             className="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-cyan-500/15 to-blue-500/15 px-3.5 py-2 text-xs font-black text-cyan-300 hover:from-cyan-500/25 hover:to-blue-500/25 hover:text-white transition shadow-sm shadow-cyan-500/10"
             title="Generate a full 27-section tour experience using AI from a prompt, URL, or notes"
           >
             <Sparkles className="w-4 h-4 text-[#00E5FF] animate-pulse" />
             AI Builder
+          </button>
+
+          {/* AI Rewrite Existing Tour */}
+          <button
+            type="button"
+            onClick={() => {
+              const en = data.translations?.en || ({} as any);
+              const existingSummary = [
+                `Rewrite and professionally polish this existing tour without losing its core facts:`,
+                en.title ? `Title: ${en.title}` : '',
+                data.cardExcerpt ? `Short Summary: ${data.cardExcerpt}` : '',
+                en.description ? `Description:\n${en.description}` : '',
+                data.highlights?.length ? `Highlights:\n- ${data.highlights.join('\n- ')}` : '',
+                data.inclusions?.length ? `Included:\n- ${data.inclusions.join('\n- ')}` : '',
+                data.exclusions?.length ? `Excluded:\n- ${data.exclusions.join('\n- ')}` : '',
+                data.itinerary?.length
+                  ? `Itinerary:\n${data.itinerary.map((s: any, i: number) => `${i + 1}. ${s.title || ''}: ${s.description || ''}`).join('\n')}`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join('\n\n');
+              setAiRewriteText(existingSummary || 'Rewrite and improve this tour.');
+              setShowAiBuilderModal(true);
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-[#FFD700]/40 bg-[#FFD700]/10 px-3.5 py-2 text-xs font-black text-[#FFD700] hover:bg-[#FFD700]/20 transition"
+            title="Rewrite & polish the existing tour details using AI"
+          >
+            <Sparkles className="w-4 h-4" />
+            AI Rewrite
           </button>
 
           {/* Import from Text */}
@@ -4194,9 +4224,10 @@ Full refund for cancellations made 48 hours or more before the tour start time.`
       {/* ── AI Tour Builder Modal ── */}
       <AiTourBuilderModal
         isOpen={showAiBuilderModal}
-        onClose={() => setShowAiBuilderModal(false)}
+        onClose={() => { setShowAiBuilderModal(false); setAiRewriteText(undefined); }}
         destinations={destinations}
         onApplyDraft={handleApplyAiDraft}
+        initialSourceText={aiRewriteText}
       />
     </div>
   );

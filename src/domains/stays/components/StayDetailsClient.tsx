@@ -16,18 +16,25 @@ import {
   Sparkles,
   X,
   CalendarDays,
+  Building2,
+  Utensils,
 } from 'lucide-react';
+import { formatMinorMoney } from '@/core/money/money';
 import StayBookingWidget from '@/domains/stays/components/StayBookingWidget';
 
 export interface StayDetailUnit {
   id: string;
   name: string;
   maxGuests: number;
+  maxAdults?: number;
+  maxChildren?: number;
   quantity: number;
   roomCategory?: string | null;
   roomSizeSqm?: number | null;
   bedConfig?: unknown;
   mealPlan?: string | null;
+  amenities?: string[];
+  photos?: string[];
   nightlyPriceMinor: string | null;
   monthlyPriceMinor: string | null;
 }
@@ -103,17 +110,25 @@ function StayHeroSlider({
   return (
     <section className="relative overflow-hidden">
       <div
-        className="group relative h-[50vh] cursor-pointer md:h-[70vh]"
+        className="group relative h-[50vh] cursor-pointer md:h-[70vh] bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E]"
         onClick={() => {
-          setLightboxIndex(current);
-          setLightboxOpen(true);
+          if (images.length > 0) {
+            setLightboxIndex(current);
+            setLightboxOpen(true);
+          }
         }}
       >
-        <img
-          src={images[current] || '/talago-hero-red-sea-desert.png'}
-          alt={title}
-          className="h-full w-full object-cover object-center transition-transform duration-700"
-        />
+        {images[current] ? (
+          <img
+            src={images[current]}
+            alt={title}
+            className="h-full w-full object-cover object-center transition-transform duration-700"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <Building2 className="h-20 w-20 text-[#00E5FF]/20" />
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/35 to-black/25" />
 
         {/* Top Breadcrumb + Badge */}
@@ -195,6 +210,12 @@ function StayHeroSlider({
 
 export default function StayDetailsClient({ stay }: StayDetailsClientProps) {
   const locationLabel = [stay.city || stay.destination?.name, stay.countryCode].filter(Boolean).join(' · ');
+  const [selectedUnitId, setSelectedUnitId] = useState<string>(stay.units[0]?.id || '');
+
+  const handleSelectRoom = (id: string) => {
+    setSelectedUnitId(id);
+    document.getElementById('booking-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="min-h-screen bg-[#070F1E] text-white">
@@ -311,6 +332,105 @@ export default function StayDetailsClient({ stay }: StayDetailsClientProps) {
             </div>
           </div>
 
+          {/* Room Categories / Units (Interactive Selection Cards BEFORE Booking) */}
+          {stay.units.length > 0 && stay.purpose !== 'PROPERTY_FOR_SALE' && (
+            <section className="mb-10 rounded-3xl border border-white/10 bg-[#0B1528] p-6 sm:p-8 space-y-5">
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#FFD700]">
+                  Choose Your Space
+                </p>
+                <h2 className="text-xl font-black text-white mt-1">
+                  {stay.propertyType === 'HOTEL' ? 'Available Room Categories' : 'Units & Accommodation Options'}
+                </h2>
+              </div>
+              <div className="space-y-4">
+                {stay.units.map((u) => {
+                  const isSelected = selectedUnitId === u.id;
+                  const unitMinor = stay.purpose === 'LONG_TERM_RENTAL' ? u.monthlyPriceMinor : u.nightlyPriceMinor;
+                  const unitPriceText = unitMinor
+                    ? `${formatMinorMoney(BigInt(unitMinor), stay.currency)} ${stay.purpose === 'LONG_TERM_RENTAL' ? '/mo' : '/night'}`
+                    : 'Base Rate';
+                  const unitPhoto = u.photos?.[0];
+
+                  return (
+                    <div
+                      key={u.id}
+                      className={`rounded-2xl border p-4 transition-all flex flex-col md:flex-row gap-4 ${
+                        isSelected
+                          ? 'border-[#00E5FF] bg-[#00E5FF]/[0.06] shadow-lg shadow-[#00E5FF]/10'
+                          : 'border-white/10 bg-[#070F1E] hover:border-white/25'
+                      }`}
+                    >
+                      <div className="h-36 md:h-auto md:w-48 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#0D213F] to-[#070F1E] flex items-center justify-center">
+                        {unitPhoto ? (
+                          <img src={unitPhoto} alt={u.name} className="h-full w-full object-cover" />
+                        ) : (
+                          <BedDouble className="h-10 w-10 text-[#00E5FF]/35" />
+                        )}
+                      </div>
+
+                      <div className="flex-1 flex flex-col justify-between gap-3">
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-lg font-black text-white">{u.name}</h3>
+                              {u.roomCategory && (
+                                <span className="rounded-md bg-[#FFD700]/15 px-2.5 py-0.5 text-[10px] font-black uppercase text-[#FFD700]">
+                                  {u.roomCategory}
+                                </span>
+                              )}
+                              {u.mealPlan && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#00E5FF]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#00E5FF]">
+                                  <Utensils className="h-3 w-3" />
+                                  {u.mealPlan.replaceAll('_', ' ')}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-base font-black text-[#00E5FF]">{unitPriceText}</span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                            <span>Up to {u.maxGuests} guests</span>
+                            {u.roomSizeSqm ? <span>· {u.roomSizeSqm} m²</span> : null}
+                            {typeof u.bedConfig === 'string' && u.bedConfig ? <span>· {u.bedConfig}</span> : null}
+                            <span className="text-emerald-400 font-semibold">· {u.quantity} available</span>
+                          </div>
+
+                          {Array.isArray(u.amenities) && u.amenities.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {u.amenities.slice(0, 5).map((am, idx) => (
+                                <span
+                                  key={idx}
+                                  className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-slate-300"
+                                >
+                                  {am}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectRoom(u.id)}
+                            className={`rounded-xl px-4 py-2 text-xs font-black transition-all ${
+                              isSelected
+                                ? 'bg-[#00E5FF] text-[#070F1E]'
+                                : 'border border-[#00E5FF]/40 bg-[#00E5FF]/10 text-[#00E5FF] hover:bg-[#00E5FF] hover:text-[#070F1E]'
+                            }`}
+                          >
+                            {isSelected ? 'Selected ✓' : 'Select This Option'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* Inline Booking Section matching TourDetailsClient #booking-section */}
           <section
             id="booking-section"
@@ -332,49 +452,10 @@ export default function StayDetailsClient({ stay }: StayDetailsClientProps) {
               monthlyPriceMinor={stay.monthlyPriceMinor}
               salePriceMinor={stay.salePriceMinor}
               units={stay.units}
+              selectedUnitId={selectedUnitId}
+              onSelectUnit={setSelectedUnitId}
             />
           </section>
-
-          {/* Room Categories (Hotels & Multi-Unit Properties) */}
-          {stay.units.length > 0 && stay.purpose !== 'PROPERTY_FOR_SALE' && (
-            <section className="mb-10 rounded-3xl border border-white/10 bg-[#0B1528] p-6 sm:p-8 space-y-4">
-              <h2 className="text-xl font-black text-white">
-                {stay.propertyType === 'HOTEL' ? 'Available Room Categories' : 'Units & Accommodation'}
-              </h2>
-              <div className="space-y-3">
-                {stay.units.map((u) => (
-                  <div
-                    key={u.id}
-                    className="rounded-2xl border border-white/10 bg-[#070F1E] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-bold text-white">{u.name}</h3>
-                        {u.roomCategory && (
-                          <span className="rounded-md bg-[#FFD700]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFD700]">
-                            {u.roomCategory}
-                          </span>
-                        )}
-                        {u.mealPlan && (
-                          <span className="rounded-md bg-[#00E5FF]/15 px-2 py-0.5 text-[10px] font-bold text-[#00E5FF]">
-                            {u.mealPlan.replaceAll('_', ' ')}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        Up to {u.maxGuests} guests
-                        {u.roomSizeSqm ? ` · ${u.roomSizeSqm} m²` : ''}
-                        {typeof u.bedConfig === 'string' && u.bedConfig ? ` · ${u.bedConfig}` : ''}
-                      </p>
-                    </div>
-                    <span className="text-xs font-semibold text-emerald-400">
-                      {u.quantity} {u.quantity === 1 ? 'Unit' : 'Units'} Available
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
 
           {/* Amenities & Safety */}
           {(stay.amenities.length > 0 || stay.safetyFeatures.length > 0) && (

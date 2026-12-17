@@ -7,6 +7,9 @@ interface StayUnitOption {
   id: string;
   name: string;
   maxGuests: number;
+  roomCategory?: string | null;
+  roomSizeSqm?: number | null;
+  mealPlan?: string | null;
   nightlyPriceMinor: string | null;
   monthlyPriceMinor: string | null;
 }
@@ -20,6 +23,8 @@ interface Props {
   monthlyPriceMinor: string | null;
   salePriceMinor: string | null;
   units: StayUnitOption[];
+  selectedUnitId?: string;
+  onSelectUnit?: (id: string) => void;
 }
 
 export default function StayBookingWidget({
@@ -31,6 +36,8 @@ export default function StayBookingWidget({
   monthlyPriceMinor,
   salePriceMinor,
   units,
+  selectedUnitId,
+  onSelectUnit,
 }: Props) {
   const tomorrow = new Date(Date.now() + 86400_000).toISOString().slice(0, 10);
   const threeDaysLater = new Date(Date.now() + 4 * 86400_000).toISOString().slice(0, 10);
@@ -41,7 +48,12 @@ export default function StayBookingWidget({
   const [accountHasEmail, setAccountHasEmail] = useState(false);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [unitId, setUnitId] = useState(units[0]?.id || '');
+  const [internalUnitId, setInternalUnitId] = useState(units[0]?.id || '');
+  const unitId = selectedUnitId || internalUnitId;
+  const setUnitId = (id: string) => {
+    setInternalUnitId(id);
+    onSelectUnit?.(id);
+  };
   const [checkInDate, setCheckInDate] = useState(tomorrow);
   const [checkOutDate, setCheckOutDate] = useState(threeDaysLater);
   const [guestsCount, setGuestsCount] = useState(2);
@@ -306,18 +318,29 @@ export default function StayBookingWidget({
 
       {step === 1 ? (
         <div className="space-y-4">
-          {units.length > 1 && (
-            <select
-              value={unitId}
-              onChange={(e) => setUnitId(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-3 py-2.5 text-sm text-white"
-            >
-              {units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name} (Max {u.maxGuests} guests)
-                </option>
-              ))}
-            </select>
+          {units.length > 0 && (
+            <div className="rounded-xl border border-[#00E5FF]/25 bg-[#070F1E] p-3 flex items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#00E5FF]">Selected Option</span>
+                <p className="text-sm font-bold text-white">
+                  {units.find((u) => u.id === unitId)?.name || units[0]?.name}
+                </p>
+              </div>
+              {units.length > 1 && (
+                <select
+                  aria-label="Choose room or unit"
+                  value={unitId}
+                  onChange={(e) => setUnitId(e.target.value)}
+                  className="rounded-lg border border-white/10 bg-[#0B1528] px-2.5 py-1.5 text-xs font-bold text-white"
+                >
+                  {units.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} (Max {u.maxGuests})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           )}
           <div className="grid grid-cols-2 gap-2">
             <div>

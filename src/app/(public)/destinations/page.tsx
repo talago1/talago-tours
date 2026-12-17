@@ -121,20 +121,26 @@ export default async function DestinationsPage({
             {destinations.map((dest) => {
               const code = (dest.countryCode || 'EG').toUpperCase();
               const countryName = COUNTRY_LABELS[code] || code;
-              const img = dest.imageUrl || '/talago-hero-red-sea-desert.png';
+              const img = dest.imageUrl && dest.imageUrl !== '/talago-hero-red-sea-desert.png' ? dest.imageUrl : null;
 
               return (
                 <div
                   key={dest.id}
-                  className="group relative aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-[#0B1528] shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00E5FF]/40"
+                  className="group relative aspect-[4/5] overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E] shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00E5FF]/40"
                 >
-                  <Image
-                    src={img}
-                    alt={dest.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={dest.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <MapPin className="h-14 w-14 text-[#00E5FF]/20" />
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/40 to-black/20" />
 
                   <Link

@@ -170,7 +170,7 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
             maxChildren: 1,
             mealPlan: 'BREAKFAST',
             amenities: ['Balcony / Terrace', 'Sea View', 'Air Conditioning'],
-            photosText: '/talago-hero-red-sea-desert.png',
+            photosText: '',
             price: '140',
           },
         ]
@@ -205,9 +205,13 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
   );
 
   // 5. Photos
-  const [coverImage, setCoverImage] = useState(initialData?.coverImage || '/talago-hero-red-sea-desert.png');
+  const [coverImage, setCoverImage] = useState(
+    initialData?.coverImage && initialData.coverImage !== '/talago-hero-red-sea-desert.png'
+      ? initialData.coverImage
+      : ''
+  );
   const [galleryText, setGalleryText] = useState(
-    (initialData?.galleryImages?.length ? initialData.galleryImages : ['/talago-hero-red-sea-desert.png']).join('\n')
+    (initialData?.galleryImages || []).filter((u) => u && u !== '/talago-hero-red-sea-desert.png').join('\n')
   );
 
   // 6. Pricing & Fees
@@ -252,6 +256,7 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
   const [aiNotes, setAiNotes] = useState('');
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [translatingAll, setTranslatingAll] = useState(false);
   const [mediaTarget, setMediaTarget] = useState<'cover' | 'gallery' | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -332,6 +337,55 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
       setErrorMsg(err instanceof Error ? err.message : 'AI generation failed');
     } finally {
       setAiLoading(false);
+    }
+  };
+
+  const handleAiTranslateAll = async () => {
+    const en = translations.en;
+    if (!en?.title?.trim() && !en?.description?.trim()) {
+      setStep(8);
+      setActiveLang('en');
+      setErrorMsg('Please enter English Title & Description before translating.');
+      return;
+    }
+    setTranslatingAll(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/ai/stay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'translate',
+          source: en,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI translation failed');
+      if (data.translations && typeof data.translations === 'object') {
+        setTranslations((prev) => {
+          const next = { ...prev };
+          for (const loc of LOCALES) {
+            if (loc === 'en') continue;
+            const tr = data.translations[loc];
+            if (tr) {
+              next[loc] = {
+                title: tr.title || prev[loc]?.title || '',
+                summary: tr.summary || prev[loc]?.summary || '',
+                description: tr.description || prev[loc]?.description || '',
+                seoTitle: tr.seoTitle || prev[loc]?.seoTitle || '',
+                seoDescription: tr.seoDescription || prev[loc]?.seoDescription || '',
+              };
+            }
+          }
+          return next;
+        });
+        setSuccessMsg('Translated Stay content into all 7 languages via AI!');
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'AI translation failed');
+    } finally {
+      setTranslatingAll(false);
     }
   };
 
@@ -465,6 +519,16 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={handleAiTranslateAll}
+            disabled={translatingAll}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-black text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-60"
+          >
+            {translatingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
+            {translatingAll ? 'Translating...' : 'AI Translate All'}
+          </button>
 
           <button
             type="button"

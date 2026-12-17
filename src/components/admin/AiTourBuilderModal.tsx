@@ -32,6 +32,7 @@ interface AiTourBuilderModalProps {
   onClose: () => void;
   destinations?: DestinationOption[];
   onApplyDraft: (draft: Partial<TourEditorData>) => void;
+  initialSourceText?: string;
 }
 
 type BuilderMode = 'prompt' | 'url' | 'text';
@@ -58,11 +59,12 @@ export default function AiTourBuilderModal({
   onClose,
   destinations = [],
   onApplyDraft,
+  initialSourceText,
 }: AiTourBuilderModalProps) {
-  const [mode, setMode] = useState<BuilderMode>('prompt');
+  const [mode, setMode] = useState<BuilderMode>(initialSourceText ? 'text' : 'prompt');
   const [prompt, setPrompt] = useState('');
   const [url, setUrl] = useState('');
-  const [sourceText, setSourceText] = useState('');
+  const [sourceText, setSourceText] = useState(initialSourceText || '');
   const [destinationId, setDestinationId] = useState('');
   const [category, setCategory] = useState('adventure');
 
@@ -79,6 +81,14 @@ export default function AiTourBuilderModal({
     inapplicableFields: string[];
   } | null>(null);
   const [aiExplanation, setAiExplanation] = useState<string | null>(null);
+
+  // Sync initialSourceText when opened in rewrite mode
+  useEffect(() => {
+    if (isOpen && initialSourceText) {
+      setMode('text');
+      setSourceText(initialSourceText);
+    }
+  }, [isOpen, initialSourceText]);
 
   // Prevent background scrolling when modal is open
   useEffect(() => {

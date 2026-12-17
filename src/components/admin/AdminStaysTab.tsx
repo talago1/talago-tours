@@ -149,11 +149,17 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
               className="rounded-2xl border border-white/10 bg-[#0B1528] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-white/20 transition-colors"
             >
               <div className="flex items-center gap-4">
-                <img
-                  src={stay.coverImage || '/talago-hero-red-sea-desert.png'}
-                  alt={stay.title}
-                  className="h-20 w-28 shrink-0 rounded-xl object-cover bg-[#070F1E] border border-white/10"
-                />
+                {stay.coverImage && stay.coverImage !== '/talago-hero-red-sea-desert.png' ? (
+                  <img
+                    src={stay.coverImage}
+                    alt={stay.title}
+                    className="h-20 w-28 shrink-0 rounded-xl object-cover bg-[#070F1E] border border-white/10"
+                  />
+                ) : (
+                  <div className="h-20 w-28 shrink-0 rounded-xl bg-gradient-to-br from-[#0D213F] to-[#070F1E] border border-white/10 flex items-center justify-center">
+                    <Building2 className="h-6 w-6 text-[#00E5FF]/40" />
+                  </div>
+                )}
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-md bg-[#FFD700]/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FFD700]">
