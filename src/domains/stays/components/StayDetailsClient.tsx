@@ -87,6 +87,7 @@ function StayHeroSlider({
   const [current, setCurrent] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const startInterval = useCallback(() => {
@@ -111,6 +112,14 @@ function StayHeroSlider({
     <section className="relative overflow-hidden">
       <div
         className="group relative h-[50vh] cursor-pointer md:h-[70vh] bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E]"
+        onTouchStart={(e) => setTouchStartX(e.targetTouches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchStartX === null || images.length <= 1) return;
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (diff > 45) goTo((current + 1) % images.length);
+          if (diff < -45) goTo((current - 1 + images.length) % images.length);
+          setTouchStartX(null);
+        }}
         onClick={() => {
           if (images.length > 0) {
             setLightboxIndex(current);
@@ -118,7 +127,42 @@ function StayHeroSlider({
           }
         }}
       >
-        {images[current] ? (
+        {images.length >= 3 ? (
+          <>
+            {/* Mobile Swipeable View */}
+            <img
+              src={images[current]}
+              alt={title}
+              className="h-full w-full object-cover object-center transition-transform duration-700 md:hidden"
+            />
+            {/* Desktop Airbnb-Style 5-Tile Photo Mosaic */}
+            <div className="hidden md:grid h-full w-full grid-cols-4 grid-rows-2 gap-2 p-2 bg-[#070F1E]">
+              <div
+                className="col-span-2 row-span-2 relative overflow-hidden rounded-l-2xl"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(0);
+                  setLightboxOpen(true);
+                }}
+              >
+                <img src={images[0]} alt={title} className="h-full w-full object-cover hover:scale-105 transition-transform duration-500" />
+              </div>
+              {images.slice(1, 5).map((imgUrl, idx) => (
+                <div
+                  key={idx}
+                  className={`relative overflow-hidden ${idx === 1 ? 'rounded-tr-2xl' : ''} ${idx === 3 ? 'rounded-br-2xl' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(idx + 1);
+                    setLightboxOpen(true);
+                  }}
+                >
+                  <img src={imgUrl} alt={`${title} ${idx + 2}`} className="h-full w-full object-cover hover:scale-105 transition-transform duration-500" />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : images[current] ? (
           <img
             src={images[current]}
             alt={title}

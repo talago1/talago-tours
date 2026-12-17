@@ -77,6 +77,21 @@ function AuthPageContent() {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [enabledMethods, setEnabledMethods] = useState({
+    emailPassword: true,
+    google: true,
+    telegram: true,
+    whatsappOtp: false,
+  });
+
+  useEffect(() => {
+    fetch('/api/auth/methods')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) setEnabledMethods(d);
+      })
+      .catch(() => {});
+  }, []);
 
   // Form states
   const [name, setName] = useState('');
@@ -266,41 +281,49 @@ function AuthPageContent() {
           )}
 
           {/* 1-Click Instant Social Auth */}
-          <div className="space-y-3 mb-6">
-            {/* Telegram 1-Click */}
-            <button
-              type="button"
-              onClick={handleTelegramLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 rounded-xl bg-[#229ED9] hover:bg-[#1E8EC4] text-white py-3 px-4 text-xs font-black tracking-wide shadow-lg shadow-[#229ED9]/25 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
-            >
-              <TelegramIcon className="h-4 w-4 shrink-0" />
-              <span>Continue with Telegram</span>
-            </button>
+          {(enabledMethods.telegram || enabledMethods.google) && (
+            <div className="space-y-3 mb-6">
+              {enabledMethods.telegram && (
+                <button
+                  type="button"
+                  onClick={handleTelegramLogin}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 rounded-xl bg-[#229ED9] hover:bg-[#1E8EC4] text-white py-3 px-4 text-xs font-black tracking-wide shadow-lg shadow-[#229ED9]/25 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
+                >
+                  <TelegramIcon className="h-4 w-4 shrink-0" />
+                  <span>Continue with Telegram</span>
+                </button>
+              )}
 
-            {/* Google 1-Click */}
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white py-3 px-4 text-xs font-bold tracking-wide hover:border-white/30 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
-            >
-              <GoogleIcon className="h-4 w-4 shrink-0" />
-              <span>Continue with Google</span>
-            </button>
-          </div>
+              {enabledMethods.google && (
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white py-3 px-4 text-xs font-bold tracking-wide hover:border-white/30 hover:scale-[1.01] active:scale-[0.99] transition disabled:opacity-50"
+                >
+                  <GoogleIcon className="h-4 w-4 shrink-0" />
+                  <span>Continue with Google</span>
+                </button>
+              )}
+            </div>
+          )}
 
-          {/* Divider */}
-          <div className="relative flex items-center justify-center mb-6">
-            <div className="border-t border-white/10 w-full" />
-            <span className="bg-[#0B1528] px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">
-              or with email
-            </span>
-            <div className="border-t border-white/10 w-full" />
-          </div>
+          {enabledMethods.emailPassword && (
+            <>
+              {/* Divider */}
+              {(enabledMethods.telegram || enabledMethods.google) && (
+                <div className="relative flex items-center justify-center mb-6">
+                  <div className="border-t border-white/10 w-full" />
+                  <span className="bg-[#0B1528] px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">
+                    or with email
+                  </span>
+                  <div className="border-t border-white/10 w-full" />
+                </div>
+              )}
 
-          {/* Email / Password Form */}
-          <form onSubmit={handleEmailSubmit} className="space-y-4">
+              {/* Email / Password Form */}
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
             {mode === 'REGISTER' && (
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">Full Name *</label>
@@ -375,7 +398,9 @@ function AuthPageContent() {
                 </>
               )}
             </button>
-          </form>
+              </form>
+            </>
+          )}
 
           {/* Guest Booking Lookup link */}
           <div className="mt-6 pt-5 border-t border-white/10 text-center">

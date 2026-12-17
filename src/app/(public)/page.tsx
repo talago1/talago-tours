@@ -4,7 +4,8 @@ export const revalidate = 60;
 import { unstable_cache } from 'next/cache';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { isStaysModuleEnabled } from '@/domains/stays/stayService';
+import { isStaysModuleEnabled, listPublishedStays } from '@/domains/stays/stayService';
+import StaysGrid from '@/domains/stays/components/StaysGrid';
 import { parseSettingValue } from '@/lib/systemSettings';
 import { SystemSettings, DEFAULT_SYSTEM_SETTINGS } from '@/types/settings';
 import { resolveServerLanguage } from '@/lib/i18n.server';
@@ -214,6 +215,26 @@ export default async function HomePage({
   const isHeroSectionEnabled = heroSectionConfig ? heroSectionConfig.enabled : true;
   const shouldRenderHero = bannerData.showHero !== false && isHeroSectionEnabled;
 
+  const hasSearchFilter = Boolean(
+    searchParams?.search ||
+    searchParams?.destination ||
+    searchParams?.type ||
+    searchParams?.category ||
+    searchParams?.duration ||
+    searchParams?.rating ||
+    searchParams?.maxPrice ||
+    searchParams?.pickup
+  );
+
+  const matchingStays =
+    hasSearchFilter && staysEnabled
+      ? await listPublishedStays({
+          query: typeof searchParams?.search === 'string' ? searchParams.search : undefined,
+          destinationSlug: typeof searchParams?.destination === 'string' ? searchParams.destination : undefined,
+          limit: 9,
+        })
+      : [];
+
   return (
     <div className="min-h-screen bg-[#070F1E]">
       <Hero
@@ -267,17 +288,25 @@ export default async function HomePage({
         activeTourCount={activeTourCount}
         heroTranslations={bannerData.heroTranslations}
       />
-      {Boolean(
-        searchParams?.search ||
-        searchParams?.destination ||
-        searchParams?.type ||
-        searchParams?.category ||
-        searchParams?.duration ||
-        searchParams?.rating ||
-        searchParams?.maxPrice ||
-        searchParams?.pickup
-      ) ? (
-        <TourCatalog tours={geoSortedTours} totalActiveCount={activeTourCount} />
+      {hasSearchFilter ? (
+        <>
+          <TourCatalog tours={geoSortedTours} totalActiveCount={activeTourCount} />
+          {staysEnabled && matchingStays.length > 0 && (
+            <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10">
+              <div className="mb-6 flex items-end justify-between border-t border-white/10 pt-10">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.22em] text-[#FFD700]">
+                    Stays &amp; Properties
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black text-white">
+                    Matching Stays ({matchingStays.length})
+                  </h2>
+                </div>
+              </div>
+              <StaysGrid stays={matchingStays} />
+            </section>
+          )}
+        </>
       ) : (
         <>
           {homepageSections

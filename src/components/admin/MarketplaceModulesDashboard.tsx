@@ -256,6 +256,53 @@ export default function MarketplaceModulesDashboard({
             </div>
           </div>
 
+          {/* 2c. Affiliate Program Portal */}
+          <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 transition-all hover:border-white/20">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-white">Affiliate &amp; Referral Program</h3>
+                  <span className="inline-block mt-0.5 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                    🤝 Portal at /affiliate
+                  </span>
+                </div>
+              </div>
+              <label className="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  checked={settings.modules?.affiliates ?? false}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      modules: {
+                        ...prev.modules,
+                        affiliates: e.target.checked,
+                      },
+                    }))
+                  }
+                  className="peer sr-only"
+                />
+                <div className="peer h-6 w-11 rounded-full bg-white/10 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#00E5FF] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none" />
+              </label>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-slate-400">
+              Enables the Affiliate Portal at <code className="text-slate-300">/affiliate</code> with referral link tracking (<code className="text-slate-300">?ref=</code>), commissions, and payouts.
+            </p>
+            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+              <Link
+                href="/affiliate"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:underline"
+              >
+                <span>Preview Public /affiliate Page</span>
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            </div>
+          </div>
+
           {/* 3. Traveler Wishlist & Bucket List Engine */}
           <div className="rounded-2xl border border-white/10 bg-[#070F1E] p-5 transition-all hover:border-white/20">
             <div className="flex items-start justify-between gap-4">
