@@ -206,7 +206,7 @@ export default function PublicTourCard({
           ════════════════════════════════════════════════════════════════ */}
       <Link
         href={`/experiences/${tour.slug}`}
-        className="relative flex h-[360px] sm:h-[410px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
+        className="relative flex h-[410px] sm:h-[430px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
       >
         {/* Full-Bleed Background Media */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#070F1E]">
@@ -221,12 +221,12 @@ export default function PublicTourCard({
           ) : (
             <div className={`h-full w-full bg-gradient-to-br ${getCategoryGradient(cat)}`} />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/65 to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 via-40% to-transparent" />
         </div>
 
         {/* Top Badges — padded right (pr-14) so Wishlist Heart never overlaps badges */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2 p-4 pr-14">
-          <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 p-3.5 sm:p-4 pr-14">
+          <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
             <MapPin className="h-3 w-3 text-[#00E5FF]" />
             {tour.destination?.name || 'Red Sea'}
           </span>
@@ -252,88 +252,60 @@ export default function PublicTourCard({
           ) : null}
         </div>
 
-        {/* Bottom Content Overlay on Full-Bleed Card */}
-        <div className="relative z-10 flex flex-col justify-end p-5 min-w-0">
-          {/* Category & Duration Pills */}
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#070F1E]/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+        {/* Bottom Content Overlay on Full-Bleed Card — compact 3-layer hierarchy */}
+        <div className="relative z-10 flex flex-col justify-end p-4 sm:p-5 min-w-0">
+          {/* Category + Rating Row (compact single line) */}
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070F1E]/75 px-2 py-0.5 text-[10px] font-bold text-slate-200 backdrop-blur-md">
               {getCategoryIcon(cat)}
               <span>{formatTourCategory(tour.category)}</span>
             </div>
-            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-[#070F1E]/75 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
-              <Clock className="h-3 w-3 text-[#FFD700]" />
-              <span>{duration}</span>
-            </div>
-          </div>
 
-          {/* Rating & Instant Row */}
-          <div className="mb-2 flex items-center justify-between">
-            {tour.ratingCount > 0 ? (
-              <div className="flex items-center gap-1.5">
+            {tour.ratingCount > 0 && (
+              <div className="flex items-center gap-1">
                 <RatingStars ratingAverage={tour.ratingAverage} />
                 <span className="text-xs font-bold text-white">{tour.ratingAverage.toFixed(1)}</span>
-                <span className="text-[11px] text-slate-300">
-                  ({tour.ratingCount} {dict.catalog.reviews})
-                </span>
+                <span className="text-[10px] text-slate-300">({tour.ratingCount})</span>
               </div>
-            ) : tour.isNew ? (
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#00E5FF]">
-                <Sparkles className="h-3.5 w-3.5 text-[#00E5FF]" />
-                <span>{(dict.catalog as any)?.newExperience || 'New Experience'}</span>
-              </div>
-            ) : (
-              <span />
-            )}
-
-            {tour.instantConfirmation !== false && (
-              <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                <CheckCircle2 className="h-3 w-3" />
-                {dict.catalog.instant}
-              </span>
             )}
           </div>
 
           {/* Title */}
-          <h3 className="text-base font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2 drop-shadow">
+          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2 drop-shadow">
             {title}
           </h3>
 
-          {/* Trust Pills */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0) && (
-              <span className="rounded-md border border-teal-500/30 bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300 backdrop-blur-sm">
-                Free cancel ({tour.freeCancellationHours}h)
-              </span>
-            )}
-            {tour.hotelPickupIncluded && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300 backdrop-blur-sm">
-                <MapPin className="h-2.5 w-2.5" />
-                Hotel Pickup
-              </span>
-            )}
-            {tour.allowPayAtLocation && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
-                <Wallet className="h-2.5 w-2.5" />
-                Pay on Arrival
-              </span>
-            )}
-          </div>
-
-          {description && (
-            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
-              {description}
-            </p>
+          {/* Max 2 Trust Pills */}
+          {(tour.hotelPickupIncluded || tour.allowPayAtLocation || Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0)) && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {tour.hotelPickupIncluded && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300 backdrop-blur-sm">
+                  <MapPin className="h-2.5 w-2.5" />
+                  Hotel Pickup
+                </span>
+              )}
+              {tour.allowPayAtLocation ? (
+                <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
+                  <Wallet className="h-2.5 w-2.5" />
+                  Pay on Arrival
+                </span>
+              ) : Boolean(tour.freeCancellationHours && tour.freeCancellationHours > 0) ? (
+                <span className="rounded-md border border-teal-500/30 bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-300 backdrop-blur-sm">
+                  Free cancel ({tour.freeCancellationHours}h)
+                </span>
+              ) : null}
+            </div>
           )}
 
-          {/* Price Footer */}
-          <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5">
+          {/* Price Footer + Duration / Instant metadata (no Explore button) */}
+          <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-white/15 pt-2.5">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
                 {dict.catalog.startingAt}
               </p>
               <div className="flex items-baseline gap-1.5">
                 {price != null && price > 0 ? (
-                  <span className="text-xl font-black text-[#FFD700]">
+                  <span className="text-lg sm:text-xl font-black text-[#FFD700]">
                     {formatPrice(price, { round: true })}
                   </span>
                 ) : (
@@ -346,9 +318,19 @@ export default function PublicTourCard({
                 )}
               </div>
             </div>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-md group-hover:bg-[#00E5FF] group-hover:text-[#070F1E] transition-colors">
-              Explore →
-            </span>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#070F1E]/80 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+                <Clock className="h-3 w-3 text-[#FFD700]" />
+                {duration}
+              </span>
+              {tour.instantConfirmation !== false && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-300 backdrop-blur-md">
+                  <CheckCircle2 className="h-3 w-3" />
+                  {dict.catalog.instant}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </Link>

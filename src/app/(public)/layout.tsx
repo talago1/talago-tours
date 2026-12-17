@@ -96,9 +96,9 @@ export default async function PublicRouteLayout({ children }: { children: React.
             dotColor={footerMap.dotColor}
             arcColor={footerMap.arcColor}
           />
-          <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 lg:px-10">
+          <div className="relative z-10 mx-auto max-w-7xl px-5 py-9 sm:py-16 lg:px-10">
           {/* Top: Brand + Link Columns */}
-          <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-7 sm:gap-12 sm:grid-cols-2 lg:grid-cols-5">
             {/* Brand Column (spans 2 cols) */}
             <FooterBrandColumn />
 
@@ -106,7 +106,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
           </div>
 
           {/* Bottom Bar */}
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 sm:flex-row">
+          <div className="mt-8 sm:mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:pt-8 sm:flex-row">
             <p className="text-xs text-slate-500">
               &copy; 2016 TALAGO Experiences Ltd. All rights reserved.
             </p>

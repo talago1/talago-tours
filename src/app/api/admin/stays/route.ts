@@ -203,7 +203,24 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const id = String(body?.id || '');
     const status = body?.status as StayListingStatus;
+    const reviewDecision = typeof body?.reviewDecision === 'string' ? body.reviewDecision : undefined;
+    const reviewNote = typeof body?.reviewNote === 'string' ? body.reviewNote.trim() : undefined;
     if (!id || !status) return NextResponse.json({ error: 'id and status are required' }, { status: 400 });
+
+    const existing = await prisma.stayProperty.findUnique({
+      where: { id },
+      select: { purposeSpecs: true },
+    });
+    const prevSpecs = (existing?.purposeSpecs && typeof existing.purposeSpecs === 'object' ? existing.purposeSpecs : {}) as Record<string, unknown>;
+    const nextSpecs =
+      reviewDecision || reviewNote !== undefined
+        ? {
+            ...prevSpecs,
+            ...(reviewDecision ? { reviewDecision } : {}),
+            ...(reviewNote !== undefined ? { reviewNote } : {}),
+            reviewedAt: new Date().toISOString(),
+          }
+        : undefined;
 
     const updated = await prisma.stayProperty.update({
       where: { id },
@@ -211,6 +228,7 @@ export async function PATCH(request: NextRequest) {
         status,
         publishedAt: status === 'PUBLISHED' ? new Date() : undefined,
         archivedAt: status === 'ARCHIVED' ? new Date() : null,
+        ...(nextSpecs ? { purposeSpecs: nextSpecs as any } : {}),
       },
     });
 

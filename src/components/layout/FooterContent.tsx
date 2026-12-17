@@ -13,13 +13,13 @@ export function FooterBrandColumn() {
         <span className="text-2xl font-black uppercase tracking-[0.34em] text-white">TALAGO</span>
         <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
       </Link>
-      <p className="mt-5 max-w-md text-sm leading-7 text-slate-400">
+      <p className="mt-3 sm:mt-5 max-w-md text-xs sm:text-sm leading-6 sm:leading-7 text-slate-400">
         {dict.footer?.tagline ||
           'Discover and book top-rated tours, unique activities, and unforgettable experiences worldwide with instant confirmation and flexible cancellation.'}
       </p>
 
-      {/* Global Platform Value Pillars */}
-      <div className="mt-6 space-y-2.5 text-xs text-slate-400">
+      {/* Global Platform Value Pillars (compact on mobile) */}
+      <div className="hidden sm:block mt-6 space-y-2.5 text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <Globe className="h-3.5 w-3.5 text-[#00E5FF]" />
           <span>Curated Global Destinations &amp; Local Guides</span>
@@ -89,21 +89,21 @@ export default function FooterContent() {
   ];
 
   return (
-    <>
+    <div className="grid grid-cols-2 gap-6 sm:contents">
       {FOOTER_SECTIONS.map((section) => {
         const Icon = section.icon;
         return (
           <div key={section.title}>
-            <h4 className="mb-5 flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-[#00E5FF]">
+            <h4 className="mb-3 sm:mb-5 flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-[#00E5FF]">
               <Icon className="h-3.5 w-3.5" />
               {section.title}
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-2 sm:space-y-3">
               {section.links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-slate-400 transition-colors hover:text-[#FFD700]"
+                    className="text-xs sm:text-sm text-slate-400 transition-colors hover:text-[#FFD700]"
                   >
                     {link.label}
                   </Link>
@@ -113,7 +113,7 @@ export default function FooterContent() {
           </div>
         );
       })}
-    </>
+    </div>
   );
 }
 

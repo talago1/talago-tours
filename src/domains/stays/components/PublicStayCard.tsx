@@ -111,7 +111,7 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
 
       <Link
         href={`/stays/${stay.slug}`}
-        className="relative flex h-[360px] sm:h-[410px] flex-col justify-between overflow-hidden"
+        className="relative flex h-[410px] sm:h-[430px] flex-col justify-between overflow-hidden"
       >
         <div className="absolute inset-0 z-0 overflow-hidden">
           {hasCover ? (
@@ -125,45 +125,42 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
               <Building2 className="h-14 w-14 text-[#00E5FF]/20" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 via-40% to-transparent" />
         </div>
 
         {/* Top Badges padded right (pr-14) so Heart button never overlaps */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2 p-4 pr-14">
-          <span className="rounded-full bg-[#070F1E]/80 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#FFD700]">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 p-3.5 sm:p-4 pr-14">
+          <span className="rounded-full bg-[#070F1E]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#FFD700]">
             {stay.propertyType.replaceAll('_', ' ')}
           </span>
-          <span className="rounded-full bg-[#070F1E]/85 backdrop-blur-md border border-[#00E5FF]/30 px-3 py-1 text-[11px] font-black text-[#00E5FF]">
+          <span className="rounded-full bg-[#070F1E]/85 backdrop-blur-md border border-[#00E5FF]/30 px-2.5 py-1 text-[10px] font-black text-[#00E5FF]">
             {stay.purpose.replaceAll('_', ' ')}
           </span>
         </div>
 
-        <div className="relative z-10 flex flex-col justify-end p-5 space-y-2">
+        <div className="relative z-10 flex flex-col justify-end p-4 sm:p-5 space-y-2">
           {locationText && (
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#00E5FF]">
               <MapPin className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </div>
           )}
-          <h3 className="text-base font-black leading-snug text-white line-clamp-2 group-hover:text-[#00E5FF] transition-colors">
+          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white line-clamp-2 group-hover:text-[#00E5FF] transition-colors">
             {title}
           </h3>
-          <div className="flex items-center gap-3 text-xs font-semibold text-slate-300">
-            <span className="inline-flex items-center gap-1">
-              <BedDouble className="h-3.5 w-3.5 text-slate-400" />
-              {stay.bedrooms} BR
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Users className="h-3.5 w-3.5 text-slate-400" />
-              Up to {stay.maxGuests}
-            </span>
-          </div>
 
-          <div className="mt-2 flex items-center justify-between border-t border-white/15 pt-2.5">
-            <span className="text-lg font-black text-[#FFD700]">{priceText}</span>
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-md group-hover:bg-[#00E5FF] group-hover:text-[#070F1E] transition-colors">
-              Explore →
-            </span>
+          <div className="mt-1 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5">
+            <span className="text-lg sm:text-xl font-black text-[#FFD700]">{priceText}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#070F1E]/80 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+                <BedDouble className="h-3 w-3 text-[#00E5FF]" />
+                {stay.bedrooms} BR
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#070F1E]/80 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+                <Users className="h-3 w-3 text-[#FFD700]" />
+                {stay.maxGuests}
+              </span>
+            </div>
           </div>
         </div>
       </Link>

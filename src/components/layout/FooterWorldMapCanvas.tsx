@@ -175,7 +175,7 @@ export default function FooterWorldMapCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full opacity-55 sm:inset-0 sm:h-full sm:opacity-75"
     />
   );
 }

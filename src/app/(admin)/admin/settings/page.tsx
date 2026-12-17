@@ -1030,10 +1030,30 @@ export default function AdminSettingsPage() {
 
                       <div className="space-y-4">
                         <div>
-                          <label className="mb-2 flex items-center justify-between text-xs font-black uppercase tracking-[0.18em] text-[#FFD700]">
-                            <span>Overlay Darkness</span>
-                            <span className="text-white">{settings.banners.heroOverlayOpacity ?? 40}%</span>
-                          </label>
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <label className="text-xs font-black uppercase tracking-[0.18em] text-[#FFD700]">
+                              Overlay Darkness ({settings.banners.heroOverlayOpacity ?? 40}%)
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSettings((prev) => ({
+                                  ...prev,
+                                  banners: {
+                                    ...prev.banners,
+                                    heroOverlayOpacity: (prev.banners.heroOverlayOpacity ?? 40) === 0 ? 40 : 0,
+                                  },
+                                }))
+                              }
+                              className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border transition ${
+                                (settings.banners.heroOverlayOpacity ?? 40) === 0
+                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                  : 'border-white/15 bg-white/5 text-slate-300 hover:text-white'
+                              }`}
+                            >
+                              {(settings.banners.heroOverlayOpacity ?? 40) === 0 ? 'Scrim OFF (0%)' : 'Turn Scrim OFF'}
+                            </button>
+                          </div>
                           <input
                             type="range"
                             min={0}

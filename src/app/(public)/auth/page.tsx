@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  MessageCircle,
 } from 'lucide-react';
 import { supabaseClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
@@ -98,6 +99,10 @@ function AuthPageContent() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showWaOtp, setShowWaOtp] = useState(false);
+  const [waPhone, setWaPhone] = useState('');
+  const [waCode, setWaCode] = useState('');
+  const [waCodeSent, setWaCodeSent] = useState(false);
 
   const targetReturn = safeReturnTarget(searchParams.get('returnTo'));
 
@@ -217,6 +222,61 @@ function AuthPageContent() {
     }
   };
 
+  // 4. WhatsApp OTP Login
+  const handleSendWaOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    if (!waPhone.trim()) {
+      setMessage({ type: 'error', text: 'Please enter your WhatsApp phone number with country code.' });
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/phone/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: waPhone.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not send WhatsApp code.');
+      setWaCodeSent(true);
+      setMessage({ type: 'success', text: 'Verification code sent to your WhatsApp!' });
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Could not send WhatsApp OTP.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyWaOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    if (!waCode.trim()) {
+      setMessage({ type: 'error', text: 'Please enter the 6-digit verification code.' });
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/phone/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: waPhone.trim(), code: waCode.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Invalid or expired code.');
+      setMessage({ type: 'success', text: 'Verified! Signing you in…' });
+      if (data.actionLink) {
+        window.location.href = data.actionLink;
+        return;
+      }
+      await refreshAuth();
+      window.location.replace(targetReturn);
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Verification failed.' });
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#070F1E] flex flex-col justify-center items-center px-4 py-12 text-[#F8FAFC]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#0ea5e9/8,transparent_55%)] pointer-events-none" />
@@ -281,7 +341,7 @@ function AuthPageContent() {
           )}
 
           {/* 1-Click Instant Social Auth */}
-          {(enabledMethods.telegram || enabledMethods.google) && (
+          {(enabledMethods.telegram || enabledMethods.google || enabledMethods.whatsappOtp) && (
             <div className="space-y-3 mb-6">
               {enabledMethods.telegram && (
                 <button
@@ -306,13 +366,69 @@ function AuthPageContent() {
                   <span>Continue with Google</span>
                 </button>
               )}
+
+              {enabledMethods.whatsappOtp && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => { setShowWaOtp((v) => !v); setMessage(null); }}
+                    disabled={loading}
+                    className="w-full flex items-center justify-center gap-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#070F1E] py-2.5 px-4 text-xs font-black tracking-wide transition disabled:opacity-50"
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0" />
+                    <span>Continue with WhatsApp OTP</span>
+                  </button>
+
+                  {showWaOtp && (
+                    <form onSubmit={waCodeSent ? handleVerifyWaOtp : handleSendWaOtp} className="space-y-2.5 pt-1">
+                      <input
+                        type="tel"
+                        placeholder="+20 122 243 4602"
+                        value={waPhone}
+                        onChange={(e) => setWaPhone(e.target.value)}
+                        disabled={waCodeSent || loading}
+                        className="w-full rounded-lg border border-white/10 bg-[#070F1E] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                      />
+                      {waCodeSent && (
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          placeholder="6-digit WhatsApp code"
+                          value={waCode}
+                          onChange={(e) => setWaCode(e.target.value)}
+                          className="w-full rounded-lg border border-white/10 bg-[#070F1E] px-3 py-2 text-xs font-mono tracking-widest text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                        />
+                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="flex-1 rounded-lg bg-emerald-400/20 border border-emerald-400/40 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-400/30 transition disabled:opacity-50"
+                        >
+                          {loading ? 'Please wait…' : waCodeSent ? 'Verify & Sign In' : 'Send Code via WhatsApp'}
+                        </button>
+                        {waCodeSent && (
+                          <button
+                            type="button"
+                            onClick={() => { setWaCodeSent(false); setWaCode(''); }}
+                            className="rounded-lg border border-white/10 px-2.5 py-2 text-[11px] text-slate-400 hover:text-white"
+                          >
+                            Change
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
           {enabledMethods.emailPassword && (
             <>
               {/* Divider */}
-              {(enabledMethods.telegram || enabledMethods.google) && (
+              {(enabledMethods.telegram || enabledMethods.google || enabledMethods.whatsappOtp) && (
                 <div className="relative flex items-center justify-center mb-6">
                   <div className="border-t border-white/10 w-full" />
                   <span className="bg-[#0B1528] px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">

@@ -382,14 +382,18 @@ export default function Hero({
           </div>
         )}
 
-        {/* Glowing Ambient Light Orbs */}
-        <div className="pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-[#00E5FF]/10 blur-[120px]" />
-        <div className="pointer-events-none absolute right-10 top-1/4 h-96 w-96 rounded-full bg-[#FFD700]/10 blur-[130px]" />
-        <div className="pointer-events-none absolute bottom-10 left-1/3 h-80 w-80 rounded-full bg-[#06B6D4]/10 blur-[100px]" />
+        {/* Glowing Ambient Light Orbs (subtle in globe mode so 3D globe stays crisp) */}
+        {heroBackgroundMode !== 'globe' && (
+          <>
+            <div className="pointer-events-none absolute -left-20 top-20 h-96 w-96 rounded-full bg-[#00E5FF]/10 blur-[120px]" />
+            <div className="pointer-events-none absolute right-10 top-1/4 h-96 w-96 rounded-full bg-[#FFD700]/10 blur-[130px]" />
+            <div className="pointer-events-none absolute bottom-10 left-1/3 h-80 w-80 rounded-full bg-[#06B6D4]/10 blur-[100px]" />
+          </>
+        )}
       </div>
 
       {/* Main Container - Compact and Balanced */}
-      <div className="relative mx-auto max-w-7xl px-5 pt-28 pb-16 sm:px-8 lg:px-10 lg:pt-32 lg:pb-20">
+      <div className="relative z-20 mx-auto max-w-7xl px-5 pt-28 pb-16 sm:px-8 lg:px-10 lg:pt-32 lg:pb-20">
         <div
           className={
             hasFeaturedCard

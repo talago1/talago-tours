@@ -30,6 +30,9 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
   const [purposeFilter, setPurposeFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewMode, setReviewMode] = useState<'CHANGES_REQUESTED' | 'REJECTED' | null>(null);
+  const [reviewNote, setReviewNote] = useState('');
 
   const filtered = stays.filter((s) => {
     if (statusFilter !== 'ALL' && s.status !== statusFilter) return false;
@@ -45,16 +48,23 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
     return true;
   });
 
-  const handleStatusChange = async (id: string, nextStatus: string) => {
+  const handleStatusChange = async (
+    id: string,
+    nextStatus: string,
+    extra?: { reviewDecision?: string; reviewNote?: string }
+  ) => {
     setUpdatingId(id);
     try {
       const res = await fetch('/api/admin/stays', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: nextStatus }),
+        body: JSON.stringify({ id, status: nextStatus, ...extra }),
       });
       if (res.ok) {
         setStays((prev) => prev.map((s) => (s.id === id ? { ...s, status: nextStatus } : s)));
+        setReviewingId(null);
+        setReviewMode(null);
+        setReviewNote('');
       }
     } finally {
       setUpdatingId(null);
@@ -182,16 +192,42 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {stay.status === 'DRAFT' && (
-                    <button
-                      type="button"
-                      disabled={updatingId === stay.id}
-                      onClick={() => handleStatusChange(stay.id, 'PUBLISHED')}
-                      className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 text-xs font-black text-emerald-300 hover:bg-emerald-500/30"
-                    >
-                      Approve &amp; Publish
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={updatingId === stay.id}
+                        onClick={() => handleStatusChange(stay.id, 'PUBLISHED', { reviewDecision: 'APPROVED' })}
+                        className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 text-xs font-black text-emerald-300 hover:bg-emerald-500/30"
+                      >
+                        Approve &amp; Publish
+                      </button>
+                      <button
+                        type="button"
+                        disabled={updatingId === stay.id}
+                        onClick={() => {
+                          setReviewingId(stay.id);
+                          setReviewMode('CHANGES_REQUESTED');
+                          setReviewNote('');
+                        }}
+                        className="rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/25"
+                      >
+                        Request Changes
+                      </button>
+                      <button
+                        type="button"
+                        disabled={updatingId === stay.id}
+                        onClick={() => {
+                          setReviewingId(stay.id);
+                          setReviewMode('REJECTED');
+                          setReviewNote('');
+                        }}
+                        className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/25"
+                      >
+                        Reject
+                      </button>
+                    </>
                   )}
                   <select
                     value={stay.status}
@@ -223,6 +259,42 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
                   View <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
+              {reviewingId === stay.id && reviewMode && (
+                <div className="w-full basis-full mt-2 rounded-xl border border-white/10 bg-[#070F1E] p-3 flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={reviewNote}
+                    onChange={(e) => setReviewNote(e.target.value)}
+                    placeholder={
+                      reviewMode === 'CHANGES_REQUESTED'
+                        ? 'Enter requested changes for supplier...'
+                        : 'Enter rejection reason...'
+                    }
+                    className="flex-1 rounded-lg border border-white/10 bg-[#0B1528] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#00E5FF] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={updatingId === stay.id}
+                    onClick={() =>
+                      handleStatusChange(
+                        stay.id,
+                        reviewMode === 'REJECTED' ? 'ARCHIVED' : 'DRAFT',
+                        { reviewDecision: reviewMode, reviewNote }
+                      )
+                    }
+                    className="rounded-lg bg-[#00E5FF] px-3 py-2 text-xs font-black text-[#070F1E]"
+                  >
+                    Confirm {reviewMode === 'REJECTED' ? 'Reject' : 'Request Changes'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setReviewingId(null); setReviewMode(null); }}
+                    className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

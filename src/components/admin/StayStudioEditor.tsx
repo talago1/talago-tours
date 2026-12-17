@@ -532,7 +532,31 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
 
           <button
             type="button"
-            onClick={() => setAiModalOpen(true)}
+            onClick={() => {
+              const cur = translations[activeLang] || translations.en;
+              const existingSummary = [
+                'Rewrite, expand, and professionally polish this existing stay/property listing while keeping all factual details:',
+                cur?.title ? `Title: ${cur.title}` : '',
+                cur?.summary ? `Summary: ${cur.summary}` : '',
+                cur?.description ? `Description: ${cur.description}` : '',
+                `Type: ${propertyType} | Purpose: ${purpose} | City: ${city || 'Hurghada'} | Bedrooms: ${bedrooms} | Max Guests: ${maxGuests}`,
+                amenities.length ? `Amenities: ${amenities.join(', ')}` : '',
+              ]
+                .filter(Boolean)
+                .join('\n\n');
+              setAiNotes(existingSummary);
+              setAiModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#00E5FF]/40 bg-[#00E5FF]/10 px-3 py-2 text-xs font-black text-[#00E5FF] hover:bg-[#00E5FF]/20"
+            title="Rewrite & polish existing stay details using AI"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            AI Rewrite
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setAiNotes(''); setAiModalOpen(true); }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFD700]/40 bg-[#FFD700]/10 px-3 py-2 text-xs font-black text-[#FFD700] hover:bg-[#FFD700]/20"
           >
             <Sparkles className="h-3.5 w-3.5" />
