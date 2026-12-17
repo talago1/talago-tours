@@ -57,7 +57,7 @@ export default function FooterContent() {
       links: [
         { label: 'All Experiences', href: '/experiences' },
         ...(staysEnabled ? [{ label: 'Stays & Properties', href: '/stays' }] : []),
-        { label: dict.navbar?.destinations || 'Destinations', href: '/experiences' },
+        { label: dict.navbar?.destinations || 'Destinations', href: '/destinations' },
         { label: dict.catalog?.bestSeller || 'Top Rated', href: '/experiences?sort=rating_desc' },
         { label: dict.navbar?.blog || 'Travel Journal', href: '/blog' },
         { label: dict.navbar?.faq || 'FAQ', href: '/faq' },

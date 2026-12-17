@@ -21,9 +21,9 @@ export default function LiveChatWidget() {
   const whatsappUrl = getWhatsAppUrl('Hello TALAGO Marketplace, I need help with an experience.');
 
   // On tour detail pages the mobile sticky booking bar is visible — float above it
-  const isTourDetailPage = Boolean(
+  const isDetailPage = Boolean(
     pathname &&
-    /^\/tours\/[^/]+$/.test(pathname) &&
+    (/^\/(tours|experiences|stays)\/[^/]+$/.test(pathname)) &&
     !['checkout', 'boarding-pass', 'voucher'].includes(pathname.split('/')[2])
   );
 
@@ -34,10 +34,10 @@ export default function LiveChatWidget() {
       rel="noopener noreferrer"
       aria-label="Chat with TALAGO on WhatsApp"
       className={`fixed ${
-        isTourDetailPage
+        isDetailPage
           ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))]'
-          : 'bottom-[calc(1.5rem+env(safe-area-inset-bottom))]'
-      } right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30 transition-transform hover:scale-110 lg:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] lg:right-[calc(1.5rem+env(safe-area-inset-right))]`}
+          : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+      } right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30 transition-transform hover:scale-110 md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] md:right-[calc(1.5rem+env(safe-area-inset-right))]`}
     >
       {/* WhatsApp SVG icon */}
       <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6" aria-hidden="true">

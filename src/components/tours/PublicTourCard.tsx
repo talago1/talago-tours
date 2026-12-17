@@ -161,25 +161,12 @@ export default function PublicTourCard({
   const allImages = [tour.coverImage, ...gallery].filter(
     (x): x is string => typeof x === 'string' && x.length > 0
   );
-  const hasMultipleImages = allImages.length > 1;
-
   const price = tour.priceAdult ?? tour.adultPrice ?? tour.basePriceUSD ?? tour.basePrice;
   const duration = tour.duration || `${tour.durationHours ?? 0}h`;
   const hasDiscount = Boolean(tour.originalPrice && price && tour.originalPrice > price);
   const discountPercent = hasDiscount
     ? Math.round((1 - price! / tour.originalPrice!) * 100)
     : 0;
-
-  // ── Mobile image tap handler ─────────────────────────────────────────────
-  const handleImageTap = useCallback(
-    (e: React.MouseEvent) => {
-      if (!hasMultipleImages) return; // single image: let Link navigate normally
-      e.preventDefault();
-      e.stopPropagation();
-      setIsSlideshowActive((prev) => !prev);
-    },
-    [hasMultipleImages]
-  );
 
   return (
     <article
@@ -214,158 +201,12 @@ export default function PublicTourCard({
       </button>
 
       {/* ════════════════════════════════════════════════════════════════
-          MOBILE LAYOUT  (< sm)
-          Flex-row: image left (44%) + content right (56%)
-          Minimum card height ensures comfortable readability.
-          Image area: tap → slideshow toggle (no navigation)
-          Content area: tap → tour page navigation
-          ════════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-row sm:hidden" style={{ minHeight: '140px' }}>
-        {/* Mobile Image Area — no Link, tap toggles slideshow */}
-        <div
-          className={`relative flex-shrink-0 self-stretch overflow-hidden bg-white/[0.02] ${
-            hasMultipleImages ? 'cursor-pointer' : 'cursor-default'
-          }`}
-          style={{ width: '44%', minWidth: '44%' }}
-          onClick={handleImageTap}
-          role={hasMultipleImages ? 'button' : undefined}
-          aria-label={
-            hasMultipleImages
-              ? isSlideshowActive
-                ? 'Pause photo slideshow'
-                : 'Browse tour photos'
-              : undefined
-          }
-          tabIndex={hasMultipleImages ? 0 : undefined}
-          onKeyDown={
-            hasMultipleImages
-              ? (e) => {
-                  if (e.key === 'Enter' || e.key === ' ') handleImageTap(e as any);
-                }
-              : undefined
-          }
-        >
-          {allImages.length > 0 ? (
-            <CarouselImages
-              images={allImages}
-              isHovered={false}
-              isSlideshowActive={isSlideshowActive}
-              tourId={tour.id}
-              priority={priority}
-            />
-          ) : (
-            <div className={`h-full w-full bg-gradient-to-br ${getCategoryGradient(cat)}`}>
-              <div className="flex h-full items-end p-2">
-                <span className="text-[10px] font-bold text-white">
-                  {getLocalizedCategory(cat)}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Mobile Badge */}
-          <div className="absolute left-1.5 top-1.5 z-10">
-            {tour.isBestSeller ? (
-              <span className="rounded bg-gradient-to-r from-[#FFD700] to-[#EAB308] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#070F1E] shadow">
-                Best Seller
-              </span>
-            ) : tour.isNew ? (
-              <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.5 text-[9px] font-black uppercase text-emerald-400 shadow">
-                {dict.catalog.isNew || 'New'}
-              </span>
-            ) : hasDiscount ? (
-              <span className="rounded bg-red-500/90 px-1.5 py-0.5 text-[9px] font-black uppercase text-white shadow">
-                -{discountPercent}%
-              </span>
-            ) : (
-              <span className="rounded bg-[#070F1E]/85 px-1.5 py-0.5 text-[9px] font-black uppercase text-[#00E5FF] border border-white/20">
-                {tour.destination?.name || 'Red Sea'}
-              </span>
-            )}
-          </div>
-
-          {/* Slideshow active pulse indicator */}
-          {isSlideshowActive && hasMultipleImages && (
-            <div className="absolute bottom-1.5 right-1.5 z-10 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5">
-              <div className="h-1.5 w-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              <span className="text-[8px] font-bold text-[#00E5FF]">LIVE</span>
-            </div>
-          )}
-        </div>
-
-        {/* Mobile Content Area — Full-Bleed Link */}
-        <Link
-          href={`/experiences/${tour.slug}`}
-          className="flex flex-1 flex-col justify-between p-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
-        >
-          <div>
-            {/* Top Row: Location & Rating */}
-            <div className="flex items-center justify-between gap-1 mb-1.5 text-[11px]">
-              <span className="font-bold text-[#00E5FF] truncate max-w-[130px]">
-                {(tour.destination?.name ? getLocalizedDestinationName(tour.destination.slug, language, tour.destination.name) : getLocalizedDestinationName('red-sea', language, 'Red Sea'))} · {formatTourCategory(tour.category)}
-              </span>
-              {tour.ratingCount > 0 ? (
-                <span className="flex items-center gap-0.5 font-bold text-white shrink-0">
-                  <Star className="h-3 w-3 fill-[#FFD700] text-[#FFD700]" />
-                  <span>{tour.ratingAverage.toFixed(1)}</span>
-                  <span className="text-[10px] text-slate-400">({tour.ratingCount})</span>
-                </span>
-              ) : tour.isNew ? (
-                <span className="text-[10px] font-semibold text-[#00E5FF] shrink-0">
-                  {(dict.catalog as any)?.newExperience || 'New'}
-                </span>
-              ) : null}
-            </div>
-
-            {/* Title */}
-            <h3 className="text-sm font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2">
-              {title}
-            </h3>
-
-            {/* Duration — compact single row */}
-            <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
-              <Clock className="h-3 w-3 text-[#FFD700] shrink-0" />
-              <span>{duration}</span>
-            </div>
-          </div>
-
-          {/* Mobile Footer: Price & View arrow */}
-          <div className="mt-2 border-t border-white/[0.06] pt-1.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                  {dict.catalog.startingAt}
-                </p>
-                <div className="flex items-baseline gap-1">
-                  {price != null && price > 0 ? (
-                    <span className="text-base font-black text-[#FFD700]">
-                      {formatPrice(price, { round: true })}
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold text-amber-400">Price on request</span>
-                  )}
-                  {hasDiscount && (
-                    <span className="text-[10px] text-slate-500 line-through">
-                      {formatPrice(tour.originalPrice!, { round: true })}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <span className="text-xs font-bold text-[#00E5FF] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-                View →
-              </span>
-            </div>
-          </div>
-        </Link>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════
-          DESKTOP LAYOUT  (≥ sm) — Full-Bleed Image Card
-          Photo fills 100% of the card; all original details overlaid cleanly.
+          UNIFIED FULL-BLEED IMAGE CARD (Mobile + Desktop)
+          Photo fills 100% of the card; all details overlaid cleanly.
           ════════════════════════════════════════════════════════════════ */}
       <Link
         href={`/experiences/${tour.slug}`}
-        className="relative hidden sm:flex h-[410px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
+        className="relative flex h-[360px] sm:h-[410px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
       >
         {/* Full-Bleed Background Media */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#070F1E]">
