@@ -50,6 +50,7 @@
 - **Money:** Store stay/property money in PostgreSQL `BIGINT` minor currency units (`src/core/money/money.ts`). Never use floats for money math.
 - **Concurrency:** Use row-level locking (`FOR UPDATE` in `src/domains/stays/availability.ts`) for stay unit reservations.
 - **RLS:** Every public schema table in Supabase must have RLS enabled with zero unauthenticated `anon` read policies (`scripts/enforce_rls.sql`).
+- **Git Workflow (Owner Directive):** Always develop and push directly to `main` (`git push origin main`) during this pre-launch phase rather than leaving work on preview-only branches.
 - **Verification Gate:** Every milestone must pass `tsc --noEmit` (0 errors), `vitest run`, and `npm run vercel-build` (`prisma generate && next build`).
 - **UI & Responsive Integrity Policy (Mandatory on Every Visual Change):**
   1. **Card Grid Proportions:** Catalog grids (`/experiences`, `/stays`, `/destinations`) MUST use `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` (matching the ~340px+ card width of Homepage carousels) — never 4 cramped columns on standard desktop viewports.
