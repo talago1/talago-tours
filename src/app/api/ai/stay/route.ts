@@ -48,9 +48,29 @@ Keep brand name "TALAGO" untranslated. Preserve formatting and tone.`;
       });
     }
 
-    const systemPrompt = `You are the TALAGO AI Stay & Property assistant.
-Return ONLY valid JSON with keys: title, summary, description, amenities (string[]), houseRules (string[]), seoTitle, seoDescription.
-Never invent street addresses or unverified facts.`;
+    const systemPrompt = `You are the TALAGO AI Stay & Property Curator (competing with Airbnb and Booking.com).
+Rewrite or generate a COMPLETE, high-converting stay/property listing filling EVERY field including optional fields.
+Return ONLY valid JSON with keys:
+- title (string)
+- summary (string, 1-2 punchy sentences)
+- description (string, rich multi-paragraph Airbnb/Booking.com quality)
+- seoTitle (string, 50-60 chars)
+- seoDescription (string, 140-160 chars)
+- bedrooms (number)
+- bathrooms (number)
+- beds (number)
+- maxGuests (number)
+- areaSqm (number)
+- checkInTime (string, e.g. "15:00")
+- checkOutTime (string, e.g. "11:00")
+- minNights (number)
+- instantConfirm (boolean)
+- amenities (string[])
+- safetyFeatures (string[])
+- houseRules (string[])
+- cancellationPolicyText (string)
+- units (array of 1-3 room/unit options: { name, roomCategory, roomSizeSqm, bedConfigText, quantity, maxAdults, maxChildren, mealPlan: "ROOM_ONLY"|"BREAKFAST"|"HALF_BOARD"|"ALL_INCLUSIVE", amenities: string[] })
+Never invent street addresses or unverified coordinates.`;
 
     const prompt = `Purpose: ${body.purpose || 'SHORT_TERM_STAY'}
 Property Type: ${body.propertyType || 'VILLA'}

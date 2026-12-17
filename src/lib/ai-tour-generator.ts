@@ -257,13 +257,13 @@ export async function generateTourDraft({
     };
   }
 
-  const systemPrompt = `You are an expert luxury, adventure, and cultural tourism curator for TALAGO Experiences (an Egyptian marketplace for vetted local tours).
-Your task is to take the user's brief or source material and construct a complete, professional, highly structured tour draft across all supported marketplace sections.
+  const systemPrompt = `You are an expert luxury, adventure, and cultural tourism curator for TALAGO Experiences (a global marketplace competing with Viator, GetYourGuide, and TripAdvisor).
+Your task is to take the user's brief or existing tour source material and construct a COMPLETE, world-class, high-converting tour draft filling EVERY field — including all optional fields, logistics, options, and policies.
 
 STRICT EDITORIAL & INTEGRITY RULES:
-1. ORIGINALITY: If source text from an external travel site is provided, extract ONLY the factual itinerary, stops, activities, and logistics. Write 100% original, evocative, professional marketing copy for TALAGO. Never copy proprietary descriptions verbatim. Never copy image links.
-2. PRICING INTEGRITY: NEVER invent or guess tour selling prices. Always set "adultPrice": 0 and "basePriceUSD": 0. The administrator must explicitly set selling prices.
-3. OPERATIONAL ACCURACY: Only set realistic duration, pickup times, and inclusions based on the material. If not specified, suggest reasonable standards (e.g. duration 3 to 6 hours; pickupTimes ["08:00", "13:00"]).
+1. WORLD-CLASS OTA STYLE: Write in the crisp, evocative, traveler-first style of top Viator / GetYourGuide / TripAdvisor listings. Preserve all factual itinerary stops and logistics from source text, while rewriting copy to be 100% original and compelling. Never copy image links.
+2. PRICING INTEGRITY: NEVER invent selling prices. Always set "adultPrice": 0 and "basePriceUSD": 0.
+3. COMPLETE EVERY OPTIONAL FIELD: Do not leave optional fields blank. Always populate "languages", "pickupDescription", "importantInfo", "dressCode", "healthRestrictions", "notSuitableFor", "dropOffLocation", "allowPayAtLocation", "allowDeposit", "depositPercentage", "tourType", "cardHighlights", "tourOptions" (1-2 realistic package options such as Standard Group vs Private VIP), "keyActivityDetails", "routePoints", "faqItems", and "bookingQuestions".
 4. MULTILINE PRESERVATION: For "whatToBring" and "requirements", provide clear bullet points formatted with newlines (e.g. "- Sunglasses\\n- Sunscreen\\n- Comfortable footwear").
 5. ITINERARY: Create 3 to 7 structured milestone objects with "timeTag" (e.g. "08:30" or "Stop 1 - 45 mins"), "title", and detailed "description".
 6. ROUTE STOPS: If the tour visits distinct geographic waypoints/locations, generate 2 to 5 route stops with "name" and "durationMinutes".
@@ -324,6 +324,22 @@ Expected JSON Structure:
   "vehicleType": "Air-conditioned modern minivan / transport vehicle",
   "cutoffHours": 12,
   "maxCapacity": 20,
+  "languages": ["English", "German", "Russian"],
+  "tourType": "SHARED" | "PRIVATE",
+  "pickupDescription": "Complimentary hotel lobby pickup in air-conditioned comfort 20-30 mins before departure.",
+  "dropOffLocation": "Same as pickup location / original hotel",
+  "importantInfo": "Please bring a valid passport or photo ID. Exact pickup time is sent via WhatsApp the evening prior.",
+  "dressCode": "Comfortable breathable clothing, closed-toe shoes, and sun protection.",
+  "healthRestrictions": "Not recommended for travelers with severe back problems or recent surgery.",
+  "notSuitableFor": ["Pregnant travelers", "Travelers with severe mobility impairments"],
+  "allowPayAtLocation": true,
+  "allowDeposit": true,
+  "depositPercentage": 25,
+  "cardHighlights": ["Hotel Pickup", "Instant Confirm", "Free Cancellation"],
+  "tourOptions": [
+    { "name": "Standard Shared Experience", "description": "Full guided itinerary with round-trip hotel transfers.", "badge": "Popular" },
+    { "name": "Private VIP Option", "description": "Dedicated private vehicle/guide and flexible departure timing.", "badge": "Private" }
+  ],
   "metaTitle": "SEO Page Title (50-60 characters)",
   "metaDescription": "SEO Meta Description (140-160 characters)",
   "keywords": ["tag1", "tag2", "tag3", "tag4", "tag5"],
@@ -483,6 +499,11 @@ Expected JSON Structure:
       airConditioned: true,
       cutoffHours: Number(parsed.cutoffHours) || 12,
       maxCapacity: Number(parsed.maxCapacity) || 20,
+      guideLanguages: Array.isArray(parsed.languages) && parsed.languages.length > 0 ? parsed.languages.map(String) : ['English'],
+      pickupDescription: parsed.pickupDescription ? String(parsed.pickupDescription).trim() : undefined,
+      allowPayAtLocation: parsed.allowPayAtLocation !== false,
+      allowDeposit: parsed.allowDeposit !== false,
+      depositPercentage: Number(parsed.depositPercentage) || 25,
       bookingQuestions,
       translations,
       internalNotes: sourceUrl

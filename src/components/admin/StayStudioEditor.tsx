@@ -319,19 +319,54 @@ export default function StayStudioEditor({ destinations, initialData }: StayStud
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'AI generation failed');
       if (data.draft) {
+        const d = data.draft;
         setTranslations((prev) => ({
           ...prev,
           [activeLang]: {
-            title: data.draft.title || prev[activeLang].title,
-            summary: data.draft.summary || prev[activeLang].summary,
-            description: data.draft.description || prev[activeLang].description,
-            seoTitle: data.draft.seoTitle || prev[activeLang].seoTitle,
-            seoDescription: data.draft.seoDescription || prev[activeLang].seoDescription,
+            title: d.title || prev[activeLang].title,
+            summary: d.summary || prev[activeLang].summary,
+            description: d.description || prev[activeLang].description,
+            seoTitle: d.seoTitle || prev[activeLang].seoTitle,
+            seoDescription: d.seoDescription || prev[activeLang].seoDescription,
           },
         }));
-        if (Array.isArray(data.draft.amenities) && data.draft.amenities.length > 0) {
-          setAmenities((prev) => Array.from(new Set([...prev, ...data.draft.amenities])));
+        if (typeof d.bedrooms === 'number' && d.bedrooms > 0) setBedrooms(d.bedrooms);
+        if (typeof d.bathrooms === 'number' && d.bathrooms > 0) setBathrooms(d.bathrooms);
+        if (typeof d.beds === 'number' && d.beds > 0) setBeds(d.beds);
+        if (typeof d.maxGuests === 'number' && d.maxGuests > 0) setMaxGuests(d.maxGuests);
+        if (typeof d.areaSqm === 'number' && d.areaSqm > 0) setAreaSqm(d.areaSqm);
+        if (d.checkInTime) setCheckInTime(String(d.checkInTime));
+        if (d.checkOutTime) setCheckOutTime(String(d.checkOutTime));
+        if (typeof d.minNights === 'number' && d.minNights > 0) setMinNights(d.minNights);
+        if (typeof d.instantConfirm === 'boolean') setInstantConfirm(d.instantConfirm);
+        if (d.cancellationPolicyText) setCancellationPolicyText(String(d.cancellationPolicyText));
+        if (Array.isArray(d.amenities) && d.amenities.length > 0) {
+          setAmenities((prev) => Array.from(new Set([...prev, ...d.amenities])));
         }
+        if (Array.isArray(d.safetyFeatures) && d.safetyFeatures.length > 0) {
+          setSafetyFeatures((prev) => Array.from(new Set([...prev, ...d.safetyFeatures])));
+        }
+        if (Array.isArray(d.houseRules) && d.houseRules.length > 0) {
+          setHouseRules(d.houseRules.map(String));
+        }
+        if (Array.isArray(d.units) && d.units.length > 0) {
+          setUnits(
+            d.units.map((u: any) => ({
+              name: String(u.name || 'Standard Room'),
+              roomCategory: String(u.roomCategory || 'Standard'),
+              roomSizeSqm: Number(u.roomSizeSqm) || 32,
+              bedConfigText: String(u.bedConfigText || '1 Queen Bed'),
+              quantity: Number(u.quantity) || 1,
+              maxAdults: Number(u.maxAdults) || 2,
+              maxChildren: Number(u.maxChildren) || 0,
+              mealPlan: u.mealPlan || 'ROOM_ONLY',
+              amenities: Array.isArray(u.amenities) ? u.amenities : ['High-Speed WiFi', 'Air Conditioning'],
+              photosText: '',
+              price: price || '120',
+            }))
+          );
+        }
+        setSuccessMsg('AI populated all Stay fields, amenities, rules, and room options!');
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'AI generation failed');

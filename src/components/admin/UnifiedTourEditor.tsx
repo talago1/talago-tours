@@ -252,10 +252,21 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
     setIsDirty(true);
   }, [activeLang]);
 
+  const [zoneManuallyChanged, setZoneManuallyChanged] = useState(false);
+
   const handleApplyAiDraft = (draft: Partial<TourEditorData>) => {
     setData((prev) => ({
       ...prev,
       ...draft,
+      // Preserve existing identity, media, location, and commercial pricing if already set
+      id: prev.id,
+      slug: prev.id ? prev.slug : (draft.slug || prev.slug),
+      coverImage: prev.coverImage || draft.coverImage || '',
+      galleryImages: prev.galleryImages?.length ? prev.galleryImages : (draft.galleryImages || []),
+      destinationId: prev.destinationId || draft.destinationId || '',
+      zoneId: prev.zoneId || draft.zoneId || '',
+      adultPrice: prev.adultPrice > 0 ? prev.adultPrice : (draft.adultPrice ?? prev.adultPrice),
+      basePriceUSD: prev.basePriceUSD > 0 ? prev.basePriceUSD : (draft.basePriceUSD ?? prev.basePriceUSD),
       translations: {
         ...prev.translations,
         ...draft.translations,
@@ -268,10 +279,11 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
       keyActivityDetails: draft.keyActivityDetails?.length ? draft.keyActivityDetails : prev.keyActivityDetails,
       bookingQuestions: draft.bookingQuestions?.length ? draft.bookingQuestions : prev.bookingQuestions,
       routeStops: draft.routeStops?.length ? draft.routeStops : prev.routeStops,
+      guideLanguages: draft.guideLanguages?.length ? draft.guideLanguages : prev.guideLanguages,
     }));
     setIsDirty(true);
     setActiveStep(1);
-    setSaveSuccessMessage('AI Tour Draft applied! All 27 sections populated. Please review pricing in Step 4 and media in Step 6.');
+    setSaveSuccessMessage('AI Tour Draft applied across all sections! Review pricing in Step 4 and media in Step 6.');
   };
 
   const buildExhaustiveSource = (title: string, enContent: any, tourData: any) => ({
@@ -936,16 +948,27 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
             type="button"
             onClick={() => {
               const en = data.translations?.en || ({} as any);
+              const destName = destinations.find((d) => d.id === data.destinationId)?.name || '';
               const existingSummary = [
-                `Rewrite and professionally polish this existing tour without losing its core facts:`,
+                `Rewrite and elevate this existing experience to match top global OTA standards (Viator / GetYourGuide / TripAdvisor). Preserve all core facts, stops, and logistics while making copy vivid, structured, and conversion-ready. Populate EVERY field including all optional fields, selections, policies, FAQs, booking questions, and tour options:`,
                 en.title ? `Title: ${en.title}` : '',
+                data.category ? `Category: ${data.category}` : '',
+                destName ? `Destination: ${destName}` : '',
+                data.durationHours ? `Duration: ${data.durationHours} hours` : '',
+                data.pickupTimes?.length ? `Pickup Times: ${data.pickupTimes.join(', ')}` : '',
                 data.cardExcerpt ? `Short Summary: ${data.cardExcerpt}` : '',
                 en.description ? `Description:\n${en.description}` : '',
                 data.highlights?.length ? `Highlights:\n- ${data.highlights.join('\n- ')}` : '',
                 data.inclusions?.length ? `Included:\n- ${data.inclusions.join('\n- ')}` : '',
                 data.exclusions?.length ? `Excluded:\n- ${data.exclusions.join('\n- ')}` : '',
+                data.whatToBring ? `What to Bring:\n${data.whatToBring}` : '',
+                data.cancellationPolicy ? `Cancellation Policy: ${data.cancellationPolicy}` : '',
+                data.ageRestrictionsNotes ? `Age Restrictions: ${data.ageRestrictionsNotes}` : '',
                 data.itinerary?.length
-                  ? `Itinerary:\n${data.itinerary.map((s: any, i: number) => `${i + 1}. ${s.title || ''}: ${s.description || ''}`).join('\n')}`
+                  ? `Itinerary:\n${data.itinerary.map((s: any, i: number) => `${i + 1}. [${s.timeTag || ''}] ${typeof s.title === 'string' ? s.title : (s.title?.en || '')}: ${typeof s.description === 'string' ? s.description : (s.description?.en || '')}`).join('\n')}`
+                  : '',
+                data.faqItems?.length
+                  ? `FAQs:\n${data.faqItems.map((f: any) => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}`
                   : '',
               ]
                 .filter(Boolean)
@@ -1353,7 +1376,20 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
                     </label>
                     <select
                       value={data.destinationId}
-                      onChange={(e) => updateData({ destinationId: e.target.value })}
+                      onChange={(e) => {
+                        const nextDestId = e.target.value;
+                        const destObj = destinations.find((d) => d.id === nextDestId);
+                        const matchingZone = destObj
+                          ? zones.find((z) => z.name.toLowerCase() === destObj.name.toLowerCase()) ||
+                            zones.find((z) => z.name.toLowerCase().includes(destObj.name.toLowerCase()) || destObj.name.toLowerCase().includes(z.name.toLowerCase()))
+                          : undefined;
+                        updateData({
+                          destinationId: nextDestId,
+                          ...(!zoneManuallyChanged || !data.zoneId
+                            ? { zoneId: matchingZone?.id || zones[0]?.id || '' }
+                            : {}),
+                        });
+                      }}
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                     >
                       <option value="">Select Destination Hub</option>
@@ -1365,11 +1401,14 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
 
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                      Pickup Zone *
+                      Pickup Zone * <span className="text-[10px] font-normal text-slate-400">(auto-matches Destination unless changed)</span>
                     </label>
                     <select
                       value={data.zoneId}
-                      onChange={(e) => updateData({ zoneId: e.target.value })}
+                      onChange={(e) => {
+                        setZoneManuallyChanged(true);
+                        updateData({ zoneId: e.target.value });
+                      }}
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white focus:border-[#00E5FF] outline-none"
                     >
                       <option value="">Select Operational Zone</option>
