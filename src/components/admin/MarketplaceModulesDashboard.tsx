@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import type { SystemSettings } from '@/types/settings';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
+import AdminAuthMethodsCard from './AdminAuthMethodsCard';
 
 interface MarketplaceModulesDashboardProps {
   settings: SystemSettings;
@@ -656,6 +657,7 @@ export default function MarketplaceModulesDashboard({
           </div>
         )}
       </div>
+      <AdminAuthMethodsCard />
     </div>
   );
 }

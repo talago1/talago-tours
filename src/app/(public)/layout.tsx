@@ -10,6 +10,7 @@ const FooterBrandColumn = dynamic(() => import('@/components/layout/FooterConten
 const LiveChatWidget = dynamic(() => import('@/components/layout/LiveChatWidget'), { ssr: false });
 const FooterWorldMapCanvas = dynamic(() => import('@/components/layout/FooterWorldMapCanvas'), { ssr: false });
 const MobileAppTabBar = dynamic(() => import('@/components/layout/MobileAppTabBar'), { ssr: false });
+const AffiliateTracker = dynamic(() => import('@/components/layout/AffiliateTracker'), { ssr: false });
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
 
@@ -85,6 +86,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
 
         <LiveChatWidget />
         <MobileAppTabBar />
+        <AffiliateTracker />
 
         {/* ─── Premium Footer with Animated Flat World Map ─── */}
         <footer className="relative overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#0B1528] to-[#070F1E]">

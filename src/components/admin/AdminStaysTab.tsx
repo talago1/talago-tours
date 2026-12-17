@@ -183,6 +183,16 @@ export default function AdminStaysTab({ initialStays }: AdminStaysTabProps) {
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <div className="flex items-center gap-2">
+                  {stay.status === 'DRAFT' && (
+                    <button
+                      type="button"
+                      disabled={updatingId === stay.id}
+                      onClick={() => handleStatusChange(stay.id, 'PUBLISHED')}
+                      className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 text-xs font-black text-emerald-300 hover:bg-emerald-500/30"
+                    >
+                      Approve &amp; Publish
+                    </button>
+                  )}
                   <select
                     value={stay.status}
                     disabled={updatingId === stay.id}
