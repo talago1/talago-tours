@@ -125,7 +125,7 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
               <Building2 className="h-14 w-14 text-[#00E5FF]/20" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 via-40% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/45 via-30% to-transparent" />
         </div>
 
         {/* Top Badges padded right (pr-14) so Heart button never overlaps */}
@@ -138,14 +138,20 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
           </span>
         </div>
 
-        <div className="relative z-10 flex flex-col justify-end p-4 sm:p-5 space-y-2">
+        <div
+          className="relative z-10 flex flex-col justify-end p-4 pt-12 sm:p-5 sm:pt-14 space-y-2"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(7,15,30,0.96) 0%, rgba(7,15,30,0.84) 55%, rgba(7,15,30,0.38) 82%, transparent 100%)',
+          }}
+        >
           {locationText && (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#00E5FF]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#00E5FF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
               <MapPin className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </div>
           )}
-          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white line-clamp-2 group-hover:text-[#00E5FF] transition-colors">
+          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white line-clamp-2 group-hover:text-[#00E5FF] transition-colors drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
             {title}
           </h3>
 

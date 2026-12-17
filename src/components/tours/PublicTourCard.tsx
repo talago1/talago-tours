@@ -221,7 +221,7 @@ export default function PublicTourCard({
           ) : (
             <div className={`h-full w-full bg-gradient-to-br ${getCategoryGradient(cat)}`} />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/55 via-40% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/45 via-30% to-transparent" />
         </div>
 
         {/* Top Badges — padded right (pr-14) so Wishlist Heart never overlaps badges */}
@@ -252,8 +252,14 @@ export default function PublicTourCard({
           ) : null}
         </div>
 
-        {/* Bottom Content Overlay on Full-Bleed Card — compact 3-layer hierarchy */}
-        <div className="relative z-10 flex flex-col justify-end p-4 sm:p-5 min-w-0">
+        {/* Bottom Content Overlay on Full-Bleed Card — compact 3-layer hierarchy with guaranteed contrast */}
+        <div
+          className="relative z-10 flex flex-col justify-end p-4 pt-12 sm:p-5 sm:pt-14 min-w-0"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(7,15,30,0.96) 0%, rgba(7,15,30,0.84) 55%, rgba(7,15,30,0.38) 82%, transparent 100%)',
+          }}
+        >
           {/* Category + Rating Row (compact single line) */}
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070F1E]/75 px-2 py-0.5 text-[10px] font-bold text-slate-200 backdrop-blur-md">
@@ -271,7 +277,7 @@ export default function PublicTourCard({
           </div>
 
           {/* Title */}
-          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2 drop-shadow">
+          <h3 className="text-base sm:text-[17px] font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF] line-clamp-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
             {title}
           </h3>
 
