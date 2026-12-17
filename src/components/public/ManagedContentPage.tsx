@@ -101,7 +101,7 @@ export default async function ManagedContentPage({
                 Contact Concierge
               </Link>
               <Link
-                href="/tours"
+                href="/experiences"
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-xs font-bold text-white hover:bg-white/10 transition"
               >
                 Browse Experiences

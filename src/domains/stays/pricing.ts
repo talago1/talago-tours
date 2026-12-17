@@ -58,3 +58,19 @@ export function calculateStayPrice(input: StayPricingInput) {
     totalAmountMinor,
   };
 }
+
+export function splitStayPaymentAmounts(
+  totalAmountMinor: bigint,
+  paymentMethod: 'PAY_ON_ARRIVAL' | 'FULL_ONLINE' | 'DEPOSIT_ONLINE',
+  depositPct = 25,
+) {
+  if (paymentMethod === 'FULL_ONLINE') {
+    return { paidOnlineMinor: totalAmountMinor, dueOnArrivalMinor: BigInt(0) };
+  }
+  if (paymentMethod === 'DEPOSIT_ONLINE') {
+    const pct = BigInt(Math.min(Math.max(Math.trunc(depositPct), 1), 99));
+    const paidOnlineMinor = (totalAmountMinor * pct) / BigInt(100);
+    return { paidOnlineMinor, dueOnArrivalMinor: clampNonNegativeMinor(totalAmountMinor - paidOnlineMinor) };
+  }
+  return { paidOnlineMinor: BigInt(0), dueOnArrivalMinor: totalAmountMinor };
+}

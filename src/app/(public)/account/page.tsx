@@ -15,6 +15,7 @@ import dynamic from 'next/dynamic';
 
 const WriteReviewModal = dynamic(() => import('@/components/modals/WriteReviewModal'), { ssr: false });
 const CancellationModal = dynamic(() => import('@/components/modals/CancellationModal'), { ssr: false });
+const AccountStaysTab = dynamic(() => import('@/domains/stays/components/AccountStaysTab'), { ssr: false });
 import CountryCodeSelector from '@/components/checkout/CountryCodeSelector';
 import { normalizePhoneNumber } from '@/utils/sanitize';
 import { validateInternationalPhone } from '@/utils/phoneMatch';
@@ -52,6 +53,7 @@ import {
   XCircle,
   Check,
   CheckCheck,
+  Building2,
 } from 'lucide-react';
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
@@ -183,14 +185,14 @@ export default function AccountPage() {
   const { wishlist, removeFromWishlist } = useWishlist();
 
   // Active tab state
-  type TabKey = 'overview' | 'bookings' | 'messages' | 'favorites' | 'profile' | 'preferences' | 'security';
+  type TabKey = 'overview' | 'bookings' | 'stays' | 'messages' | 'favorites' | 'profile' | 'preferences' | 'security';
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [expandedBookingId, setExpandedBookingId] = useState<string | null>(null);
   const [cancelTargetBooking, setCancelTargetBooking] = useState<BookingItem | null>(null);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['overview', 'bookings', 'messages', 'favorites', 'profile', 'preferences', 'security'].includes(tabParam)) {
+    if (tabParam && ['overview', 'bookings', 'stays', 'messages', 'favorites', 'profile', 'preferences', 'security'].includes(tabParam)) {
       setActiveTab(tabParam as TabKey);
     }
     const refParam = searchParams.get('ref') || searchParams.get('bookingRef') || searchParams.get('leadId');
@@ -721,7 +723,7 @@ export default function AccountPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/tours"
+              href="/experiences"
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0284C7] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#070F1E] shadow-md shadow-[#00E5FF]/20 hover:scale-105 transition"
             >
               <span>{dict.account.overview.exploreButton}</span>
@@ -747,6 +749,7 @@ export default function AccountPage() {
           {[
             { key: 'overview', label: dict.account.tabs.overview, icon: LayoutDashboard },
             { key: 'bookings', label: dict.account.tabs.bookings, icon: Ticket, badge: bookings.length },
+            { key: 'stays', label: 'Stays & Enquiries', icon: Building2 },
             {
               key: 'messages',
               label: dict.account.tabs.messages,
@@ -1006,7 +1009,7 @@ export default function AccountPage() {
                   </div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                     <Link
-                      href="/tours"
+                      href="/experiences"
                       className="inline-flex items-center gap-2 rounded-xl bg-[#00E5FF] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-[#070F1E] shadow-md shadow-[#00E5FF]/20 hover:scale-105 transition"
                     >
                       <span>{dict.account.overview.browseTours}</span>
@@ -1077,6 +1080,13 @@ export default function AccountPage() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ── TAB 2B: STAYS & ENQUIRIES ── */}
+        {activeTab === 'stays' && (
+          <div className="pt-8 animate-in fade-in duration-150">
+            <AccountStaysTab />
           </div>
         )}
 
@@ -1560,7 +1570,7 @@ export default function AccountPage() {
                       </p>
                     </div>
                     <Link
-                      href="/tours"
+                      href="/experiences"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00E5FF] text-[#070F1E] text-xs font-black uppercase hover:scale-105 transition"
                     >
                       Explore Tours
@@ -1705,7 +1715,7 @@ export default function AccountPage() {
                           <span className="text-base font-black text-white">{formatPrice(item.priceUSD)}</span>
                         </div>
                         <Link
-                          href={`/tours/${item.slug}`}
+                          href={`/experiences/${item.slug}`}
                           className="rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black uppercase text-[#070F1E] shadow-sm hover:scale-105 transition"
                         >
                           {dict.account.favorites.bookNow}
@@ -1723,7 +1733,7 @@ export default function AccountPage() {
                   <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">{dict.account.favorites.noFavoritesDesc}</p>
                 </div>
                 <Link
-                  href="/tours"
+                  href="/experiences"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#00E5FF] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-[#070F1E] shadow-md shadow-[#00E5FF]/20 hover:scale-105 transition"
                 >
                   <span>{dict.account.favorites.exploreTours}</span>

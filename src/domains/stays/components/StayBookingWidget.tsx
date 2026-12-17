@@ -293,6 +293,10 @@ export default function StayBookingWidget({
         setErrorMsg(json?.error || 'Could not complete stay booking');
         return;
       }
+      if (json.paymentUrl && typeof window !== 'undefined') {
+        window.location.href = json.paymentUrl;
+        return;
+      }
       setConfirmedBooking({
         bookingReference: json.booking.bookingReference,
         accessToken: json.booking.accessToken,

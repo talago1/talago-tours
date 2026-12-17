@@ -14,6 +14,7 @@ import {
   FileText,
   DollarSign,
   Compass,
+  Building2,
 } from 'lucide-react';
 
 interface PartnerTour {
@@ -29,6 +30,8 @@ interface PartnerTour {
 
 export default function PartnerDashboardPage() {
   const [tours, setTours] = useState<PartnerTour[]>([]);
+  const [partnerStays, setPartnerStays] = useState<Array<{ id: string; title: string; propertyType: string; destination: string; status: string; createdAt: string }>>([]);
+  const [staysEnabled, setStaysEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [portalStatus, setPortalStatus] = useState<{ enabled: boolean; isAdmin: boolean; checked: boolean }>({
     enabled: false,
@@ -41,6 +44,16 @@ export default function PartnerDashboardPage() {
       .then((r) => r.json())
       .then((d) => setPortalStatus({ enabled: Boolean(d.enabled), isAdmin: Boolean(d.isAdmin), checked: true }))
       .catch(() => setPortalStatus({ enabled: false, isAdmin: false, checked: true }));
+
+    fetch('/api/partner/stays')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setStaysEnabled(d.enabled !== false);
+          setPartnerStays(d.stays || []);
+        }
+      })
+      .catch(() => {});
 
     async function loadTours() {
       try {
@@ -97,7 +110,7 @@ export default function PartnerDashboardPage() {
             Expand your booking reach across 8 international markets. Publish your authentic Egyptian travel experiences, manage inventory, and receive direct guest bookings.
           </p>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap gap-3">
             <Link
               href="/partner/tours/new"
               className="inline-flex items-center gap-2 rounded-2xl bg-[#00E5FF] px-5 py-3 text-sm font-black text-[#070F1E] transition hover:bg-[#00cbe2] hover:shadow-lg hover:shadow-[#00E5FF]/20"
@@ -105,6 +118,15 @@ export default function PartnerDashboardPage() {
               <PlusCircle className="h-4 w-4" />
               Submit New Experience
             </Link>
+            {staysEnabled && (
+              <Link
+                href="/partner/stays/new"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#FFD700]/40 bg-[#FFD700]/15 px-5 py-3 text-sm font-black text-[#FFD700] transition hover:bg-[#FFD700] hover:text-[#070F1E]"
+              >
+                <Building2 className="h-4 w-4" />
+                Submit New Stay / Property
+              </Link>
+            )}
           </div>
         </div>
 
@@ -217,6 +239,33 @@ export default function PartnerDashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Partner Stays Submissions */}
+      {staysEnabled && partnerStays.length > 0 && (
+        <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-black text-white">Submitted Stays &amp; Properties ({partnerStays.length})</h2>
+            <Link href="/partner/stays/new" className="text-xs font-bold text-[#FFD700] hover:underline">
+              + Submit Stay
+            </Link>
+          </div>
+          <div className="divide-y divide-white/5">
+            {partnerStays.map((s) => (
+              <div key={s.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <span className="font-bold text-white">{s.title}</span>
+                  <div className="text-xs text-slate-400">
+                    {s.propertyType} · {s.destination}
+                  </div>
+                </div>
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase text-amber-300 self-start sm:self-auto">
+                  {s.status} (Admin Review)
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Guidelines & Quality Standards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

@@ -254,7 +254,7 @@ export default function WishlistClient() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/tours"
+                href="/experiences"
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#0099FF] px-6 py-3.5 text-sm font-black text-[#070F1E] shadow-xl shadow-[#00E5FF]/20 transition-all hover:brightness-110"
               >
                 <Compass className="h-4 w-4" />
@@ -284,7 +284,7 @@ export default function WishlistClient() {
                 ].map((cat) => (
                   <Link
                     key={cat.label}
-                    href={`/tours?type=${cat.type}`}
+                    href={`/experiences?type=${cat.type}`}
                     className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:border-[#00E5FF]/40 hover:text-[#00E5FF]"
                   >
                     {cat.label}
@@ -435,7 +435,7 @@ export default function WishlistClient() {
 
                       {/* Title */}
                       <h3 className="mt-3 text-lg font-black leading-snug text-white transition-colors group-hover:text-[#00E5FF]">
-                        <Link href={`/tours/${item.slug}`}>{item.title}</Link>
+                        <Link href={`/experiences/${item.slug}`}>{item.title}</Link>
                       </h3>
                     </div>
                   </div>
@@ -454,7 +454,7 @@ export default function WishlistClient() {
                       </div>
 
                       <Link
-                        href={`/tours/${item.slug}`}
+                        href={`/experiences/${item.slug}`}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#070F1E] shadow-lg shadow-[#00E5FF]/20 transition-all hover:bg-cyan-300"
                       >
                         <span>Book</span>

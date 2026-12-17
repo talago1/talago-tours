@@ -421,7 +421,7 @@ export default function MarketplaceModulesDashboard({
             </p>
             <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
               <Link
-                href="/tours"
+                href="/experiences"
                 target="_blank"
                 className="inline-flex items-center gap-1.5 font-bold text-cyan-400 hover:underline"
               >

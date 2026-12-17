@@ -1,6 +1,7 @@
 import { BookingMessageSender } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import BookingQueue from '@/components/admin/BookingQueue';
+import AdminBookingsTabs from '@/components/admin/AdminBookingsTabs';
 import type { ActiveQueueTicket, BookingStatus } from '@/types/booking';
 
 export const dynamic = 'force-dynamic';
@@ -186,17 +187,19 @@ export default async function AdminBookingsPage() {
             Manage every customer request from initial interest through confirmation, messages, and completion in one place.
           </p>
         </div>
-        <BookingQueue
-          initialBookings={tickets}
-          availableTours={availableTours}
-          initialTotalUnread={totalUnread}
-          initialPagination={{
-            page: 1,
-            pageSize: INITIAL_PAGE_SIZE,
-            total: totalBookings,
-            totalPages: Math.max(1, Math.ceil(totalBookings / INITIAL_PAGE_SIZE)),
-          }}
-        />
+        <AdminBookingsTabs>
+          <BookingQueue
+            initialBookings={tickets}
+            availableTours={availableTours}
+            initialTotalUnread={totalUnread}
+            initialPagination={{
+              page: 1,
+              pageSize: INITIAL_PAGE_SIZE,
+              total: totalBookings,
+              totalPages: Math.max(1, Math.ceil(totalBookings / INITIAL_PAGE_SIZE)),
+            }}
+          />
+        </AdminBookingsTabs>
       </div>
     </main>
   );
