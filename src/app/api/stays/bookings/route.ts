@@ -3,6 +3,7 @@ import { getSessionFromRequest } from '@/server/auth';
 import { createStayBooking, getStayBookingByToken } from '@/domains/stays/bookingService';
 import { splitStayPaymentAmounts } from '@/domains/stays/pricing';
 import { initiatePaymobSession } from '@/utils/paymob';
+import { recordAffiliateConversion } from '@/domains/affiliates/attribution';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue } from '@/lib/systemSettings';
 
@@ -72,6 +73,16 @@ export async function POST(request: NextRequest) {
       } catch (payErr) {
         console.warn('[stays/bookings] Paymob initiation skipped/failed, returning voucher:', payErr);
       }
+    }
+
+    const refCode = request.cookies.get('talago_ref')?.value;
+    if (refCode) {
+      await recordAffiliateConversion({
+        refCode,
+        bookingReference: booking.bookingReference,
+        amountMinor: BigInt(booking.totalAmountMinor || '0'),
+        customerEmail: body.customerEmail ? String(body.customerEmail) : null,
+      });
     }
 
     return NextResponse.json({ booking, paymentUrl }, { status: 201 });

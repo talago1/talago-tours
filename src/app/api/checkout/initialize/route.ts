@@ -10,6 +10,7 @@ import { adoptOwnedBookings, findProfileByContact } from '@/server/customerBooki
 
 import { enforceCapacity, CapacityExceededError } from '@/utils/capacityEngine';
 import { initiatePaymobSession } from '@/utils/paymob';
+import { recordAffiliateConversion } from '@/domains/affiliates/attribution';
 import { validatePromoCode } from '@/utils/promo';
 import { computePriceBreakdown } from '@/utils/priceCalculator';
 import { PaymentScheme, type InitializeResponse } from '@/types/checkout';
@@ -859,6 +860,16 @@ export async function POST(request: NextRequest) {
           { status: 502 }
         );
       }
+    }
+
+    const refCode = request.cookies.get('talago_ref')?.value;
+    if (refCode && result.booking?.bookingReference) {
+      await recordAffiliateConversion({
+        refCode,
+        bookingReference: result.booking.bookingReference,
+        amountMinor: BigInt(Math.round(Number(result.booking.totalPriceUSD || 0) * 100)),
+        customerEmail: email ? email.trim().toLowerCase() : null,
+      });
     }
 
     return NextResponse.json(responsePayload, { status: 200 });

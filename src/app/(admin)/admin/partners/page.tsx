@@ -27,9 +27,10 @@ import {
 } from 'lucide-react';
 import type { PartnerApplication } from '@/app/api/public/partners/apply/route';
 import type { PartnerTourSubmission } from '@/app/api/partner/tours/route';
+import AdminAffiliatesPanel from '@/components/admin/AdminAffiliatesPanel';
 
 export default function AdminPartnersPage() {
-  const [activeView, setActiveView] = useState<'applications' | 'tours'>('applications');
+  const [activeView, setActiveView] = useState<'applications' | 'tours' | 'affiliates'>('applications');
 
   // Applications state
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
@@ -235,6 +236,18 @@ export default function AdminPartnersPage() {
             </span>
           )}
         </button>
+
+        <button
+          onClick={() => setActiveView('affiliates')}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-black transition ${
+            activeView === 'affiliates'
+              ? 'bg-[#FFD700] text-[#070F1E] shadow-sm'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <DollarSign className="h-4 w-4" />
+          Affiliates &amp; Payouts
+        </button>
       </div>
 
       {/* Action Toast Feedback */}
@@ -244,6 +257,9 @@ export default function AdminPartnersPage() {
           <span>{actionMessage}</span>
         </div>
       )}
+
+      {/* VIEW 3: Affiliates & Payouts */}
+      {activeView === 'affiliates' && <AdminAffiliatesPanel />}
 
       {/* VIEW 1: Applications */}
       {activeView === 'applications' && (
