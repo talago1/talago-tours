@@ -174,12 +174,12 @@ export default function PublicTourCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* ── Wishlist Heart Button (44×44px accessible touch target) ── */}
+      {/* ── Wishlist Heart Button (44×44px accessible touch target, top-right) ── */}
       <button
         type="button"
         onClick={handleWishlistToggle}
         aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-        className={`absolute right-1 top-1 sm:right-2 sm:top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 ${
+        className={`absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full transition-all duration-200 ${
           wishlisted
             ? 'opacity-100'
             : 'opacity-90 sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
@@ -224,8 +224,8 @@ export default function PublicTourCard({
           <div className="absolute inset-0 bg-gradient-to-t from-[#070F1E] via-[#070F1E]/65 to-black/30" />
         </div>
 
-        {/* Top Badges (Desktop) */}
-        <div className="relative z-10 flex items-center justify-between gap-2 p-4">
+        {/* Top Badges — padded right (pr-14) so Wishlist Heart never overlaps badges */}
+        <div className="relative z-10 flex flex-wrap items-center gap-2 p-4 pr-14">
           <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
             <MapPin className="h-3 w-3 text-[#00E5FF]" />
             {tour.destination?.name || 'Red Sea'}

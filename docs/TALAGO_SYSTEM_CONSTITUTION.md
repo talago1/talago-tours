@@ -51,3 +51,8 @@
 - **Concurrency:** Use row-level locking (`FOR UPDATE` in `src/domains/stays/availability.ts`) for stay unit reservations.
 - **RLS:** Every public schema table in Supabase must have RLS enabled with zero unauthenticated `anon` read policies (`scripts/enforce_rls.sql`).
 - **Verification Gate:** Every milestone must pass `tsc --noEmit` (0 errors), `vitest run`, and `npm run vercel-build` (`prisma generate && next build`).
+- **UI & Responsive Integrity Policy (Mandatory on Every Visual Change):**
+  1. **Card Grid Proportions:** Catalog grids (`/experiences`, `/stays`, `/destinations`) MUST use `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` (matching the ~340px+ card width of Homepage carousels) — never 4 cramped columns on standard desktop viewports.
+  2. **Zero Overlap Rule:** Any card with a top-right interactive button (e.g. Wishlist Heart at `right-2 top-2`) MUST reserve `pr-14` on its top badge row so badges never collide with the button.
+  3. **Mobile Safe-Area & Overlay Rule:** `MobileAppTabBar` must stay above iOS/Android safe areas, hide during `/checkout*`, and floating buttons (`LiveChatWidget`, `FloatingConciergeWidget`) must sit cleanly above the tab bar on mobile.
+  4. **Pre-Ship Verification:** Run Playwright responsive checks (`375px` mobile + `1280px` desktop) verifying zero console errors, zero horizontal overflow, and zero overlapping card badges/buttons.
