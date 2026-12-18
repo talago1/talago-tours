@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, Building2, Heart, User } from 'lucide-react';
+import { Sparkles, Compass, Building2, Heart, UserCheck, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export default function MobileAppTabBar() {
@@ -21,7 +21,7 @@ export default function MobileAppTabBar() {
   }, []);
 
   const tabs = [
-    { href: '/', label: 'Home', icon: Home, match: (p: string) => p === '/' },
+    { href: '/', label: 'Discover', icon: Sparkles, match: (p: string) => p === '/' },
     {
       href: '/experiences',
       label: 'Experiences',
@@ -47,7 +47,7 @@ export default function MobileAppTabBar() {
     {
       href: isAuthenticated ? '/account' : '/auth',
       label: 'Account',
-      icon: User,
+      icon: isAuthenticated ? UserCheck : User,
       match: (p: string) => p.startsWith('/account') || p.startsWith('/auth'),
     },
   ];
@@ -70,15 +70,27 @@ export default function MobileAppTabBar() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl transition-colors ${
-                active ? 'text-[#00E5FF]' : 'text-slate-400 hover:text-white'
+              className={`group relative flex min-h-[46px] min-w-[58px] flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl transition-all duration-300 active:scale-90 ${
+                active
+                  ? 'text-[#00E5FF]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               {active && (
-                <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
+                <span className="absolute -top-1.5 h-1 w-7 rounded-full bg-gradient-to-r from-[#00E5FF] to-[#FFD700] shadow-[0_0_12px_#00E5FF]" />
               )}
-              <Icon className="h-5 w-5" />
-              <span className="text-[10px] font-bold tracking-wide">{tab.label}</span>
+              <span
+                className={`flex h-7 w-10 items-center justify-center rounded-xl transition-all duration-300 ${
+                  active
+                    ? 'bg-[#00E5FF]/15 border border-[#00E5FF]/35 shadow-[0_0_14px_rgba(0,229,255,0.22)] -translate-y-0.5 scale-110'
+                    : 'group-hover:bg-white/5'
+                }`}
+              >
+                <Icon className={`h-4 w-4 transition-transform duration-300 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+              </span>
+              <span className={`text-[10px] font-extrabold tracking-wide transition-colors ${active ? 'text-[#00E5FF]' : ''}`}>
+                {tab.label}
+              </span>
             </Link>
           );
         })}

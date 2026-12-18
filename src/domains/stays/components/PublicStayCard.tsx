@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { MapPin, BedDouble, Users, Building2, Heart } from 'lucide-react';
 import { formatMinorMoney } from '@/core/money/money';
 import { useWishlist } from '@/context/WishlistContext';
+import CarouselImages from '@/components/ui/CarouselImages';
 
 export interface PublicStayCardData {
   id: string;
@@ -20,6 +21,7 @@ export interface PublicStayCardData {
   bedrooms: number;
   maxGuests: number;
   coverImage: string | null;
+  galleryImages?: string[] | null;
   destination?: { name: string; slug: string; countryCode: string } | null;
   localized?: { title?: string | null; summary?: string | null } | null;
 }
@@ -38,6 +40,22 @@ const COUNTRY_NAMES: Record<string, string> = {
 export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [wishAnim, setWishAnim] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isSlideshowActive, setIsSlideshowActive] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !isSlideshowActive || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) setIsSlideshowActive(false);
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [isSlideshowActive]);
 
   const title = stay.localized?.title || stay.slug;
   const priceMinor =
@@ -65,6 +83,10 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
     .join(', ');
 
   const hasCover = Boolean(stay.coverImage && stay.coverImage !== '/talago-hero-red-sea-desert.png');
+  const allImages = [
+    ...(hasCover ? [stay.coverImage!] : []),
+    ...((stay.galleryImages || []).filter((u): u is string => Boolean(u) && u !== stay.coverImage)),
+  ];
   const wishlisted = isWishlisted(stay.id);
 
   const handleWishlist = (e: React.MouseEvent) => {
@@ -89,7 +111,13 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
   };
 
   return (
-    <article className="group relative overflow-hidden rounded-xl sm:rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-[#00E5FF]/40">
+    <article
+      ref={cardRef}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsSlideshowActive(true)}
+      className="group relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border border-white/10 bg-gradient-to-br from-[#0D213F] via-[#0B1528] to-[#070F1E] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-[#00E5FF]/40"
+    >
       <button
         type="button"
         onClick={handleWishlist}
@@ -111,14 +139,15 @@ export default function PublicStayCard({ stay }: { stay: PublicStayCardData }) {
 
       <Link
         href={`/stays/${stay.slug}`}
-        className="relative flex h-[410px] sm:h-[430px] flex-col justify-between overflow-hidden"
+        className="relative flex h-[445px] sm:h-[465px] flex-col justify-between overflow-hidden"
       >
         <div className="absolute inset-0 z-0 overflow-hidden">
-          {hasCover ? (
-            <img
-              src={stay.coverImage!}
-              alt={title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          {allImages.length > 0 ? (
+            <CarouselImages
+              images={allImages}
+              isHovered={isHovered}
+              isSlideshowActive={isSlideshowActive}
+              tourId={stay.id}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

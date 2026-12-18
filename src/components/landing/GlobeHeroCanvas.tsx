@@ -151,13 +151,27 @@ export default function GlobeHeroCanvas({
           radius,
         );
 
+        // Faint base arc
+        ctx.setLineDash([]);
         ctx.strokeStyle = arcColor;
-        ctx.globalAlpha = 0.32;
-        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.16;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pA.sx, pA.sy);
         ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
         ctx.stroke();
+
+        // Flowing animated dashed line along the 3D globe arc
+        ctx.setLineDash([5, 6]);
+        ctx.lineDashOffset = -(now * 0.03 * Math.max(0.25, rotationSpeed) + arc.phase * 30);
+        ctx.strokeStyle = arcColor;
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pA.sx, pA.sy);
+        ctx.quadraticCurveTo(pMid.sx, pMid.sy, pB.sx, pB.sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
         const progress = ((tGlobal * 0.45 + arc.phase) % 1 + 1) % 1;
         const inv = 1 - progress;

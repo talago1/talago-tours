@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   Clock,
@@ -91,9 +91,23 @@ export default function PublicTourCard({
   const { formatPrice } = useCurrency();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [isHovered, setIsHovered] = useState(false);
-  // isSlideshowActive: mobile-only touch-triggered auto-advance
+  // isSlideshowActive: mobile-only touch-triggered auto-advance; stops when card leaves viewport
   const [isSlideshowActive, setIsSlideshowActive] = useState(false);
   const [wishAnim, setWishAnim] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !isSlideshowActive || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) setIsSlideshowActive(false);
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [isSlideshowActive]);
 
   const wishlisted = isWishlisted(tour.id);
 
@@ -170,9 +184,11 @@ export default function PublicTourCard({
 
   return (
     <article
-      className="group relative overflow-hidden rounded-xl sm:rounded-[2rem] min-h-0 border border-white/10 bg-gradient-to-b from-white/[0.05] via-[#0B1528]/60 to-[#070F1E] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-[#00E5FF]/40 hover:shadow-[#00E5FF]/10"
+      ref={cardRef}
+      className="group relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] min-h-0 border border-white/10 bg-gradient-to-b from-white/[0.05] via-[#0B1528]/60 to-[#070F1E] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-[#00E5FF]/40 hover:shadow-[#00E5FF]/10"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsSlideshowActive(true)}
     >
       {/* ── Wishlist Heart Button (44×44px accessible touch target, top-right) ── */}
       <button
@@ -206,7 +222,7 @@ export default function PublicTourCard({
           ════════════════════════════════════════════════════════════════ */}
       <Link
         href={`/experiences/${tour.slug}`}
-        className="relative flex h-[410px] sm:h-[430px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
+        className="relative flex h-[445px] sm:h-[465px] flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00E5FF]"
       >
         {/* Full-Bleed Background Media */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#070F1E]">
@@ -214,7 +230,7 @@ export default function PublicTourCard({
             <CarouselImages
               images={allImages}
               isHovered={isHovered}
-              isSlideshowActive={false}
+              isSlideshowActive={isSlideshowActive}
               tourId={tour.id}
               priority={priority}
             />
@@ -225,11 +241,17 @@ export default function PublicTourCard({
         </div>
 
         {/* Top Badges — padded right (pr-14) so Wishlist Heart never overlaps badges */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2 p-3.5 sm:p-4 pr-14">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 p-4 pr-14">
           <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#070F1E]/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#00E5FF] backdrop-blur-md">
             <MapPin className="h-3 w-3 text-[#00E5FF]" />
             {tour.destination?.name || 'Red Sea'}
           </span>
+
+          {hasDiscount && (
+            <span className="rounded-full bg-gradient-to-r from-[#FF5B00] to-rose-600 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-lg shadow-rose-500/35">
+              -{discountPercent}% OFF
+            </span>
+          )}
 
           {tour.isBestSeller ? (
             <span className="flex items-center gap-1 rounded-full bg-gradient-to-r from-[#FFD700] to-[#EAB308] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#070F1E] shadow-lg">
@@ -244,10 +266,6 @@ export default function PublicTourCard({
           ) : tour.isNew ? (
             <span className="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 backdrop-blur-md">
               {dict.catalog.isNew}
-            </span>
-          ) : hasDiscount ? (
-            <span className="rounded-full border border-red-500/40 bg-red-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-400 backdrop-blur-md">
-              -{discountPercent}%
             </span>
           ) : null}
         </div>

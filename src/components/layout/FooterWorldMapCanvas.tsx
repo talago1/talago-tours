@@ -133,10 +133,46 @@ export default function FooterWorldMapCanvas({
       const ox = (w - mapW) / 2;
       const oy = (h - mapH) / 2;
 
-      // Flat map grid dots
+      // Faint lat/lon terrain graticule
+      ctx.strokeStyle = dotColor;
+      ctx.globalAlpha = 0.05;
+      ctx.lineWidth = 0.7;
+      for (let gLon = -150; gLon <= 150; gLon += 30) {
+        const gx = ox + ((gLon + 180) / 360) * mapW;
+        ctx.beginPath();
+        ctx.moveTo(gx, oy);
+        ctx.lineTo(gx, oy + mapH);
+        ctx.stroke();
+      }
+      for (let gLat = -30; gLat <= 60; gLat += 30) {
+        const gy = oy + ((85 - gLat) / 150) * mapH;
+        ctx.beginPath();
+        ctx.moveTo(ox, gy);
+        ctx.lineTo(ox + mapW, gy);
+        ctx.stroke();
+      }
+
+      // Faint continent & regional borders
+      ctx.strokeStyle = dotColor;
+      ctx.globalAlpha = 0.17;
+      ctx.lineWidth = 0.85;
+      for (const poly of CONTINENT_POLYGONS) {
+        if (poly.length < 2) continue;
+        ctx.beginPath();
+        poly.forEach(([lon, lat], idx) => {
+          const px = ox + ((lon + 180) / 360) * mapW;
+          const py = oy + ((85 - lat) / 150) * mapH;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Flat map grid dots (terrain texture)
       ctx.fillStyle = dotColor;
-      ctx.globalAlpha = 0.28;
-      const dotR = w < 640 ? 1.0 : 1.35;
+      ctx.globalAlpha = 0.26;
+      const dotR = w < 640 ? 1.0 : 1.3;
       for (const d of landDots) {
         ctx.beginPath();
         ctx.arc(ox + d.nx * mapW, oy + d.ny * mapH, dotR, 0, Math.PI * 2);
@@ -144,7 +180,7 @@ export default function FooterWorldMapCanvas({
       }
 
       // Hub dots
-      ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.72;
       for (const hub of MAP_HUBS) {
         const hx = ox + ((hub.lon + 180) / 360) * mapW;
         const hy = oy + ((85 - hub.lat) / 150) * mapH;
@@ -153,7 +189,7 @@ export default function FooterWorldMapCanvas({
         ctx.fill();
       }
 
-      // Airline-style animated arcs between hubs
+      // Animated flowing airline route lines + moving pulse
       const t = now * 0.00035 * Math.max(0.2, speed);
       for (const r of routes) {
         const x1 = ox + r.ax * mapW;
@@ -164,13 +200,27 @@ export default function FooterWorldMapCanvas({
         const mx = (x1 + x2) / 2;
         const my = Math.min(y1, y2) - Math.min(75, dist * 0.26);
 
+        // Soft base route arc
+        ctx.setLineDash([]);
         ctx.strokeStyle = arcColor;
-        ctx.globalAlpha = 0.28;
-        ctx.lineWidth = 1.25;
+        ctx.globalAlpha = 0.16;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.quadraticCurveTo(mx, my, x2, y2);
         ctx.stroke();
+
+        // Flowing animated dashed line moving along the route
+        ctx.setLineDash([6, 7]);
+        ctx.lineDashOffset = -(now * 0.032 * Math.max(0.25, speed) + r.phase * 40);
+        ctx.strokeStyle = arcColor;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(mx, my, x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
         const p = ((t + r.phase) % 1 + 1) % 1;
         const inv = 1 - p;

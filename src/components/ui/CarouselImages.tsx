@@ -77,8 +77,8 @@ export default function CarouselImages({
       return;
     }
 
-    // 2.5 s interval for slideshow (mobile), 1.5 s for hover (desktop)
-    const intervalMs = isSlideshowActive ? 2500 : 1500;
+    // Snappy 1.7s interval for mobile touch-slideshow, 1.4s for desktop hover
+    const intervalMs = isSlideshowActive ? 1700 : 1400;
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
     }, intervalMs);
@@ -137,8 +137,8 @@ export default function CarouselImages({
             priority={priority && i === 0}
             unoptimized={isSupabaseStorageImage(url)}
             loading={priority && i === 0 ? undefined : 'lazy'}
-            className={`object-cover transition-opacity duration-500 ${
-              i === index ? 'opacity-100 z-10' : 'opacity-0 z-0'
+            className={`object-cover transition-all duration-700 ease-out ${
+              i === index ? 'opacity-100 scale-[1.04] z-10' : 'opacity-0 scale-100 z-0'
             }`}
             style={{ position: 'absolute', inset: 0, zIndex: i === index ? 1 : 0 }}
           />
