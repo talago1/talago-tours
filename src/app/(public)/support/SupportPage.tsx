@@ -165,27 +165,18 @@ export default function SupportPage({ contactSettings }: SupportPageProps) {
           {/* Contact Channels (Admin Controlled) */}
           {showChannels && (
             <div className="space-y-6">
-              {/* WhatsApp */}
-              {showWhatsApp && (
-                <div className="rounded-3xl border border-white/10 bg-[#0B1528] p-8 shadow-2xl shadow-black/20">
-                  <div className="mb-4 flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-400/10">
-                      <MessageSquare className="h-5 w-5 text-emerald-400" />
-                    </div>
-                    <h2 className="text-xl font-black text-white">{s.whatsappTitle}</h2>
+              {/* Internal Live Support Chat (Zero WhatsApp) */}
+              <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl shadow-black/10 dark:border-white/10 dark:bg-[#0B1528] dark:shadow-black/20">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/15 dark:bg-[#00E5FF]/10">
+                    <MessageSquare className="h-5 w-5 text-sky-600 dark:text-[#00E5FF]" />
                   </div>
-                  <p className="mb-5 text-sm leading-6 text-slate-400">{s.whatsappDescription}</p>
-                  <a
-                    href={`https://wa.me/${whatsappNum.replace(/[^0-9]/g, '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-black text-white transition-all hover:scale-[1.02]"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    {s.whatsappButton}
-                  </a>
+                  <h2 className="text-xl font-black text-slate-900 dark:text-white">Internal Live Support Chat</h2>
                 </div>
-              )}
+                <p className="mb-5 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                  Use the chat button in the bottom corner for instant AI answers grounded in our published tours, stays, and policies — or request handoff to a live TALAGO agent anytime.
+                </p>
+              </div>
 
               {/* Email */}
               {showEmail && (

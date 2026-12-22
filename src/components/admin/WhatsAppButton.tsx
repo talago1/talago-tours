@@ -1,37 +1,26 @@
 'use client';
 
+import Link from 'next/link';
 import type { ActiveQueueTicket } from '@/types/booking';
-import { buildWhatsAppMessage, buildWhatsAppUrl } from '@/utils/whatsappLinkBuilder';
-import { MessageCircle } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 
 interface WhatsAppButtonProps {
   ticket: ActiveQueueTicket;
 }
 
+/**
+ * Legacy export kept for import compatibility; now routes to the internal
+ * TALAGO Support Inbox instead of opening external WhatsApp links.
+ */
 export default function WhatsAppButton({ ticket }: WhatsAppButtonProps) {
-  const disabled = !ticket.customerPhone || ticket.customerPhone.trim().length === 0;
-
-  const handleClick = () => {
-    if (disabled) return;
-    const message = buildWhatsAppMessage(ticket);
-    const url = buildWhatsAppUrl(ticket.customerPhone, message);
-    window.open(url, '_blank');
-  };
-
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={disabled}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200 ${
-        disabled
-          ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-          : 'bg-[#25D366] text-white hover:bg-[#25D366]/90'
-      }`}
-      title={disabled ? 'No phone number available' : 'Send WhatsApp message'}
+    <Link
+      href={`/admin/inbox?q=${encodeURIComponent(ticket.customerEmail || ticket.customerName || '')}`}
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white hover:bg-sky-500 transition-colors duration-200 dark:bg-[#00E5FF] dark:text-[#070F1E]"
+      title="Open internal support chat"
     >
-      <MessageCircle className="w-3.5 h-3.5" />
-      WhatsApp
-    </button>
+      <MessageSquare className="w-3.5 h-3.5" />
+      Support Chat
+    </Link>
   );
 }

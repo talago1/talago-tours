@@ -36,6 +36,8 @@ import AiKeyPoolManager from '@/components/admin/AiKeyPoolManager';
 import MarketplaceModulesDashboard from '@/components/admin/MarketplaceModulesDashboard';
 import CompanyLegalProfileDashboard from '@/components/admin/CompanyLegalProfileDashboard';
 import LanguageManagerDashboard from '@/components/admin/LanguageManagerDashboard';
+import DynamicLanguagesManager from '@/components/admin/DynamicLanguagesManager';
+import ResumableTranslationQueue from '@/components/admin/ResumableTranslationQueue';
 import TourServicesDashboard from '@/components/admin/TourServicesDashboard';
 import HomepageCollectionsDashboard from '@/components/admin/HomepageCollectionsDashboard';
 
@@ -52,21 +54,53 @@ const HERO_LANGUAGES = [
   { code: 'uk', label: 'Українська', flag: '🇺🇦' },
 ] as const;
 
-const SECTIONS: { key: ActiveSection; label: string; icon: typeof Settings }[] = [
-  { key: 'company', label: 'Company & Legal Profile', icon: Building2 },
-  { key: 'contact', label: 'Contact Info', icon: Phone },
-  { key: 'financial', label: 'Currency & Pricing', icon: DollarSign },
-  { key: 'paymentMethods', label: 'Payment Methods', icon: CreditCard },
-  { key: 'system', label: 'System Toggles', icon: ToggleLeft },
-  { key: 'banners', label: 'Hero & Banners', icon: ImageIcon },
-  { key: 'homepage', label: 'Homepage Discovery', icon: LayoutGrid },
-  { key: 'seo', label: 'SEO & Open Graph', icon: Search },
-  { key: 'languages', label: 'Language Management', icon: Languages },
-  { key: 'services', label: 'Tour Services Catalog', icon: ShieldCheck },
-  { key: 'notifications', label: 'Notifications', icon: MessageSquare },
-  { key: 'ai', label: 'AI Key Pool & Models', icon: Bot },
-  { key: 'modules', label: 'Advanced Modules', icon: Package },
+const SECTION_GROUPS: { group: string; items: { key: ActiveSection; label: string; icon: typeof Settings }[] }[] = [
+  {
+    group: '1. General & Brand',
+    items: [
+      { key: 'company', label: 'Company & Legal Profile', icon: Building2 },
+      { key: 'contact', label: 'Contact Info', icon: Phone },
+    ],
+  },
+  {
+    group: '2. Storefront & CMS',
+    items: [
+      { key: 'banners', label: 'Hero & Banners', icon: ImageIcon },
+      { key: 'homepage', label: 'Homepage Discovery', icon: LayoutGrid },
+      { key: 'seo', label: 'SEO & Open Graph', icon: Search },
+    ],
+  },
+  {
+    group: '3. Languages & AI',
+    items: [
+      { key: 'languages', label: 'Languages & Translation Queue', icon: Languages },
+      { key: 'ai', label: 'AI Key Pool & Models', icon: Bot },
+    ],
+  },
+  {
+    group: '4. Commerce & Payments',
+    items: [
+      { key: 'financial', label: 'Currency & Pricing', icon: DollarSign },
+      { key: 'paymentMethods', label: 'Payment Methods', icon: CreditCard },
+    ],
+  },
+  {
+    group: '5. Auth & Channels',
+    items: [
+      { key: 'notifications', label: 'Notifications', icon: MessageSquare },
+      { key: 'system', label: 'System Toggles', icon: ToggleLeft },
+    ],
+  },
+  {
+    group: '6. Modules & Catalog',
+    items: [
+      { key: 'modules', label: 'Advanced Modules', icon: Package },
+      { key: 'services', label: 'Tour Services Catalog', icon: ShieldCheck },
+    ],
+  },
 ];
+
+const SECTIONS = SECTION_GROUPS.flatMap((g) => g.items);
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SystemSettings>(DEFAULT_SYSTEM_SETTINGS);
@@ -473,25 +507,32 @@ export default function AdminSettingsPage() {
         )}
 
         <div className="flex flex-col gap-6 lg:flex-row">
-          {/* Section navigation */}
-          <nav className="flex shrink-0 flex-col gap-2 lg:w-56">
-            {SECTIONS.map((section) => {
-              const Icon = section.icon;
-              return (
-                <button
-                  key={section.key}
-                  onClick={() => setActiveSection(section.key)}
-                  className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-bold transition-all ${
-                    activeSection === section.key
-                      ? 'bg-[#00E5FF]/10 text-[#00E5FF]'
-                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {section.label}
-                </button>
-              );
-            })}
+          {/* Section navigation (6 Consolidated Groups) */}
+          <nav className="flex shrink-0 flex-col gap-5 lg:w-64">
+            {SECTION_GROUPS.map((grp) => (
+              <div key={grp.group} className="space-y-1.5">
+                <p className="px-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                  {grp.group}
+                </p>
+                {grp.items.map((section) => {
+                  const Icon = section.icon;
+                  return (
+                    <button
+                      key={section.key}
+                      onClick={() => setActiveSection(section.key)}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-xs font-bold transition-all ${
+                        activeSection === section.key
+                          ? 'bg-[#00E5FF]/10 text-[#00E5FF]'
+                          : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{section.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           {/* Settings panels */}
@@ -2425,7 +2466,11 @@ export default function AdminSettingsPage() {
             )}
 
             {activeSection === 'languages' && (
-              <LanguageManagerDashboard />
+              <div className="space-y-6">
+                <DynamicLanguagesManager />
+                <ResumableTranslationQueue />
+                <LanguageManagerDashboard />
+              </div>
             )}
 
             {activeSection === 'services' && (
