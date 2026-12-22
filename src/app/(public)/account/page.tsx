@@ -976,16 +976,15 @@ export default function AccountPage() {
                               <Ticket className="h-3.5 w-3.5" />
                               <span>Voucher</span>
                             </a>
-                            <a
-                              href={getWhatsAppUrl(`Hello Talago Concierge! I have a question regarding my booking reference: ${booking.bookingReference}.`)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 text-xs font-bold text-emerald-300 transition"
-                              title="Chat with Talago Concierge on WhatsApp"
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('messages')}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-3.5 py-2 text-xs font-bold text-sky-300 transition"
+                              title="Open internal support chat for this booking"
                             >
-                              <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
-                              <span>WhatsApp</span>
-                            </a>
+                              <MessageSquare className="h-3.5 w-3.5 text-[#00E5FF]" />
+                              <span>Support Chat</span>
+                            </button>
                             <a
                               href={`/booking/${booking.accessToken}`}
                               className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#070F1E] shadow-sm hover:scale-105 transition"
@@ -1047,14 +1046,13 @@ export default function AccountPage() {
                   >
                     {dict.account.messages.activeChat}
                   </button>
-                  <a
-                    href={getWhatsAppUrl('I need support with my Talago booking')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-400 transition"
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('messages')}
+                    className="rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-4 py-2 text-xs font-bold text-[#00E5FF] transition"
                   >
-                    {dict.account.messages.whatsappDirect}
-                  </a>
+                    Live Support Chat
+                  </button>
                 </div>
               </div>
 
@@ -1263,16 +1261,15 @@ export default function AccountPage() {
                             <span>Voucher</span>
                           </a>
 
-                          <a
-                            href={getWhatsAppUrl(`Hello Talago Concierge! I have a question regarding my booking reference: ${booking.bookingReference} (${title}).`)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2.5 text-xs font-bold text-emerald-300 transition"
-                            title="Chat with Talago Concierge on WhatsApp"
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('messages')}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 px-3.5 py-2.5 text-xs font-bold text-[#00E5FF] transition"
+                            title="Open internal support chat for this booking"
                           >
-                            <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
-                            <span>WhatsApp</span>
-                          </a>
+                            <MessageSquare className="h-3.5 w-3.5 text-[#00E5FF]" />
+                            <span>Support Chat</span>
+                          </button>
 
                           <a
                             href={`/booking/${booking.accessToken}`}

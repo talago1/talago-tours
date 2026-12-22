@@ -1068,11 +1068,11 @@ export default function ContinuousBookingModal({
                       />
                       <div>
                         <p className="text-xs font-bold text-white flex items-center gap-2">
-                          <span>Send PDF Boarding Pass & Live Updates via WhatsApp</span>
-                          <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Free</span>
+                          <span>Send Digital Boarding Pass & Live Updates via Email & Chat</span>
+                          <span className="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-[#00E5FF] text-[10px] font-bold">Instant</span>
                         </p>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          We will dispatch your driver pickup time and 24/7 concierge contact straight to your WhatsApp.
+                          We will deliver your pickup time and live updates directly in your TALAGO booking chat and email.
                         </p>
                       </div>
                     </label>

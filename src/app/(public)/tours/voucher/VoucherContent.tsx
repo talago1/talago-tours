@@ -112,13 +112,11 @@ export default function VoucherContent({
         {/* Voucher Action Strip */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
           <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition active:scale-[0.98]"
+            href="/account?tab=messages"
+            className="flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-4 py-3 text-xs font-bold text-white shadow-md shadow-sky-600/20 transition active:scale-[0.98]"
           >
             <MessageSquare className="h-4 w-4" />
-            <span>WhatsApp Concierge</span>
+            <span>Booking Support Chat</span>
           </a>
 
           <button
