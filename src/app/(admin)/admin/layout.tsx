@@ -121,8 +121,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all duration-200 ${
                   active
-                    ? 'bg-[#00E5FF]/10 text-[#00E5FF] shadow-sm shadow-[#00E5FF]/5'
-                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                    ? 'bg-sky-500/15 text-sky-700 dark:bg-[#00E5FF]/10 dark:text-[#00E5FF] shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-slate-200'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -138,10 +138,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-white/10 px-6 py-4">
+        <div className="border-t border-slate-200 dark:border-white/10 px-6 py-4">
           <Link
             href="/"
-            className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-500 transition-all hover:bg-white/[0.04] hover:text-slate-300"
+            className="flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-500 dark:hover:bg-white/[0.04] dark:hover:text-slate-300"
           >
             <LogOut className="h-4 w-4" />
             View Site
@@ -152,18 +152,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main content */}
       <div className="min-w-0 lg:pl-64">
         {/* Desktop Top Header Bar */}
-        <header className="sticky top-0 z-40 hidden lg:flex items-center justify-between border-b border-white/10 bg-[#070F1E]/80 px-8 py-3.5 backdrop-blur-xl">
+        <header className="sticky top-0 z-40 hidden lg:flex items-center justify-between border-b border-slate-200 bg-white/85 px-8 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-[#070F1E]/80">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-black uppercase tracking-[0.2em] text-[#00E5FF]">Admin Portal</span>
-            <span className="text-slate-600">/</span>
-            <span className="text-xs font-bold text-slate-300 capitalize">{pathname.replace(/^\/admin\/?/, '') || 'Overview'}</span>
+            <span className="text-xs font-black uppercase tracking-[0.2em] text-sky-600 dark:text-[#00E5FF]">Admin Portal</span>
+            <span className="text-slate-400 dark:text-slate-600">/</span>
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 capitalize">{pathname.replace(/^\/admin\/?/, '') || 'Overview'}</span>
           </div>
           <div className="flex items-center gap-4">
             <AdminNotificationCenter />
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors"
             >
               <span>Live Site</span>
               <LogOut className="h-3.5 w-3.5" />
@@ -172,21 +172,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Mobile header */}
-        <header className="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-[#070F1E]/80 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/85 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#070F1E]/80 lg:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="rounded-full p-2 text-slate-400 hover:text-white"
+            className="rounded-full p-2 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
           >
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#00E5FF] text-xs font-black text-[#070F1E]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-600 text-xs font-black text-white dark:bg-[#00E5FF] dark:text-[#070F1E]">
               T
             </div>
-            <span className="truncate text-2xl font-black uppercase tracking-[0.34em] text-white">TALAGO</span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
+            <span className="truncate text-xl font-black uppercase tracking-[0.28em] text-slate-900 dark:text-white">TALAGO</span>
           </div>
-          <AdminNotificationCenter />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <AdminNotificationCenter />
+          </div>
         </header>
 
         {/* Page content */}

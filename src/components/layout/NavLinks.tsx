@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function NavLinks() {
-  const { dict } = useLanguage();
+  const { dict, language } = useLanguage();
+  const isAr = language === 'ar';
   const pathname = usePathname();
   const [staysEnabled, setStaysEnabled] = useState(true);
 
@@ -20,9 +21,9 @@ export default function NavLinks() {
   }, []);
 
   const links = [
-    { key: 'experiences', href: '/experiences', label: 'Experiences' },
-    ...(staysEnabled ? [{ key: 'stays', href: '/stays', label: 'Stays' }] : []),
-    { key: 'destinations', href: '/destinations', label: dict?.navbar?.destinations || 'Destinations' },
+    { key: 'experiences', href: '/experiences', label: dict?.navbar?.tours || (isAr ? 'التجارب' : 'Experiences') },
+    ...(staysEnabled ? [{ key: 'stays', href: '/stays', label: isAr ? 'الإقامات' : 'Stays' }] : []),
+    { key: 'destinations', href: '/destinations', label: dict?.navbar?.destinations || (isAr ? 'الوجهات' : 'Destinations') },
   ];
 
   return (

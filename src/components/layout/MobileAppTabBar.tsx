@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sparkles, Compass, Building2, Heart, UserCheck, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function MobileAppTabBar() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuth();
+  const { language, dict } = useLanguage();
+  const isAr = language === 'ar';
   const [staysEnabled, setStaysEnabled] = useState(true);
 
   useEffect(() => {
@@ -21,10 +24,10 @@ export default function MobileAppTabBar() {
   }, []);
 
   const tabs = [
-    { href: '/', label: 'Discover', icon: Sparkles, match: (p: string) => p === '/' },
+    { href: '/', label: isAr ? 'اكتشف' : 'Discover', icon: Sparkles, match: (p: string) => p === '/' },
     {
       href: '/experiences',
-      label: 'Experiences',
+      label: dict?.navbar?.tours || (isAr ? 'التجارب' : 'Experiences'),
       icon: Compass,
       match: (p: string) => p.startsWith('/experiences') || p.startsWith('/tours'),
     },
@@ -32,7 +35,7 @@ export default function MobileAppTabBar() {
       ? [
           {
             href: '/stays',
-            label: 'Stays',
+            label: isAr ? 'الإقامات' : 'Stays',
             icon: Building2,
             match: (p: string) => p.startsWith('/stays'),
           },
@@ -40,13 +43,13 @@ export default function MobileAppTabBar() {
       : []),
     {
       href: '/wishlist',
-      label: 'Saved',
+      label: isAr ? 'المحفوظات' : 'Saved',
       icon: Heart,
       match: (p: string) => p.startsWith('/wishlist'),
     },
     {
       href: isAuthenticated ? '/account' : '/auth',
-      label: 'Account',
+      label: dict?.navbar?.account || (isAr ? 'حسابي' : 'Account'),
       icon: isAuthenticated ? UserCheck : User,
       match: (p: string) => p.startsWith('/account') || p.startsWith('/auth'),
     },

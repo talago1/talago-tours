@@ -7,9 +7,9 @@
   --talago-bg: #F8FAFC;
   --talago-surface: #FFFFFF;
   --talago-surface-elevated: #F1F5F9;
-  --talago-border: #E2E8F0;
+  --talago-border: #CBD5E1;
   --talago-aqua: #0284C7;
-  --talago-gold: #D97706;
+  --talago-gold: #B45309;
   --talago-coral: #EA580C;
   --talago-text: #0F172A;
   --talago-muted: #475569;
@@ -38,32 +38,138 @@ body {
   transition: background-color 180ms ease, color 180ms ease;
 }
 
-/* ── Automatic Light-Mode Harmony for Legacy Dark Utility Classes ── */
-html:not(.dark) main .bg-\[\#070F1E\] {
+/* ════════════════════════════════════════════════════════════════════
+   Light-Mode Harmony Layer for Legacy Hardcoded Dark Utility Classes
+   Ensures high readability across pages while keeping full-bleed photo
+   cards and Hero image sections crisp with white text over dark scrims.
+   ════════════════════════════════════════════════════════════════════ */
+html:not(.dark) main,
+html:not(.dark) main > div {
+  color: #0F172A;
+}
+
+/* Dark page/card backgrounds -> Crisp Light surfaces */
+html:not(.dark) main .bg-\[\#070F1E\],
+html:not(.dark) main .bg-\[\#070F1E\]\/80,
+html:not(.dark) main .bg-\[\#070F1E\]\/85,
+html:not(.dark) main .bg-\[\#070F1E\]\/90,
+html:not(.dark) main .bg-\[\#070F1E\]\/95 {
   background-color: #F8FAFC;
 }
+
 html:not(.dark) main .bg-\[\#0B1528\],
+html:not(.dark) main .bg-\[\#0B1528\]\/80,
 html:not(.dark) main .bg-\[\#0B1528\]\/90,
-html:not(.dark) main .bg-\[\#0B1528\]\/95 {
+html:not(.dark) main .bg-\[\#0B1528\]\/95,
+html:not(.dark) main .bg-\[\#111F38\],
+html:not(.dark) main .bg-\[\#0F1E38\] {
   background-color: #FFFFFF;
 }
-html:not(.dark) main .text-white:not([class*="bg-gradient"]):not([class*="bg-[#FF"]):not([class*="bg-[#00"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-blue"]):not([class*="bg-sky"]) {
+
+html:not(.dark) main .bg-white\/\[0\.02\],
+html:not(.dark) main .bg-white\/\[0\.03\],
+html:not(.dark) main .bg-white\/\[0\.04\],
+html:not(.dark) main .bg-white\/\[0\.05\],
+html:not(.dark) main .bg-white\/\[0\.06\],
+html:not(.dark) main .bg-white\/5,
+html:not(.dark) main .bg-white\/10 {
+  background-color: #F1F5F9;
+}
+
+/* Dark gradient panels -> Soft Light gradients */
+html:not(.dark) main .from-\[\#0B1528\],
+html:not(.dark) main .from-\[\#070F1E\] {
+  --tw-gradient-from: #FFFFFF var(--tw-gradient-from-position);
+}
+html:not(.dark) main .via-\[\#0B1528\],
+html:not(.dark) main .via-\[\#0F1E38\] {
+  --tw-gradient-via: #F8FAFC var(--tw-gradient-via-position);
+}
+html:not(.dark) main .to-\[\#070F1E\],
+html:not(.dark) main .to-\[\#0B1528\] {
+  --tw-gradient-to: #F1F5F9 var(--tw-gradient-to-position);
+}
+
+/* Borders */
+html:not(.dark) main .border-white\/5,
+html:not(.dark) main .border-white\/10,
+html:not(.dark) main .border-white\/15,
+html:not(.dark) main .border-white\/20,
+html:not(.dark) main .border-white\/\[0\.06\] {
+  border-color: #E2E8F0;
+}
+
+/* Typography contrast on light surfaces */
+html:not(.dark) main .text-white:not([class*="bg-gradient"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-blue-"]):not([class*="bg-indigo-"]):not([class*="bg-amber-6"]):not([class*="bg-[#FF"]):not([class*="bg-[#22"]) {
   color: #0F172A;
+}
+html:not(.dark) main .text-slate-100,
+html:not(.dark) main .text-slate-200 {
+  color: #1E293B;
 }
 html:not(.dark) main .text-slate-300,
 html:not(.dark) main .text-slate-400 {
   color: #475569;
 }
-html:not(.dark) main .border-white\/10,
-html:not(.dark) main .border-white\/15,
-html:not(.dark) main .border-white\/5 {
-  border-color: #E2E8F0;
+html:not(.dark) main .text-slate-500 {
+  color: #64748B;
 }
+
+/* Accent colors tuned for high WCAG contrast on white */
+html:not(.dark) main .text-\[\#00E5FF\] {
+  color: #0284C7;
+}
+html:not(.dark) main .text-\[\#FFD700\] {
+  color: #B45309;
+}
+
+/* Form controls */
+html:not(.dark) main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:not(.dark) main select,
+html:not(.dark) main textarea {
+  color: #0F172A;
+  border-color: #CBD5E1;
+}
+html:not(.dark) main input::placeholder,
+html:not(.dark) main textarea::placeholder {
+  color: #64748B;
+}
+
+/* Restore crisp dark overlays & white text INSIDE full-bleed photo cards & Hero sections */
 html:not(.dark) main article .text-white,
-html:not(.dark) main section[class*="bg-[#070F1E]"] > .relative h1,
-html:not(.dark) main article .text-slate-300,
-html:not(.dark) main article .text-slate-200 {
+html:not(.dark) main article .text-slate-100,
+html:not(.dark) main article .text-slate-200,
+html:not(.dark) main article .text-slate-300 {
   color: #FFFFFF;
+}
+html:not(.dark) main article .text-\[\#00E5FF\] {
+  color: #00E5FF;
+}
+html:not(.dark) main article .text-\[\#FFD700\] {
+  color: #FFD700;
+}
+html:not(.dark) main article .bg-\[\#070F1E\]\/80,
+html:not(.dark) main article .bg-\[\#070F1E\]\/85,
+html:not(.dark) main article .bg-\[\#070F1E\]\/75 {
+  background-color: rgba(7, 15, 30, 0.82);
+}
+
+/* Keep Hero image section text readable in Light Mode */
+html:not(.dark) main section:first-of-type.bg-\[\#070F1E\],
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] {
+  background-color: #070F1E;
+}
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] h1,
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] p,
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-white,
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-slate-300 {
+  color: #F8FAFC;
+}
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-\[\#00E5FF\] {
+  color: #00E5FF;
+}
+html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-\[\#FFD700\] {
+  color: #FFD700;
 }
 
 :focus-visible {

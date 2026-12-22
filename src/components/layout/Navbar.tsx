@@ -121,14 +121,14 @@ export default function Navbar() {
                   href="/stays"
                   className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-amber-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#FFD700]"
                 >
-                  Stays
+                  {language === 'ar' ? 'الإقامات' : 'Stays'}
                 </Link>
               )}
               <Link
                 href="/destinations"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
-                {dict.navbar.destinations || 'Destinations'}
+                {dict.navbar.destinations || (language === 'ar' ? 'الوجهات' : 'Destinations')}
               </Link>
               <Link
                 href="/blog"
