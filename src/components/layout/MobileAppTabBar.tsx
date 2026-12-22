@@ -27,7 +27,7 @@ export default function MobileAppTabBar() {
     { href: '/', label: isAr ? 'اكتشف' : 'Discover', icon: Sparkles, match: (p: string) => p === '/' },
     {
       href: '/experiences',
-      label: dict?.navbar?.tours || (isAr ? 'التجارب' : 'Experiences'),
+      label: isAr ? 'التجارب' : 'Experiences',
       icon: Compass,
       match: (p: string) => p.startsWith('/experiences') || p.startsWith('/tours'),
     },

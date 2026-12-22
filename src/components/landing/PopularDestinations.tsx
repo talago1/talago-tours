@@ -59,19 +59,19 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
   };
 
   return (
-    <section className="bg-[#070F1E] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+    <section className="bg-slate-50 px-4 py-8 dark:bg-[#070F1E] sm:px-6 sm:py-12 lg:px-8 lg:py-14">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.25em] text-[#EAB308]">
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.25em] text-amber-600 dark:text-[#EAB308]">
               {dict.navbar.destinations}
             </p>
-            <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
               {(dict.catalog as any).popularDestinations || 'Popular Destinations'}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400 sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               {(dict.catalog as any).popularDestinationsSubtitle ||
-                'Explore Egypt’s most iconic regions across the Red Sea, Nile Valley, and desert oases.'}
+                'Explore iconic destinations and top-rated experiences worldwide.'}
             </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -79,7 +79,7 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
               type="button"
               aria-label="Scroll destinations left"
               onClick={() => scrollByAmount(-1)}
-              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 transition-colors"
+              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:border-sky-500 hover:bg-sky-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-[#00E5FF]/40 dark:hover:bg-[#00E5FF]/10 transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -87,7 +87,7 @@ export default function PopularDestinations({ destinations, staysEnabled = true 
               type="button"
               aria-label="Scroll destinations right"
               onClick={() => scrollByAmount(1)}
-              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 transition-colors"
+              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 hover:border-sky-500 hover:bg-sky-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-[#00E5FF]/40 dark:hover:bg-[#00E5FF]/10 transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

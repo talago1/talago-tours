@@ -114,7 +114,7 @@ export default function Navbar() {
                 href="/experiences"
                 className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
-                {dict?.navbar?.tours || 'Experiences'}
+                {language === 'ar' ? 'التجارب' : 'Experiences'}
               </Link>
               {staysEnabled && (
                 <Link
@@ -132,48 +132,48 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/blog"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
                 {dict.navbar.blog}
               </Link>
               <Link
                 href="/about"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
                 {dict.navbar.aboutUs}
               </Link>
               <Link
                 href="/faq"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
                 {dict.navbar.faq}
               </Link>
               <Link
                 href="/support"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
                 {dict.footer?.contactUs || 'Concierge & Support'}
               </Link>
             </nav>
 
-            <div className="h-px bg-white/10" />
+            <div className="h-px bg-slate-200 dark:bg-white/10" />
 
             {/* Language Selector */}
             <div className="space-y-2">
               <button
                 type="button"
                 onClick={() => setMobileLangOpen(!mobileLangOpen)}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold text-slate-300"
+                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
                 <span className="flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-[#00E5FF]" />
+                  <Globe className="h-4 w-4 text-sky-600 dark:text-[#00E5FF]" />
                   Language: {languageLabels[language]}
                 </span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${mobileLangOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {mobileLangOpen && (
-                <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/5 bg-[#0B1528] p-2">
+                <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-white/5 dark:bg-[#0B1528]">
                   {LANGUAGES.map((lang) => (
                     <button
                       key={lang.code}
@@ -184,8 +184,8 @@ export default function Navbar() {
                       }}
                       className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
                         language === lang.code
-                          ? 'bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/20'
-                          : 'text-slate-400 border border-transparent hover:bg-white/5 hover:text-white'
+                          ? 'bg-sky-500/15 text-sky-700 border border-sky-500/30 dark:bg-[#00E5FF]/10 dark:text-[#00E5FF] dark:border-[#00E5FF]/20'
+                          : 'text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white'
                       }`}
                     >
                       <span>{lang.label}</span>
@@ -201,11 +201,11 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileCurrencyOpen(!mobileCurrencyOpen)}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold text-slate-300"
+                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
                 <span className="flex items-center gap-2">
-                  <span className="text-[#00E5FF] font-mono font-black">{symbols[currency]}</span>
-                  Currency: <span className="text-white font-bold">{currency}</span>
+                  <span className="text-sky-600 dark:text-[#00E5FF] font-mono font-black">{symbols[currency]}</span>
+                  Currency: <span className="text-slate-900 dark:text-white font-bold">{currency}</span>
                 </span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${mobileCurrencyOpen ? 'rotate-180' : ''}`} />
               </button>

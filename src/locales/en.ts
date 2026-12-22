@@ -2,7 +2,7 @@ export const en = {
   navbar: {
     home: 'Home',
     destinations: 'Destinations',
-    tours: 'Tours',
+    tours: 'Experiences',
     blog: 'Blog',
     aboutUs: 'About Us',
     faq: 'FAQ',

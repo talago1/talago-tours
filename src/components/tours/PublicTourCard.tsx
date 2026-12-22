@@ -185,7 +185,7 @@ export default function PublicTourCard({
   return (
     <article
       ref={cardRef}
-      className="group relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] min-h-0 border border-white/10 bg-gradient-to-b from-white/[0.05] via-[#0B1528]/60 to-[#070F1E] shadow-xl shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-[#00E5FF]/40 hover:shadow-[#00E5FF]/10"
+      className="talago-photo-card group relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] min-h-0 border border-slate-200/80 dark:border-white/10 bg-gradient-to-b from-white/[0.05] via-[#0B1528]/60 to-[#070F1E] shadow-lg shadow-slate-900/15 dark:shadow-xl dark:shadow-black/40 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-1.5 hover:border-sky-500/60 dark:hover:border-[#00E5FF]/40 hover:shadow-xl"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={() => setIsSlideshowActive(true)}

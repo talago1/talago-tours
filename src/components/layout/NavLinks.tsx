@@ -21,7 +21,7 @@ export default function NavLinks() {
   }, []);
 
   const links = [
-    { key: 'experiences', href: '/experiences', label: dict?.navbar?.tours || (isAr ? 'التجارب' : 'Experiences') },
+    { key: 'experiences', href: '/experiences', label: isAr ? 'التجارب' : 'Experiences' },
     ...(staysEnabled ? [{ key: 'stays', href: '/stays', label: isAr ? 'الإقامات' : 'Stays' }] : []),
     { key: 'destinations', href: '/destinations', label: dict?.navbar?.destinations || (isAr ? 'الوجهات' : 'Destinations') },
   ];

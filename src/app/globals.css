@@ -135,22 +135,22 @@ html:not(.dark) main textarea::placeholder {
   color: #64748B;
 }
 
-/* Restore crisp dark overlays & white text INSIDE full-bleed photo cards & Hero sections */
-html:not(.dark) main article .text-white,
-html:not(.dark) main article .text-slate-100,
-html:not(.dark) main article .text-slate-200,
-html:not(.dark) main article .text-slate-300 {
+/* Restore crisp dark overlays & white text ONLY INSIDE full-bleed photo cards & Hero sections */
+html:not(.dark) main .talago-photo-card .text-white,
+html:not(.dark) main .talago-photo-card .text-slate-100,
+html:not(.dark) main .talago-photo-card .text-slate-200,
+html:not(.dark) main .talago-photo-card .text-slate-300 {
   color: #FFFFFF;
 }
-html:not(.dark) main article .text-\[\#00E5FF\] {
+html:not(.dark) main .talago-photo-card .text-\[\#00E5FF\] {
   color: #00E5FF;
 }
-html:not(.dark) main article .text-\[\#FFD700\] {
+html:not(.dark) main .talago-photo-card .text-\[\#FFD700\] {
   color: #FFD700;
 }
-html:not(.dark) main article .bg-\[\#070F1E\]\/80,
-html:not(.dark) main article .bg-\[\#070F1E\]\/85,
-html:not(.dark) main article .bg-\[\#070F1E\]\/75 {
+html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/80,
+html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/85,
+html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/75 {
   background-color: rgba(7, 15, 30, 0.82);
 }
 
