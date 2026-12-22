@@ -9,14 +9,12 @@ export interface AuthMethodsConfig {
   emailPassword: boolean;
   google: boolean;
   telegram: boolean;
-  whatsappOtp: boolean;
 }
 
 const DEFAULT_AUTH_METHODS: AuthMethodsConfig = {
   emailPassword: true,
   google: true,
   telegram: true,
-  whatsappOtp: false,
 };
 
 export async function GET() {
@@ -41,7 +39,6 @@ export async function PUT(request: NextRequest) {
       emailPassword: body.emailPassword !== false,
       google: body.google !== false,
       telegram: body.telegram !== false,
-      whatsappOtp: Boolean(body.whatsappOtp),
     };
     await prisma.systemSetting.upsert({
       where: { key: 'authMethods' },

@@ -45,7 +45,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       message: 'Asset deleted successfully',
-      tourId: asset.tourId,
+      tourId: asset.tourId || '',
       remainingCount,
     });
   } catch (error) {

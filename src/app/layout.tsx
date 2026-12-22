@@ -4,7 +4,9 @@ import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { WishlistProvider } from '@/context/WishlistContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { resolveServerLanguage } from '@/lib/i18n.server';
+import { getLanguageDirection } from '@/lib/i18n';
 import { prisma } from '@/lib/prisma';
 import { parseSettingValue } from '@/lib/systemSettings';
 
@@ -214,11 +216,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const language = resolveServerLanguage();
+  const dir = getLanguageDirection(language);
 
   return (
-    <html lang={language}>
+    <html lang={language} dir={dir} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=localStorage.getItem('talago-theme')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){document.documentElement.classList.add('dark')}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -261,11 +269,13 @@ export default function RootLayout({
           </Script>
         )}
 
-        <CurrencyProvider>
-          <WishlistProvider>
-            <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
-          </WishlistProvider>
-        </CurrencyProvider>
+        <ThemeProvider>
+          <CurrencyProvider>
+            <WishlistProvider>
+              <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+            </WishlistProvider>
+          </CurrencyProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

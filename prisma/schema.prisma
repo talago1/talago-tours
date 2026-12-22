@@ -522,12 +522,19 @@ model MediaAsset {
   filePath     String
   displayOrder Int      @default(0)
   mimeType     String
-  tourId       String
-  tour         Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tourId       String?
+  tour         Tour?    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  folder       String   @default("general")
+  ownerType    String   @default("TOUR") // "TOUR" | "STAY" | "DESTINATION" | "CMS" | "BLOG" | "BANNER" | "GENERAL"
+  ownerId      String?
+  altText      String?
+  tags         String[] @default([])
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([tourId])
+  @@index([ownerType, ownerId])
+  @@index([folder])
 }
 
 model NewsletterSubscription {
@@ -712,27 +719,42 @@ enum BookingConversationStatus {
 enum BookingMessageSender {
   VISITOR
   ADMIN
+  AI
   SYSTEM
 }
 
+enum ConversationMode {
+  AI
+  WAITING_AGENT
+  HUMAN
+  CLOSED
+}
+
 model BookingConversation {
-  id            String                    @id @default(cuid())
-  bookingId     String?                   @unique
-  visitorToken  String?                   @unique
-  visitorName   String?
-  visitorEmail  String?
-  visitorPhone  String?
-  tourTitle     String?
-  lastPagePath  String?
-  status        BookingConversationStatus @default(OPEN)
-  lastMessageAt DateTime                  @default(now())
-  createdAt     DateTime                  @default(now())
-  updatedAt     DateTime                  @updatedAt
+  id                String                    @id @default(cuid())
+  bookingId         String?                   @unique
+  stayBookingId     String?
+  visitorToken      String?                   @unique
+  visitorName       String?
+  visitorEmail      String?
+  visitorPhone      String?
+  tourTitle         String?
+  lastPagePath      String?
+  status            BookingConversationStatus @default(OPEN)
+  mode              ConversationMode          @default(AI)
+  assignedAdminId   String?
+  contextEntityType String?                   // "EXPERIENCE" | "STAY" | "DESTINATION" | "POLICY" | "GENERAL"
+  contextEntityId   String?
+  metadata          Json?
+  lastMessageAt     DateTime                  @default(now())
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
 
   booking  Booking?         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   messages BookingMessage[]
 
   @@index([status, lastMessageAt])
+  @@index([mode, lastMessageAt])
   @@index([visitorEmail])
   @@map("booking_conversations")
 }
@@ -816,30 +838,51 @@ model TourScheduleRule {
   @@map("tour_schedule_rules")
 }
 
-/// Persistent translation job for resumable, chunked AI translation of a Tour.
+/// Persistent translation job for resumable, chunked AI translation across any entity.
 model TranslationJob {
-  id          String   @id @default(cuid())
-  tourId      String
+  id             String   @id @default(cuid())
+  entityType     String   @default("TOUR") // "TOUR" | "STAY" | "CMS_PAGE" | "UI_LOCALE" | "DESTINATION" | "BLOG"
+  entityId       String?
+  tourId         String
   /// Source hash — SHA-1 of the English source JSON used to detect stale jobs
-  sourceHash  String
+  sourceHash     String
   /// Overall status: PENDING | RUNNING | PARTIAL | DONE | FAILED
-  status      String   @default("PENDING")
-  /// Target languages requested (comma-separated, e.g. "de,ru,fr,it,pl,es,uk")
-  targetLangs String
+  status         String   @default("PENDING")
+  /// Target languages requested (comma-separated, e.g. "de,ru,fr,it,pl,es,uk,ar")
+  targetLangs    String
   /// Per-chunk progress stored as JSON: { [lang]: { [chunkKey]: "DONE"|"FAILED"|"PENDING" } }
-  chunkStatus Json     @default("{}")
+  chunkStatus    Json     @default("{}")
   /// Per-chunk results stored as JSON: { [lang]: { [chunkKey]: { ...translated fields } } }
-  chunkResults Json    @default("{}")
+  chunkResults   Json     @default("{}")
   /// Per-chunk errors stored as JSON: { [lang]: { [chunkKey]: "error message" } }
-  chunkErrors Json     @default("{}")
+  chunkErrors    Json     @default("{}")
   /// Which provider/model handled which chunk: { [lang+chunkKey]: "providerName/modelId" }
-  chunkProviders Json  @default("{}")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  chunkProviders Json     @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([tourId])
   @@index([tourId, status])
+  @@index([entityType, entityId, status])
   @@map("translation_jobs")
+}
+
+/// Dynamic language registry managed from Admin Settings.
+model Language {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  nativeName String
+  flag       String   @default("🌐")
+  direction  String   @default("ltr") // "ltr" | "rtl"
+  isDefault  Boolean  @default(false)
+  isEnabled  Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isEnabled, sortOrder])
+  @@map("languages")
 }
 
 model ExternalReviewProfile {

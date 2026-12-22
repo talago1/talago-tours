@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { type LanguageCode, LANGUAGES } from './i18n';
 
 export const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
@@ -43,6 +43,11 @@ interface HomeCopy {
 }
 
 const HOME_SEO: Record<LanguageCode, HomeCopy> = {
+  ar: {
+    title: 'TALAGO | تجارب ورحلات وإقامات حول العالم',
+    description: 'اكتشف واحجز أفضل التجارب والرحلات والفنادق والفيلات والإيجارات حول العالم عبر منصة TALAGO.',
+    keywords: ['TALAGO', 'تجارب', 'رحلات', 'إقامات', 'فنادق', 'فيلات'],
+  },
   en: {
     title: 'TALAGO | Tours, Activities & Experiences Worldwide',
     description:
@@ -198,6 +203,10 @@ export function getHomeMetadata(lang: LanguageCode): Metadata {
 }
 
 const TOURS_SEO: Record<LanguageCode, { title: string; description: string }> = {
+  ar: {
+    title: 'التجارب والرحلات | TALAGO',
+    description: 'استكشف أفضل الرحلات البحرية والسفاري والجولات الثقافية والتجارب المختارة حول العالم.',
+  },
   en: {
     title: 'Tours & Excursions in Egypt',
     description:
@@ -279,6 +288,10 @@ export function getToursMetadata(lang: LanguageCode): Metadata {
 }
 
 const DESTINATIONS_SEO: Record<LanguageCode, { title: string; description: string }> = {
+  ar: {
+    title: 'الوجهات السياحية | TALAGO',
+    description: 'تصفح جميع الوجهات العالمية واستكشف التجارب والإقامات المتاحة في كل مدينة.',
+  },
   en: {
     title: 'Destinations Worldwide',
     description:

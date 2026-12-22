@@ -10,11 +10,13 @@ import { fr } from '@/locales/fr';
 import { pl } from '@/locales/pl';
 import { es } from '@/locales/es';
 import { uk } from '@/locales/uk';
+import { ar } from '@/locales/ar';
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_COOKIE,
   LANGUAGE_LABELS,
   LANGUAGES,
+  getLanguageDirection,
   normalizeLanguage,
   type LanguageCode,
 } from '@/lib/i18n';
@@ -27,7 +29,7 @@ type LocaleDict = typeof en;
 // All eight bundles are imported statically. This is a deliberate trade: a few
 // extra kB of JS in exchange for a correct first paint (no flash of English
 // while an async chunk loads) and server/client hydration parity.
-const DICTS: Record<LanguageCode, LocaleDict> = { en, de, ru, it, fr, pl, es, uk };
+const DICTS: Record<LanguageCode, LocaleDict> = { en, de, ru, it, fr, pl, es, uk, ar };
 
 interface LanguageContextType {
   language: LanguageCode;
@@ -72,10 +74,11 @@ export function LanguageProvider({
     }
   }, []);
 
-  // Keep the document language attribute in sync for a11y and SEO.
+  // Keep document language and direction (LTR/RTL) in sync for a11y and SEO.
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
+      document.documentElement.dir = getLanguageDirection(language);
     }
   }, [language]);
 

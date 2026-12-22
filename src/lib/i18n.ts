@@ -1,8 +1,14 @@
-export const LANGUAGES = ['en', 'de', 'ru', 'it', 'fr', 'pl', 'es', 'uk'] as const;
+export const LANGUAGES = ['en', 'de', 'ru', 'it', 'fr', 'pl', 'es', 'uk', 'ar'] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'en';
+
+export const RTL_LANGUAGES: ReadonlySet<LanguageCode> = new Set(['ar']);
+
+export function getLanguageDirection(lang: LanguageCode): 'ltr' | 'rtl' {
+  return RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
+}
 
 export const LANGUAGE_COOKIE = 'talago-lang';
 
@@ -15,6 +21,7 @@ export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
   pl: 'PL',
   es: 'ES',
   uk: 'UA',
+  ar: 'AR',
 };
 
 export function isLanguageCode(value: unknown): value is LanguageCode {

@@ -1,0 +1,48 @@
+import { en } from './en';
+
+export const ar: typeof en = {
+  ...en,
+  navbar: {
+    ...en.navbar,
+    home: 'الرئيسية',
+    tours: 'التجارب',
+    destinations: 'الوجهات',
+    aboutUs: 'عن TALAGO',
+    faq: 'الأسئلة الشائعة',
+    blog: 'المدونة',
+    myBookings: 'حجوزاتي',
+    signIn: 'تسجيل الدخول',
+    logout: 'تسجيل الخروج',
+    account: 'حسابي',
+  },
+  hero: {
+    ...en.hero,
+    badge: 'منصة عالمية للتجارب والإقامات',
+    title: 'اكتشف تجارب وإقامات استثنائية حول العالم',
+    tagline: 'رحلات مختارة، فنادق وفيلات، إيجارات طويلة وعقارات موثوقة في منصة واحدة.',
+    exploreButton: 'استكشف التجارب',
+    guestProofButton: 'أفضل الوجهات',
+    searchPlaceholder: 'ابحث عن وجهة، رحلة، فندق أو فيلا...',
+  },
+  catalog: {
+    ...en.catalog,
+    bestSeller: 'الأكثر مبيعاً',
+    featured: 'مميز',
+    isNew: 'جديد',
+    reviews: 'تقييم',
+    instant: 'تأكيد فوري',
+    startingAt: 'يبدأ من',
+  },
+  footer: {
+    ...en.footer,
+    tagline: 'اكتشف واحجز التجارب والإقامات حول العالم بسهولة وأمان.',
+    experiences: 'التجارب',
+    company: 'الشركة',
+    support: 'الدعم والقوانين',
+    contactUs: 'تواصل مع الدعم',
+    bookingTerms: 'شروط الحجز',
+    cancellationPolicy: 'سياسة الإلغاء',
+    privacyPolicy: 'سياسة الخصوصية',
+    safetyPolicies: 'السلامة والمعايير',
+  },
+};

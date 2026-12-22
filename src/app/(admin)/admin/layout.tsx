@@ -20,6 +20,7 @@ import {
   Users,
   Building2,
   MapPin,
+  MessageSquare,
 } from 'lucide-react';
 import AdminNotificationCenter from '@/components/admin/AdminNotificationCenter';
 
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: '/admin/destinations', label: 'Destinations', icon: MapPin },
   { href: '/admin/media', label: 'Media Library', icon: ImageIcon },
   { href: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
+  { href: '/admin/inbox', label: 'Support Inbox', icon: MessageSquare },
   { href: '/admin/content', label: 'Content Studio', icon: BookOpen },
   { href: '/admin/partners', label: 'Partners', icon: Users },
   { href: '/admin/blog', label: 'Blog & Articles', icon: BookOpen },

@@ -9,9 +9,11 @@ import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string }[] = [
   { code: 'en', label: 'EN', native: 'English' },
+  { code: 'ar', label: 'AR', native: 'العربية' },
   { code: 'de', label: 'DE', native: 'Deutsch' },
   { code: 'ru', label: 'RU', native: 'Русский' },
   { code: 'it', label: 'IT', native: 'Italiano' },
@@ -58,6 +60,9 @@ export default function NavActions() {
 
   return (
     <div className="flex items-center gap-2">
+      {/* ── Light / Dark / System Theme Toggle ── */}
+      <ThemeToggle />
+
       {/* ── Language Switcher ── */}
       <div ref={langRef} className="relative">
         <button

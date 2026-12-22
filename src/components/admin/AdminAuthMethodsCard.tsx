@@ -7,7 +7,6 @@ interface AuthMethodsState {
   emailPassword: boolean;
   google: boolean;
   telegram: boolean;
-  whatsappOtp: boolean;
 }
 
 export default function AdminAuthMethodsCard() {
@@ -15,7 +14,6 @@ export default function AdminAuthMethodsCard() {
     emailPassword: true,
     google: true,
     telegram: true,
-    whatsappOtp: false,
   });
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -51,7 +49,6 @@ export default function AdminAuthMethodsCard() {
     { key: 'emailPassword', label: 'Email & Password', desc: 'Standard registration & password sign-in' },
     { key: 'google', label: 'Google Sign-In', desc: '1-click Google OAuth authentication' },
     { key: 'telegram', label: 'Telegram Login', desc: '1-click Telegram OIDC authentication' },
-    { key: 'whatsappOtp', label: 'WhatsApp OTP', desc: 'Phone verification code via WhatsApp' },
   ];
 
   return (

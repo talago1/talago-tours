@@ -65,6 +65,7 @@ const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   pl: 'Polski',
   es: 'Español',
   uk: 'Українська',
+  ar: 'العربية',
 };
 
 interface BookingItem {
