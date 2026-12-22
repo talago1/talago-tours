@@ -68,14 +68,14 @@ export default function NavActions() {
         <button
           type="button"
           onClick={() => setLangOpen(!langOpen)}
-          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
         >
           <Globe className="h-4 w-4" />
           <span>{languageLabels[language]}</span>
         </button>
 
         {langOpen && (
-          <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-white/10 bg-[#0B1528] py-1 shadow-2xl shadow-black/60 backdrop-blur-xl">
+          <div className="absolute right-0 top-full mt-2 w-40 rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#0B1528] dark:shadow-2xl dark:shadow-black/60 backdrop-blur-xl">
             {LANGUAGES.map((lang) => (
               <button
                 key={lang.code}
@@ -83,12 +83,12 @@ export default function NavActions() {
                 onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
                 className={`flex w-full items-center gap-3 px-4 py-2 text-sm transition-colors ${
                   language === lang.code
-                    ? 'bg-[#00E5FF]/10 text-[#00E5FF]'
-                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-sky-500/10 text-sky-700 dark:bg-[#00E5FF]/10 dark:text-[#00E5FF]'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
                 }`}
               >
                 <span className="w-8 font-bold">{lang.label}</span>
-                <span className="text-slate-500">{lang.native}</span>
+                <span className="text-slate-400 dark:text-slate-500">{lang.native}</span>
               </button>
             ))}
           </div>
@@ -100,14 +100,14 @@ export default function NavActions() {
         <button
           type="button"
           onClick={() => setCurrencyOpen(!currencyOpen)}
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
         >
-          <span className="text-[#00E5FF] font-mono text-xs font-black">{symbols[currency]}</span>
+          <span className="text-sky-600 dark:text-[#00E5FF] font-mono text-xs font-black">{symbols[currency]}</span>
           <span>{currency}</span>
         </button>
 
         {currencyOpen && (
-          <div className="absolute right-0 top-full mt-2 w-36 rounded-xl border border-white/10 bg-[#0B1528] py-1 shadow-2xl shadow-black/60 backdrop-blur-xl z-50">
+          <div className="absolute right-0 top-full mt-2 w-36 rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-[#0B1528] dark:shadow-2xl dark:shadow-black/60 backdrop-blur-xl z-50">
             {supportedCurrencies.map((c) => (
               <button
                 key={c}
@@ -115,8 +115,8 @@ export default function NavActions() {
                 onClick={() => { setCurrency(c); setCurrencyOpen(false); }}
                 className={`flex w-full items-center justify-between px-3.5 py-2 text-xs font-bold transition-colors ${
                   currency === c
-                    ? 'bg-[#00E5FF]/10 text-[#00E5FF]'
-                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-sky-500/10 text-sky-700 dark:bg-[#00E5FF]/10 dark:text-[#00E5FF]'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
                 }`}
               >
                 <span>{c}</span>

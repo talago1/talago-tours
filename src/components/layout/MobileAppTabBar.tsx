@@ -60,7 +60,7 @@ export default function MobileAppTabBar() {
   return (
     <nav
       aria-label="Mobile app navigation"
-      className="fixed bottom-0 inset-x-0 z-[95] md:hidden border-t border-white/10 bg-[#070F1E]/95 backdrop-blur-xl px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.45)]"
+      className="fixed bottom-0 inset-x-0 z-[95] md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-[#070F1E]/95 dark:shadow-[0_-8px_30px_rgba(0,0,0,0.45)]"
     >
       <div className="flex items-center justify-around">
         {tabs.map((tab) => {

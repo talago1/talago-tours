@@ -77,7 +77,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
 
   return (
     <AuthProvider>
-      <div className="flex min-h-screen flex-col bg-[#070F1E] text-[#F8FAFC] pb-16 md:pb-0">
+      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-[#070F1E] dark:text-[#F8FAFC] pb-16 md:pb-0">
         {/* ─── Sticky Glassmorphism Navbar ─── */}
         <Navbar />
 
@@ -89,7 +89,7 @@ export default async function PublicRouteLayout({ children }: { children: React.
         <AffiliateTracker />
 
         {/* ─── Premium Footer with Animated Flat World Map ─── */}
-        <footer className="relative overflow-hidden border-t border-white/[0.06] bg-gradient-to-b from-[#0B1528] to-[#070F1E]">
+        <footer className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-slate-100 to-white dark:border-white/[0.06] dark:from-[#0B1528] dark:to-[#070F1E]">
           <FooterWorldMapCanvas
             enabled={footerMap.enabled}
             speed={footerMap.speed}

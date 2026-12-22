@@ -23,6 +23,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import AdminNotificationCenter from '@/components/admin/AdminNotificationCenter';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -72,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#070F1E] text-[#F8FAFC]">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-[#070F1E] dark:text-[#F8FAFC]">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
@@ -83,19 +84,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r border-white/10 bg-[#0B1528] transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r border-slate-200 bg-white dark:border-white/10 dark:bg-[#0B1528] transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-          <Link href="/admin" className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00E5FF] text-sm font-black text-[#070F1E]">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 px-6 py-5">
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-sm font-black text-white dark:bg-[#00E5FF] dark:text-[#070F1E]">
               T
             </div>
-            <span className="text-2xl font-black uppercase tracking-[0.34em] text-white">TALAGO</span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
+            <span className="text-xl font-black uppercase tracking-[0.28em] text-slate-900 dark:text-white">TALAGO</span>
           </Link>
+          <ThemeToggle className="hidden lg:inline-flex" />
           <button
             onClick={() => setSidebarOpen(false)}
             className="rounded-full p-1.5 text-slate-400 hover:text-white lg:hidden"

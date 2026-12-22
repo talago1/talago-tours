@@ -10,9 +10,11 @@ import { useAuth } from '@/context/AuthContext';
 import NavLinks from './NavLinks';
 import NavActions from './NavActions';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string }[] = [
   { code: 'en', label: 'EN', native: 'English' },
+  { code: 'ar', label: 'AR', native: 'العربية' },
   { code: 'de', label: 'DE', native: 'Deutsch' },
   { code: 'ru', label: 'RU', native: 'Русский' },
   { code: 'it', label: 'IT', native: 'Italiano' },
@@ -60,11 +62,11 @@ export default function Navbar() {
   const userInitial = (activeName[0] || activeEmail[0] || 'T').toUpperCase();
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-white/[0.06] backdrop-blur-xl bg-[#070F1E]/85 shadow-lg shadow-black/10">
+    <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-sm dark:border-white/[0.06] dark:bg-[#070F1E]/85 dark:shadow-lg dark:shadow-black/10">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-10">
         {/* Logo */}
         <Link href="/" className="group flex items-center gap-2.5 transition-all hover:opacity-90">
-          <span className="text-2xl font-black uppercase tracking-[0.34em] text-white">TALAGO</span>
+          <span className="text-2xl font-black uppercase tracking-[0.34em] text-slate-900 dark:text-white">TALAGO</span>
           <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
         </Link>
 
@@ -72,7 +74,7 @@ export default function Navbar() {
         <nav className="hidden items-center gap-1 lg:flex">
           <Link
             href="/"
-            className="rounded-xl px-4 py-2 text-sm font-semibold tracking-wide text-slate-300 transition-all hover:bg-white/[0.06] hover:text-white"
+            className="rounded-xl px-4 py-2 text-sm font-semibold tracking-wide text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
           >
             {dict?.navbar?.home || 'Home'}
           </Link>
@@ -82,13 +84,14 @@ export default function Navbar() {
 
         {/* Mobile Header Actions */}
         <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
           <CustomerNotificationCenter />
           {/* Mobile Menu Button */}
           <button
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-all hover:bg-white/10 hover:text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -97,26 +100,26 @@ export default function Navbar() {
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="border-t border-white/[0.06] bg-[#070F1E]/95 backdrop-blur-2xl lg:hidden max-h-[calc(100vh-64px)] overflow-y-auto">
+        <div className="border-t border-slate-200 bg-white/95 backdrop-blur-2xl dark:border-white/[0.06] dark:bg-[#070F1E]/95 lg:hidden max-h-[calc(100vh-64px)] overflow-y-auto">
           <div className="flex flex-col gap-6 p-6">
             {/* Links */}
             <nav className="flex flex-col gap-1.5">
               <Link
                 href="/"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
                 {dict?.navbar?.home || 'Home'}
               </Link>
               <Link
                 href="/experiences"
-                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#00E5FF]"
+                className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-sky-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#00E5FF]"
               >
-                Experiences
+                {dict?.navbar?.tours || 'Experiences'}
               </Link>
               {staysEnabled && (
                 <Link
                   href="/stays"
-                  className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-200 transition-all hover:bg-white/5 hover:text-[#FFD700]"
+                  className="flex items-center rounded-xl px-4 py-3 text-base font-bold text-slate-800 transition-all hover:bg-slate-100 hover:text-amber-600 dark:text-slate-200 dark:hover:bg-white/5 dark:hover:text-[#FFD700]"
                 >
                   Stays
                 </Link>
