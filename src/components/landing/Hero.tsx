@@ -258,21 +258,21 @@ export default function Hero({
     (language === 'en' && heroBadge ? heroBadge : undefined) ||
     heroDict.badge ||
     heroBadge ||
-    'GLOBAL LUXURY EXPERIENCE MARKETPLACE';
+    'STAYS & EXPERIENCES';
 
   const finalTitle =
     currentTrans.heroTitle ||
     (language === 'en' && heroTitle ? heroTitle : undefined) ||
     heroDict.title ||
     heroTitle ||
-    'Discover Extraordinary World Experiences';
+    'Every trip has a story';
 
   const finalTagline =
     currentTrans.heroTagline ||
     (language === 'en' && heroTagline ? heroTagline : undefined) ||
     heroDict.tagline ||
     heroTagline ||
-    'Handcrafted luxury yacht charters, virgin coral reefs, desert safaris & historic wonders.';
+    "DON'T VISIT. LIVE IT.";
 
   const finalDescription =
     currentTrans.heroDescription ||

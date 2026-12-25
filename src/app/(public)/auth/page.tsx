@@ -19,6 +19,7 @@ import { supabaseClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import CountryCodeSelector from '@/components/checkout/CountryCodeSelector';
+import TalagoLogo from '@/components/brand/TalagoLogo';
 
 function safeReturnTarget(raw: string | null | undefined): string {
   if (!raw) return '/account';
@@ -217,26 +218,20 @@ function AuthPageContent() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070F1E] flex flex-col justify-center items-center px-4 py-12 text-[#F8FAFC]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#0ea5e9/8,transparent_55%)] pointer-events-none" />
-
+    <main className="min-h-screen bg-canvas flex flex-col justify-center items-center px-4 py-12 text-ink">
       <div className="relative w-full max-w-md">
         {/* Brand Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-block group transition-transform active:scale-95">
-            <span className="text-3xl font-black tracking-tight text-white group-hover:text-[#00E5FF] transition-colors">
-              TALAGO<span className="text-[#FF5B00]">.</span>
-            </span>
-          </Link>
-          <p className="mt-2 text-xs font-bold uppercase tracking-widest text-[#00E5FF]">
-            Traveler Account & Bookings
+        <div className="text-center mb-8 flex flex-col items-center">
+          <TalagoLogo href="/" size="lg" showSubtitle />
+          <p className="mt-3 text-xs font-bold uppercase tracking-widest text-ocean">
+            DON&apos;T VISIT. LIVE IT.
           </p>
         </div>
 
         {/* Auth Card */}
-        <div className="rounded-[2rem] border border-white/10 bg-[#0B1528]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 shadow-xl">
           {/* Mode Switcher Tabs */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10 mb-6">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-elevated border border-line mb-6">
             <button
               type="button"
               onClick={() => { setMode('LOGIN'); setMessage(null); }}

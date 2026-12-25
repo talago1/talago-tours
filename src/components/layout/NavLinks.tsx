@@ -35,10 +35,10 @@ export default function NavLinks() {
           <Link
             key={link.href}
             href={link.href}
-            className={`rounded-xl px-3.5 py-2 text-sm font-semibold tracking-wide transition-all ${
+            className={`rounded-xl px-3.5 py-2 text-sm font-semibold tracking-wide transition-colors ${
               isActive
-                ? 'bg-sky-500/15 text-sky-700 border border-sky-500/30 dark:bg-[#00E5FF]/15 dark:text-[#00E5FF] dark:border-[#00E5FF]/30'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                ? 'bg-ocean-soft text-ocean border border-ocean/30'
+                : 'text-ink-secondary hover:bg-elevated hover:text-ink'
             }`}
           >
             {link.label}

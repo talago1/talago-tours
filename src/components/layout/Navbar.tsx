@@ -11,6 +11,7 @@ import NavLinks from './NavLinks';
 import NavActions from './NavActions';
 import CustomerNotificationCenter from './CustomerNotificationCenter';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import TalagoLogo from '@/components/brand/TalagoLogo';
 
 const LANGUAGES: { code: LanguageCode; label: string; native: string }[] = [
   { code: 'en', label: 'EN', native: 'English' },
@@ -62,19 +63,16 @@ export default function Navbar() {
   const userInitial = (activeName[0] || activeEmail[0] || 'T').toUpperCase();
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-sm dark:border-white/[0.06] dark:bg-[#070F1E]/85 dark:shadow-lg dark:shadow-black/10">
+    <header className="sticky top-0 z-[100] border-b border-line bg-surface/90 backdrop-blur-xl shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-10">
-        {/* Logo */}
-        <Link href="/" className="group flex items-center gap-2.5 transition-all hover:opacity-90">
-          <span className="text-2xl font-black uppercase tracking-[0.34em] text-slate-900 dark:text-white">TALAGO</span>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
-        </Link>
+        {/* Official TALAGO Logo (gold dot inside O) */}
+        <TalagoLogo href="/" size="md" />
 
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-1 lg:flex">
           <Link
             href="/"
-            className="rounded-xl px-4 py-2 text-sm font-semibold tracking-wide text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className="rounded-xl px-4 py-2 text-sm font-semibold tracking-wide text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
           >
             {dict?.navbar?.home || 'Home'}
           </Link>

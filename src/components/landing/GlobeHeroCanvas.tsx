@@ -38,8 +38,8 @@ export default function GlobeHeroCanvas({
   autoRotate = true,
   rotationSpeed = 1,
   arcCount = 12,
-  dotColor = '#00E5FF',
-  arcColor = '#EAB308',
+  dotColor = '#4A9EC0',
+  arcColor = '#E8C15D',
   className = '',
 }: GlobeHeroCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,10 +119,10 @@ export default function GlobeHeroCanvas({
       const cx = w > 900 ? w * 0.72 : w * 0.5;
       const cy = h * 0.5;
 
-      const grad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius * 1.15);
-      grad.addColorStop(0, 'rgba(0, 229, 255, 0.14)');
-      grad.addColorStop(0.6, 'rgba(11, 21, 40, 0.28)');
-      grad.addColorStop(1, 'rgba(7, 15, 30, 0)');
+      const grad = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.15);
+      grad.addColorStop(0, 'rgba(74, 158, 192, 0.22)');
+      grad.addColorStop(0.55, 'rgba(19, 34, 56, 0.34)');
+      grad.addColorStop(1, 'rgba(12, 23, 38, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
@@ -178,11 +178,24 @@ export default function GlobeHeroCanvas({
         const px = inv * inv * pA.sx + 2 * inv * progress * pMid.sx + progress * progress * pB.sx;
         const py = inv * inv * pA.sy + 2 * inv * progress * pMid.sy + progress * progress * pB.sy;
 
+        // Tangent angle for airplane chevron orientation
+        const tx = 2 * inv * (pMid.sx - pA.sx) + 2 * progress * (pB.sx - pMid.sx);
+        const ty = 2 * inv * (pMid.sy - pA.sy) + 2 * progress * (pB.sy - pMid.sy);
+        const angle = Math.atan2(ty, tx);
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(angle);
         ctx.globalAlpha = 0.95;
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#F4F7FA';
         ctx.beginPath();
-        ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-4, -3.5);
+        ctx.lineTo(-1.5, 0);
+        ctx.lineTo(-4, 3.5);
+        ctx.closePath();
         ctx.fill();
+        ctx.restore();
       }
 
       ctx.globalAlpha = 1;

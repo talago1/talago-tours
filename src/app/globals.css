@@ -2,179 +2,124 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Light Mode (Default Semantic Tokens) ── */
+/* ══════════════════════════════════════════════════════════════════
+   TALAGO OFFICIAL SEMANTIC DESIGN TOKENS (Light & Dark)
+   Derived from the official TALAGO brand identity ("Every trip has a story")
+   Zero forced CSS hacks — every component consumes semantic variables.
+   ══════════════════════════════════════════════════════════════════ */
+
 :root {
-  --talago-bg: #F8FAFC;
-  --talago-surface: #FFFFFF;
-  --talago-surface-elevated: #F1F5F9;
-  --talago-border: #CBD5E1;
-  --talago-aqua: #0284C7;
-  --talago-gold: #B45309;
-  --talago-coral: #EA580C;
-  --talago-text: #0F172A;
-  --talago-muted: #475569;
+  --bg-canvas: #F4F7FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #E9F0F6;
+  --border-subtle: #D6E2EC;
+  --border-strong: #A9C2D6;
+
+  --text-primary: #0F1F33;
+  --text-secondary: #334E68;
+  --text-muted: #627D98;
+
+  --brand-ocean: #1E6B8C;
+  --brand-ocean-soft: rgba(30, 107, 140, 0.10);
+  --brand-gold: #B6891B;
+  --brand-gold-bg: #D4A942;
+  --brand-coral: #EA580C;
+
+  /* Backward-compatible aliases */
+  --talago-bg: var(--bg-canvas);
+  --talago-surface: var(--bg-surface);
+  --talago-surface-elevated: var(--bg-elevated);
+  --talago-border: var(--border-subtle);
+  --talago-aqua: var(--brand-ocean);
+  --talago-gold: var(--brand-gold);
+  --talago-coral: var(--brand-coral);
+  --talago-text: var(--text-primary);
+  --talago-muted: var(--text-muted);
+
   color-scheme: light;
 }
 
-/* ── Dark Mode Semantic Tokens ── */
 html.dark {
-  --talago-bg: #070F1E;
-  --talago-surface: #0B1528;
-  --talago-surface-elevated: #111F38;
-  --talago-border: rgba(255, 255, 255, 0.10);
-  --talago-aqua: #00E5FF;
-  --talago-gold: #FFD700;
-  --talago-coral: #FF5B00;
-  --talago-text: #F8FAFC;
-  --talago-muted: #94A3B8;
+  --bg-canvas: #0C1726;
+  --bg-surface: #132238;
+  --bg-elevated: #1B2F4A;
+  --border-subtle: rgba(227, 237, 244, 0.12);
+  --border-strong: rgba(126, 200, 227, 0.35);
+
+  --text-primary: #F4F7FA;
+  --text-secondary: #C2D1DF;
+  --text-muted: #8FA6BC;
+
+  --brand-ocean: #4A9EC0;
+  --brand-ocean-soft: rgba(74, 158, 192, 0.16);
+  --brand-gold: #E8C15D;
+  --brand-gold-bg: #E8C15D;
+  --brand-coral: #FF5B00;
+
   color-scheme: dark;
 }
 
 html,
 body {
-  background-color: var(--talago-bg);
-  color: var(--talago-text);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   overflow-x: clip;
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   Light-Mode Harmony Layer for Legacy Hardcoded Dark Utility Classes
-   Ensures high readability across pages while keeping full-bleed photo
-   cards and Hero image sections crisp with white text over dark scrims.
-   ════════════════════════════════════════════════════════════════════ */
-html:not(.dark) main,
-html:not(.dark) main > div {
-  color: #0F172A;
-}
-
-/* Dark page/card backgrounds -> Crisp Light surfaces */
-html:not(.dark) main .bg-\[\#070F1E\],
-html:not(.dark) main .bg-\[\#070F1E\]\/80,
-html:not(.dark) main .bg-\[\#070F1E\]\/85,
-html:not(.dark) main .bg-\[\#070F1E\]\/90,
-html:not(.dark) main .bg-\[\#070F1E\]\/95 {
-  background-color: #F8FAFC;
-}
-
-html:not(.dark) main .bg-\[\#0B1528\],
-html:not(.dark) main .bg-\[\#0B1528\]\/80,
-html:not(.dark) main .bg-\[\#0B1528\]\/90,
-html:not(.dark) main .bg-\[\#0B1528\]\/95,
-html:not(.dark) main .bg-\[\#111F38\],
-html:not(.dark) main .bg-\[\#0F1E38\] {
-  background-color: #FFFFFF;
-}
-
-html:not(.dark) main .bg-white\/\[0\.02\],
-html:not(.dark) main .bg-white\/\[0\.03\],
-html:not(.dark) main .bg-white\/\[0\.04\],
-html:not(.dark) main .bg-white\/\[0\.05\],
-html:not(.dark) main .bg-white\/\[0\.06\],
-html:not(.dark) main .bg-white\/5,
-html:not(.dark) main .bg-white\/10 {
-  background-color: #F1F5F9;
-}
-
-/* Dark gradient panels -> Soft Light gradients */
-html:not(.dark) main .from-\[\#0B1528\],
-html:not(.dark) main .from-\[\#070F1E\] {
-  --tw-gradient-from: #FFFFFF var(--tw-gradient-from-position);
-}
-html:not(.dark) main .via-\[\#0B1528\],
-html:not(.dark) main .via-\[\#0F1E38\] {
-  --tw-gradient-via: #F8FAFC var(--tw-gradient-via-position);
-}
-html:not(.dark) main .to-\[\#070F1E\],
-html:not(.dark) main .to-\[\#0B1528\] {
-  --tw-gradient-to: #F1F5F9 var(--tw-gradient-to-position);
-}
-
-/* Borders */
-html:not(.dark) main .border-white\/5,
-html:not(.dark) main .border-white\/10,
-html:not(.dark) main .border-white\/15,
-html:not(.dark) main .border-white\/20,
-html:not(.dark) main .border-white\/\[0\.06\] {
-  border-color: #E2E8F0;
-}
-
-/* Typography contrast on light surfaces */
-html:not(.dark) main .text-white:not([class*="bg-gradient"]):not([class*="bg-sky-6"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-blue-"]):not([class*="bg-indigo-"]):not([class*="bg-amber-6"]):not([class*="bg-[#FF"]):not([class*="bg-[#22"]) {
-  color: #0F172A;
-}
-html:not(.dark) main .text-slate-100,
-html:not(.dark) main .text-slate-200 {
-  color: #1E293B;
-}
-html:not(.dark) main .text-slate-300,
-html:not(.dark) main .text-slate-400 {
-  color: #475569;
-}
-html:not(.dark) main .text-slate-500 {
-  color: #64748B;
-}
-
-/* Accent colors tuned for high WCAG contrast on white */
-html:not(.dark) main .text-\[\#00E5FF\] {
-  color: #0284C7;
-}
-html:not(.dark) main .text-\[\#FFD700\] {
-  color: #B45309;
-}
-
-/* Form controls */
-html:not(.dark) main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-html:not(.dark) main select,
-html:not(.dark) main textarea {
-  color: #0F172A;
-  border-color: #CBD5E1;
-}
-html:not(.dark) main input::placeholder,
-html:not(.dark) main textarea::placeholder {
-  color: #64748B;
-}
-
-/* Restore crisp dark overlays & white text ONLY INSIDE full-bleed photo cards & Hero sections */
-html:not(.dark) main .talago-photo-card .text-white,
-html:not(.dark) main .talago-photo-card .text-slate-100,
-html:not(.dark) main .talago-photo-card .text-slate-200,
-html:not(.dark) main .talago-photo-card .text-slate-300 {
-  color: #FFFFFF;
-}
-html:not(.dark) main .talago-photo-card .text-\[\#00E5FF\] {
-  color: #00E5FF;
-}
-html:not(.dark) main .talago-photo-card .text-\[\#FFD700\] {
-  color: #FFD700;
-}
-html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/80,
-html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/85,
-html:not(.dark) main .talago-photo-card .bg-\[\#070F1E\]\/75 {
-  background-color: rgba(7, 15, 30, 0.82);
-}
-
-/* Keep Hero image section text readable in Light Mode */
-html:not(.dark) main section:first-of-type.bg-\[\#070F1E\],
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] {
-  background-color: #070F1E;
-}
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] h1,
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] p,
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-white,
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-slate-300 {
-  color: #F8FAFC;
-}
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-\[\#00E5FF\] {
-  color: #00E5FF;
-}
-html:not(.dark) main section:first-of-type[class*="bg-[#070F1E]"] .text-\[\#FFD700\] {
-  color: #FFD700;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :focus-visible {
-  outline: 2px solid var(--talago-aqua);
+  outline: 2px solid var(--brand-ocean);
   outline-offset: 2px;
+}
+
+@layer components {
+  .talago-surface {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .talago-input {
+    height: 2.75rem; /* 44px uniform touch target */
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+    font-size: 0.875rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .talago-input:focus {
+    outline: none;
+    border-color: var(--brand-ocean);
+    box-shadow: 0 0 0 3px var(--brand-ocean-soft);
+  }
+
+  .talago-btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background-color: var(--brand-gold-bg);
+    color: #0C1726;
+    font-weight: 800;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 180ms ease, filter 180ms ease;
+  }
+
+  .talago-btn-gold:hover {
+    filter: brightness(1.06);
+  }
+
+  .talago-btn-gold:active {
+    transform: scale(0.98);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

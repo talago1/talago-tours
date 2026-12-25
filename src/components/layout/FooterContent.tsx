@@ -4,33 +4,34 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Compass, MessageCircle, ShieldCheck, Globe, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import TalagoLogo from '@/components/brand/TalagoLogo';
 
 export function FooterBrandColumn() {
   const { dict } = useLanguage();
   return (
     <div className="sm:col-span-2 lg:col-span-2">
-      <Link href="/" className="inline-flex items-center gap-2.5">
-        <span className="text-2xl font-black uppercase tracking-[0.34em] text-slate-900 dark:text-white">TALAGO</span>
-        <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40" />
-      </Link>
-      <p className="mt-3 sm:mt-5 max-w-md text-xs sm:text-sm leading-6 sm:leading-7 text-slate-600 dark:text-slate-400">
+      <TalagoLogo href="/" size="md" showSubtitle />
+      <p className="mt-3 text-[11px] font-black uppercase tracking-[0.22em] text-brand-gold">
+        DON&apos;T VISIT. LIVE IT.
+      </p>
+      <p className="mt-2 sm:mt-3 max-w-md text-xs sm:text-sm leading-6 sm:leading-7 text-ink-secondary">
         {dict.footer?.tagline ||
-          'Discover and book top-rated tours, unique activities, and unforgettable experiences worldwide with instant confirmation and flexible cancellation.'}
+          'Curated stays and unforgettable experiences worldwide.'}
       </p>
 
       {/* Global Platform Value Pillars (compact on mobile) */}
-      <div className="hidden sm:block mt-6 space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
+      <div className="hidden sm:block mt-5 space-y-2.5 text-xs text-ink-secondary">
         <div className="flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5 text-sky-600 dark:text-[#00E5FF]" />
+          <Globe className="h-3.5 w-3.5 text-ocean" />
           <span>Curated Global Destinations &amp; Local Guides</span>
         </div>
         <div className="flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-[#FFD700]" />
+          <Sparkles className="h-3.5 w-3.5 text-brand-gold" />
           <span>Instant Digital Confirmation &amp; QR E-Tickets</span>
         </div>
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Flexible Cancellation &amp; 24/7 Concierge Support</span>
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+          <span>Flexible Cancellation &amp; 24/7 Live Support</span>
         </div>
       </div>
     </div>
@@ -95,7 +96,7 @@ export default function FooterContent() {
         const Icon = section.icon;
         return (
           <div key={section.title}>
-            <h4 className="mb-3 sm:mb-5 flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-sky-600 dark:text-[#00E5FF]">
+            <h4 className="mb-3 sm:mb-5 flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-ocean">
               <Icon className="h-3.5 w-3.5" />
               {section.title}
             </h4>
@@ -104,7 +105,7 @@ export default function FooterContent() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-xs sm:text-sm text-slate-600 transition-colors hover:text-amber-600 dark:text-slate-400 dark:hover:text-[#FFD700]"
+                    className="text-xs sm:text-sm text-ink-secondary transition-colors hover:text-brand-gold"
                   >
                     {link.label}
                   </Link>
