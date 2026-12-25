@@ -283,6 +283,7 @@ model Tour {
   tourTimeSlots   TourTimeSlot[]
   reviewEntries   Review[]
   availability    TourAvailability[]
+  ticketTypes     ExperienceTicketType[]
   scheduleRules   TourScheduleRule[]
 
   @@index([status, isFeatured, isBestSeller, ratingAverage])
@@ -373,6 +374,7 @@ model Booking {
   transaction  Transaction?
   reviews      Review[]
   conversation BookingConversation?
+  ticketLines  BookingTicketLine[]
 
   @@index([tourId])
   @@index([bookingReference])
@@ -387,6 +389,70 @@ model Booking {
   @@index([customerProfileId, travelDate])
   @@index([customerEmail])
   @@index([customerPhoneNormalized])
+}
+
+enum TicketPricingMode {
+  PER_PERSON
+  PER_GROUP
+}
+
+/// Dynamic ticket tiers for an Experience (replaces rigid Adult / Child / Infant columns).
+model ExperienceTicketType {
+  id                 String            @id @default(cuid())
+  tourId             String
+  /// Localized display names, e.g. { "en": "Standard", "ar": "تذكرة عادية" }
+  name               Json
+  /// Optional localized short descriptions
+  description        Json?
+  pricingMode        TicketPricingMode @default(PER_PERSON)
+  /// Number of people included per single ticket (1 for individual, 4 for family pack, 6 for private boat)
+  peoplePerTicket    Int               @default(1)
+  /// Current ticket price in minor currency units (e.g. 6500 = $65.00)
+  priceMinor         BigInt
+  /// Optional original price in minor units for discount badge calculation
+  originalPriceMinor BigInt?
+  currency           String            @default("USD")
+  /// Optional age bounds — null means no age restriction
+  minAge             Int?
+  maxAge             Int?
+  minQty             Int               @default(1)
+  maxQty             Int?
+  /// Seats deducted from daily tour capacity per ticket purchased
+  seatsConsumed      Int               @default(1)
+  isDefault          Boolean           @default(false)
+  isActive           Boolean           @default(true)
+  sortOrder          Int               @default(0)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  tour         Tour                @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  bookingLines BookingTicketLine[]
+
+  @@index([tourId, isActive, sortOrder])
+  @@map("experience_ticket_types")
+}
+
+/// Immutable snapshot of each dynamic ticket line saved on a Booking.
+model BookingTicketLine {
+  id                  String            @id @default(cuid())
+  bookingId           String
+  ticketTypeId        String?
+  ticketNameSnapshot  String
+  pricingModeSnapshot TicketPricingMode @default(PER_PERSON)
+  quantity            Int
+  peopleCount         Int
+  seatsCount          Int
+  unitPriceMinor      BigInt
+  lineTotalMinor      BigInt
+  currency            String            @default("USD")
+  createdAt           DateTime          @default(now())
+
+  booking    Booking               @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  ticketType ExperienceTicketType? @relation(fields: [ticketTypeId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([ticketTypeId])
+  @@map("booking_ticket_lines")
 }
 
 model Review {

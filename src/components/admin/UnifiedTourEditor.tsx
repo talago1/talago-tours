@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import DynamicTicketsManager from './tour-editor/DynamicTicketsManager';
 import {
   ArrowLeft,
   Save,
@@ -1826,6 +1827,13 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
 
             {sectionId === 'pricing' && (
               <div className="space-y-6">
+                {data.id ? (
+                  <DynamicTicketsManager tourId={data.id} />
+                ) : (
+                  <div className="talago-surface rounded-2xl p-4 text-xs text-ink-secondary">
+                    Save this experience first to add unlimited custom <strong>Dynamic Ticket Tiers</strong> (Standard, VIP, Family Pack, Private Group, optional age bounds).
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
