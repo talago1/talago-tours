@@ -33,6 +33,7 @@ import {
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
 import Image from 'next/image';
+import DynamicTicketSelector, { type SerializedTicketType } from '@/components/experiences/DynamicTicketSelector';
 import { isSupabaseStorageImage } from '@/utils/imageOptimization';
 import { useLanguage } from '@/context/LanguageContext';
 import { useCurrency } from '@/context/CurrencyContext';
@@ -141,6 +142,7 @@ interface TourData {
   guideLanguages?: string[];
   isNew?: boolean;
   bookingQuestions?: Array<Record<string, unknown>>;
+  ticketTypes?: SerializedTicketType[];
 }
 
 interface ReviewsData {
@@ -714,6 +716,8 @@ function InPageBookingSection({
   onMonthChange,
   stripStartDay,
   setStripStartDay,
+  ticketQuantities,
+  onTicketQuantityChange,
 }: {
   tour: TourData;
   dict: any;
@@ -743,6 +747,8 @@ function InPageBookingSection({
   onMonthChange: (year: number, month: number) => void;
   stripStartDay: Date;
   setStripStartDay: (d: Date) => void;
+  ticketQuantities?: Record<string, number>;
+  onTicketQuantityChange?: (ticketTypeId: string, nextQty: number) => void;
 }) {
   const cutoffMs = (tour.cutoffHours ?? 12) * 3_600_000;
   const minDateObj = new Date(Date.now() + cutoffMs);
@@ -981,50 +987,60 @@ function InPageBookingSection({
         </div>
       )}
 
-      {/* B2. Participants */}
+      {/* B2. Participants / Dynamic Ticket Tiers */}
       <div className="mb-6">
         <p className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-200">
           <Users className="h-4 w-4 text-[#00E5FF]" />
           {dict.tourDetails.guests}
         </p>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4">
-          <SidebarStepper
-            label={dict.tourDetails.adults}
-            sublabel={dict.tourDetails.ageAdult}
-            priceLabel={`${formatPrice(pricePerAdult, { round: true })} ${dict.tourDetails.perPerson}`}
-            icon={UserRound}
-            iconBg="bg-[#00E5FF]/10 text-[#00E5FF]"
-            value={adultsCount}
-            onChange={setAdultsCount}
-            min={1}
+        {tour.ticketTypes && tour.ticketTypes.length > 0 && ticketQuantities && onTicketQuantityChange ? (
+          <DynamicTicketSelector
+            tickets={tour.ticketTypes}
+            quantities={ticketQuantities}
+            onChange={onTicketQuantityChange}
+            locale={language}
+            formatPrice={(amount) => formatPrice(amount, { round: true })}
           />
-          <SidebarStepper
-            label={dict.tourDetails.children}
-            sublabel={dict.tourDetails.ageChild}
-            priceLabel={
-              effectiveChildPrice
-                ? `${formatPrice(effectiveChildPrice, { round: true })} ${dict.tourDetails.perChild}`
-                : dict.tourDetails.sameAsAdult
-            }
-            icon={Users}
-            iconBg="bg-blue-500/10 text-blue-400"
-            value={childrenCount}
-            onChange={setChildrenCount}
-          />
-          <SidebarStepper
-            label={dict.tourDetails.infants}
-            sublabel={dict.tourDetails.ageInfant}
-            priceLabel={
-              effectiveInfantPrice
-                ? `${formatPrice(effectiveInfantPrice, { round: true })} ${dict.tourDetails.perInfant}`
-                : dict.tourDetails.free
-            }
-            icon={Baby}
-            iconBg="bg-purple-500/10 text-purple-400"
-            value={infantsCount}
-            onChange={setInfantsCount}
-          />
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4">
+            <SidebarStepper
+              label={dict.tourDetails.adults}
+              sublabel={dict.tourDetails.ageAdult}
+              priceLabel={`${formatPrice(pricePerAdult, { round: true })} ${dict.tourDetails.perPerson}`}
+              icon={UserRound}
+              iconBg="bg-[#00E5FF]/10 text-[#00E5FF]"
+              value={adultsCount}
+              onChange={setAdultsCount}
+              min={1}
+            />
+            <SidebarStepper
+              label={dict.tourDetails.children}
+              sublabel={dict.tourDetails.ageChild}
+              priceLabel={
+                effectiveChildPrice
+                  ? `${formatPrice(effectiveChildPrice, { round: true })} ${dict.tourDetails.perChild}`
+                  : dict.tourDetails.sameAsAdult
+              }
+              icon={Users}
+              iconBg="bg-blue-500/10 text-blue-400"
+              value={childrenCount}
+              onChange={setChildrenCount}
+            />
+            <SidebarStepper
+              label={dict.tourDetails.infants}
+              sublabel={dict.tourDetails.ageInfant}
+              priceLabel={
+                effectiveInfantPrice
+                  ? `${formatPrice(effectiveInfantPrice, { round: true })} ${dict.tourDetails.perInfant}`
+                  : dict.tourDetails.free
+              }
+              icon={Baby}
+              iconBg="bg-purple-500/10 text-purple-400"
+              value={infantsCount}
+              onChange={setInfantsCount}
+            />
+          </div>
+        )}
       </div>
 
       {/* B3. Tour-specific Add-ons (only if configured) */}
@@ -1156,6 +1172,19 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
   const [adultsCount, setAdultsCount] = useState(1);
   const [childrenCount, setChildrenCount] = useState(0);
   const [infantsCount, setInfantsCount] = useState(0);
+  const hasDynamicTickets = Boolean(tour.ticketTypes && tour.ticketTypes.length > 0);
+  const [ticketQuantities, setTicketQuantities] = useState<Record<string, number>>(() => {
+    const active = (tour.ticketTypes || []).filter((t) => t.isActive !== false);
+    if (active.length === 0) return {};
+    const defaultTier = active.find((t) => t.isDefault) || active[0];
+    return { [defaultTier.id]: Math.max(1, defaultTier.minQty || 1) };
+  });
+  const handleTicketQuantityChange = useCallback((ticketTypeId: string, nextQty: number) => {
+    setTicketQuantities((prev) => ({
+      ...prev,
+      [ticketTypeId]: Math.max(0, nextQty),
+    }));
+  }, []);
   const [selectedPayment, setSelectedPayment] = useState<'full' | 'deposit' | 'arrival'>(
     tour.allowPayAtLocation ? 'arrival' : (tour.allowFullOnline !== false ? 'full' : 'deposit')
   );
@@ -1431,12 +1460,36 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
     });
   };
 
-  const totalGuests = adultsCount + childrenCount + infantsCount;
-  const payingGuests = adultsCount + childrenCount;
-  const baseToursPrice =
-    pricePerAdult * adultsCount +
-    (effectiveChildPrice ?? pricePerAdult) * childrenCount +
-    (effectiveInfantPrice ?? 0) * infantsCount;
+  const activeTicketSelections = hasDynamicTickets
+    ? (tour.ticketTypes || [])
+        .filter((t) => t.isActive !== false && (ticketQuantities[t.id] || 0) > 0)
+        .map((t) => ({ ticketTypeId: t.id, quantity: ticketQuantities[t.id] || 0 }))
+    : [];
+
+  const dynamicTicketsSummary = hasDynamicTickets
+    ? (tour.ticketTypes || []).reduce(
+        (acc, t) => {
+          const qty = ticketQuantities[t.id] || 0;
+          if (qty <= 0 || t.isActive === false) return acc;
+          acc.totalUSD += (Number(t.priceMinor) / 100) * qty;
+          acc.totalPeople += Math.max(1, t.peoplePerTicket || 1) * qty;
+          return acc;
+        },
+        { totalUSD: 0, totalPeople: 0 }
+      )
+    : null;
+
+  const totalGuests = dynamicTicketsSummary
+    ? dynamicTicketsSummary.totalPeople
+    : adultsCount + childrenCount + infantsCount;
+  const payingGuests = dynamicTicketsSummary
+    ? dynamicTicketsSummary.totalPeople
+    : adultsCount + childrenCount;
+  const baseToursPrice = dynamicTicketsSummary
+    ? dynamicTicketsSummary.totalUSD
+    : pricePerAdult * adultsCount +
+      (effectiveChildPrice ?? pricePerAdult) * childrenCount +
+      (effectiveInfantPrice ?? 0) * infantsCount;
 
   const addonsTotal = (tour.tourOptions || []).reduce((sum, opt) => {
     if (!selectedAddons[opt.id]) return sum;
@@ -2072,6 +2125,8 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
               onMonthChange={loadMonthAvailability}
               stripStartDay={stripStartDay}
               setStripStartDay={setStripStartDay}
+              ticketQuantities={ticketQuantities}
+              onTicketQuantityChange={handleTicketQuantityChange}
             />
 
             <div className="divide-y divide-white/10 border-t border-white/10">
@@ -2370,10 +2425,12 @@ export default function TourDetailsClient({ tour, reviews, relatedTours = [], mo
         }}
         departureDate={selectedDate}
         selectedTime={selectedTime}
-        adultsCount={adultsCount}
-        childrenCount={childrenCount}
-        infantsCount={infantsCount}
+        adultsCount={dynamicTicketsSummary ? Math.max(1, dynamicTicketsSummary.totalPeople) : adultsCount}
+        childrenCount={dynamicTicketsSummary ? 0 : childrenCount}
+        infantsCount={dynamicTicketsSummary ? 0 : infantsCount}
         selectedAddons={selectedAddons}
+        ticketSelections={activeTicketSelections}
+        dynamicTicketsTotalUSD={dynamicTicketsSummary ? dynamicTicketsSummary.totalUSD : null}
         initialResumeData={resumeData}
       />
 

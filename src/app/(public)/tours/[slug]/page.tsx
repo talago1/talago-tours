@@ -10,6 +10,7 @@ import { safeParseItinerary, safeParseReviews } from '@/utils/tourJsonSchemas';
 import { resolveServerLanguage } from '@/lib/i18n.server';
 
 import { buildTourDetailSEO } from '@/lib/seoMetadata';
+import { getStartingTicketPrice } from '@/domains/experiences/tickets';
 
 interface Props {
   params: { slug: string };
@@ -435,7 +436,41 @@ export default async function TourDetailPage({ params }: Props) {
   ].filter((x): x is string => typeof x === 'string' && x.length > 0);
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://talago-tours.com';
-  const effectivePrice = tour.priceAdult ?? tour.adultPrice ?? basePrice;
+
+  // Fetch active dynamic ticket tiers for this experience
+  const rawTicketTypes = await prisma.experienceTicketType.findMany({
+    where: { tourId: tour.id, isActive: true },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+  });
+  const serializedTicketTypes = rawTicketTypes.map((t) => ({
+    id: t.id,
+    tourId: t.tourId,
+    name: (t.name as Record<string, string> | string) ?? { en: 'Standard' },
+    description: (t.description as Record<string, string> | string | null) ?? null,
+    pricingMode: t.pricingMode,
+    peoplePerTicket: t.peoplePerTicket,
+    priceMinor: t.priceMinor.toString(),
+    originalPriceMinor: t.originalPriceMinor ? t.originalPriceMinor.toString() : null,
+    currency: t.currency,
+    minAge: t.minAge,
+    maxAge: t.maxAge,
+    minQty: t.minQty,
+    maxQty: t.maxQty,
+    seatsConsumed: t.seatsConsumed,
+    isDefault: t.isDefault,
+    isActive: t.isActive,
+    sortOrder: t.sortOrder,
+  }));
+  const startingTicket = getStartingTicketPrice(
+    rawTicketTypes.map((t) => ({
+      ...t,
+      name: (t.name as Record<string, string> | string) ?? { en: 'Standard' },
+      description: (t.description as Record<string, string> | string | null) ?? null,
+    }))
+  );
+  const effectivePrice = startingTicket
+    ? Number(startingTicket.priceMinor) / 100
+    : (tour.priceAdult ?? tour.adultPrice ?? basePrice);
 
   const breadcrumbSchema = {
     '@type': 'BreadcrumbList',
@@ -625,6 +660,7 @@ export default async function TourDetailPage({ params }: Props) {
           cutoffHours: tour.cutoffHours ?? null,
           isNew: Boolean(tour.isNew),
           bookingQuestions: Array.isArray(tour.bookingQuestions) ? (tour.bookingQuestions as Array<Record<string, unknown>>) : [],
+          ticketTypes: serializedTicketTypes,
         }}
         reviews={{ distribution, reviews, ratingAverage: effectiveRatingAverage, ratingCount: effectiveReviewCount }}
         relatedTours={relatedTours}

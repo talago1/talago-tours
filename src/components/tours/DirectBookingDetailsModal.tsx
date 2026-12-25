@@ -68,6 +68,8 @@ export interface DirectBookingDetailsModalProps {
   childrenCount: number;
   infantsCount: number;
   selectedAddons: Record<string, boolean>;
+  ticketSelections?: Array<{ ticketTypeId: string; quantity: number }>;
+  dynamicTicketsTotalUSD?: number | null;
   initialResumeData?: {
     leadId: string;
     attemptId: string;
@@ -87,6 +89,8 @@ export default function DirectBookingDetailsModal({
   childrenCount,
   infantsCount,
   selectedAddons,
+  ticketSelections,
+  dynamicTicketsTotalUSD = null,
   initialResumeData = null,
 }: DirectBookingDetailsModalProps) {
   const { dict, language } = useLanguage();
@@ -225,10 +229,11 @@ export default function DirectBookingDetailsModal({
   }, [tour.addons, selectedAddons, adultsCount, childrenCount]);
 
   const grandTotal =
-    adultsCount * effectiveAdultPrice +
-    childrenCount * effectiveChildPrice +
-    infantsCount * effectiveInfantPrice +
-    addonsTotal;
+    (dynamicTicketsTotalUSD !== null && dynamicTicketsTotalUSD !== undefined
+      ? dynamicTicketsTotalUSD
+      : adultsCount * effectiveAdultPrice +
+        childrenCount * effectiveChildPrice +
+        infantsCount * effectiveInfantPrice) + addonsTotal;
 
   const depositPct = tour.depositPercentage || 20;
   const { amountPaidOnline, amountDueOnArrival } = useMemo(() => {
@@ -337,6 +342,8 @@ export default function DirectBookingDetailsModal({
         adultsCount,
         childrenCount,
         infantsCount,
+        ticketSelections:
+          ticketSelections && ticketSelections.length > 0 ? ticketSelections : undefined,
         formData: {
           leadName: leadName.trim(),
           phone: phone.trim(),

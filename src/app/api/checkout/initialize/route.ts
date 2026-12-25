@@ -13,6 +13,11 @@ import { initiatePaymobSession } from '@/utils/paymob';
 import { recordAffiliateConversion } from '@/domains/affiliates/attribution';
 import { validatePromoCode } from '@/utils/promo';
 import { computePriceBreakdown } from '@/utils/priceCalculator';
+import {
+  calculateTicketSelectionTotals,
+  type ComputedTicketLine,
+  type TicketSelectionLine,
+} from '@/domains/experiences/tickets';
 import { PaymentScheme, type InitializeResponse } from '@/types/checkout';
 import { BookingStatus, Prisma } from '@prisma/client';
 import { phoneMatchKey } from '@/utils/phoneMatch';
@@ -49,6 +54,7 @@ export async function POST(request: NextRequest) {
       adultsCount,
       childrenCount,
       infantsCount,
+      ticketSelections,
       formData,
       promoCode,
     } = body;
@@ -199,15 +205,69 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Resolve guest counts
-    const finalAdultsCount = parseGuestTier(adultsCount, parseGuestTier(guestCount, 1) ?? -1);
-    const finalChildrenCount = parseGuestTier(childrenCount, 0);
-    const finalInfantsCount = parseGuestTier(infantsCount, 0);
-    if (finalAdultsCount === null || finalChildrenCount === null || finalInfantsCount === null) {
-      return NextResponse.json(
-        { error: 'Guest counts must be whole numbers between 0 and 100.', code: 'VALIDATION_ERROR' },
-        { status: 400 },
-      );
+    // Resolve dynamic ticket tiers (when supplied) or legacy guest counts
+    const rawTicketSelections: unknown = ticketSelections ?? formData.ticketSelections;
+    const hasTicketSelections =
+      Array.isArray(rawTicketSelections) &&
+      rawTicketSelections.some((s: any) => s && typeof s.ticketTypeId === 'string' && Number(s.quantity) > 0);
+
+    let computedTicketLines: ComputedTicketLine[] = [];
+    let computedTicketsTotalUSD: number | null = null;
+    let finalAdultsCount: number | null;
+    let finalChildrenCount: number | null;
+    let finalInfantsCount: number | null;
+    let capacityGuests = 0;
+
+    if (hasTicketSelections) {
+      const activeTicketTypes = await prisma.experienceTicketType.findMany({
+        where: { tourId: tour.id, isActive: true },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      });
+      if (activeTicketTypes.length === 0) {
+        return NextResponse.json(
+          { error: 'No active ticket tiers are configured for this experience.', code: 'VALIDATION_ERROR' },
+          { status: 400 },
+        );
+      }
+      const normalizedSelections: TicketSelectionLine[] = (rawTicketSelections as any[])
+        .filter((s) => s && typeof s.ticketTypeId === 'string' && Number(s.quantity) > 0)
+        .map((s) => ({
+          ticketTypeId: String(s.ticketTypeId),
+          quantity: Math.floor(Number(s.quantity)),
+        }));
+      try {
+        const totals = calculateTicketSelectionTotals(
+          activeTicketTypes.map((t) => ({
+            ...t,
+            name: t.name as Record<string, string> | string,
+            description: t.description as Record<string, string> | string | null,
+          })),
+          normalizedSelections,
+          typeof formData.locale === 'string' ? formData.locale : 'en',
+        );
+        computedTicketLines = totals.lines;
+        computedTicketsTotalUSD = Number(totals.totalMinor) / 100;
+        finalAdultsCount = totals.totalPeople;
+        finalChildrenCount = 0;
+        finalInfantsCount = 0;
+        capacityGuests = totals.totalSeats;
+      } catch (err) {
+        return NextResponse.json(
+          { error: err instanceof Error ? err.message : 'Invalid ticket selection.', code: 'VALIDATION_ERROR' },
+          { status: 400 },
+        );
+      }
+    } else {
+      finalAdultsCount = parseGuestTier(adultsCount, parseGuestTier(guestCount, 1) ?? -1);
+      finalChildrenCount = parseGuestTier(childrenCount, 0);
+      finalInfantsCount = parseGuestTier(infantsCount, 0);
+      if (finalAdultsCount === null || finalChildrenCount === null || finalInfantsCount === null) {
+        return NextResponse.json(
+          { error: 'Guest counts must be whole numbers between 0 and 100.', code: 'VALIDATION_ERROR' },
+          { status: 400 },
+        );
+      }
+      capacityGuests = finalAdultsCount + finalChildrenCount + finalInfantsCount;
     }
     const totalGuests = finalAdultsCount + finalChildrenCount + finalInfantsCount;
 
@@ -273,7 +333,7 @@ export async function POST(request: NextRequest) {
       const currentOccupancy = existingPax._sum.guestCount ?? 0;
       const availableSpots = Math.max(0, tour.maxCapacity - currentOccupancy);
 
-      if (totalGuests > availableSpots) {
+      if (capacityGuests > availableSpots) {
         return NextResponse.json(
           {
             error: availableSpots <= 0
@@ -389,12 +449,12 @@ export async function POST(request: NextRequest) {
 
     // Single-source pricing calculation
     const pricing = computePriceBreakdown({
-      adultsCount: finalAdultsCount,
-      childrenCount: finalChildrenCount,
-      infantsCount: finalInfantsCount,
-      adultPrice: effectiveAdultPrice,
-      childPrice: effectiveChildPrice,
-      infantPrice: effectiveInfantPrice,
+      adultsCount: computedTicketsTotalUSD !== null ? 1 : finalAdultsCount,
+      childrenCount: computedTicketsTotalUSD !== null ? 0 : finalChildrenCount,
+      infantsCount: computedTicketsTotalUSD !== null ? 0 : finalInfantsCount,
+      adultPrice: computedTicketsTotalUSD !== null ? computedTicketsTotalUSD : effectiveAdultPrice,
+      childPrice: computedTicketsTotalUSD !== null ? 0 : effectiveChildPrice,
+      infantPrice: computedTicketsTotalUSD !== null ? 0 : effectiveInfantPrice,
       zoneTransferFee,
       addonsTotal: verifiedAddonsTotal,
       depositPercentage: tour.depositPercentage || 0,
@@ -632,6 +692,25 @@ export async function POST(request: NextRequest) {
               idempotencyKey: idempotencyKey || null,
             },
           });
+
+      // Persist dynamic ticket tier lines atomically when selected
+      if (computedTicketLines.length > 0) {
+        await tx.bookingTicketLine.deleteMany({ where: { bookingId: booking.id } });
+        await tx.bookingTicketLine.createMany({
+          data: computedTicketLines.map((line) => ({
+            bookingId: booking.id,
+            ticketTypeId: line.ticketTypeId,
+            ticketNameSnapshot: line.ticketNameSnapshot,
+            pricingModeSnapshot: line.pricingModeSnapshot,
+            quantity: line.quantity,
+            peopleCount: line.peopleCount,
+            seatsCount: line.seatsCount,
+            unitPriceMinor: line.unitPriceMinor,
+            lineTotalMinor: line.lineTotalMinor,
+            currency: line.currency,
+          })),
+        });
+      }
 
       // Create Transaction
       const transaction = await tx.transaction.create({
