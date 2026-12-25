@@ -60,11 +60,11 @@ export default function ExperienceCarousel({
         {/* Section Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight flex items-center gap-2">
               <span>{title}</span>
             </h2>
             {subtitle && (
-              <p className="mt-1 text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+              <p className="mt-1 text-xs sm:text-sm text-ink-muted max-w-2xl leading-relaxed">
                 {subtitle}
               </p>
             )}
@@ -74,22 +74,22 @@ export default function ExperienceCarousel({
             {viewAllLink && (
               <Link
                 href={viewAllLink}
-                className="group inline-flex items-center gap-1.5 text-xs font-bold text-[#00E5FF] hover:text-[#70EEFF] transition-colors"
+                className="group inline-flex items-center gap-1.5 text-xs font-bold text-ocean hover:opacity-80 transition-opacity"
               >
                 <span>{viewAllText}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-3.5 w-3.5 rtl-flip transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
             )}
 
             {/* Desktop Navigation Arrows */}
-            <div className="hidden sm:flex items-center gap-1.5 pl-2">
+            <div className="hidden sm:flex items-center gap-1.5 ps-2">
               <button
                 onClick={() => scroll('left')}
                 disabled={!canScrollLeft}
-                className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B1528] text-white transition-all ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm transition-all ${
                   canScrollLeft
-                    ? 'hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 active:scale-95'
-                    : 'opacity-40 cursor-not-allowed text-slate-500'
+                    ? 'hover:border-ocean hover:text-ocean active:scale-95'
+                    : 'opacity-40 cursor-not-allowed text-ink-muted'
                 }`}
                 aria-label="Scroll left"
               >
@@ -98,10 +98,10 @@ export default function ExperienceCarousel({
               <button
                 onClick={() => scroll('right')}
                 disabled={!canScrollRight}
-                className={`flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#0B1528] text-white transition-all ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm transition-all ${
                   canScrollRight
-                    ? 'hover:border-[#00E5FF]/40 hover:bg-[#00E5FF]/10 active:scale-95'
-                    : 'opacity-40 cursor-not-allowed text-slate-500'
+                    ? 'hover:border-ocean hover:text-ocean active:scale-95'
+                    : 'opacity-40 cursor-not-allowed text-ink-muted'
                 }`}
                 aria-label="Scroll right"
               >

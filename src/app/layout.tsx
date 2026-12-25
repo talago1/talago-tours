@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import { Cairo } from 'next/font/google';
 import './globals.css';
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-arabic',
+  display: 'swap',
+});
 import { LanguageProvider } from '@/context/LanguageContext';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { WishlistProvider } from '@/context/WishlistContext';
@@ -219,7 +227,7 @@ export default function RootLayout({
   const dir = getLanguageDirection(language);
 
   return (
-    <html lang={language} dir={dir} suppressHydrationWarning>
+    <html lang={language} dir={dir} className={cairo.variable} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <script

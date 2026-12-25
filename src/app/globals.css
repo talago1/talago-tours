@@ -5,25 +5,34 @@
 /* ══════════════════════════════════════════════════════════════════
    TALAGO OFFICIAL SEMANTIC DESIGN TOKENS (Light & Dark)
    Derived from the official TALAGO brand identity ("Every trip has a story")
-   Zero forced CSS hacks — every component consumes semantic variables.
+   Light Mode: Sunlit Coastal Pearl + Red Sea Ocean + Warm Sun Gold
+   Dark Mode:  Midnight Ocean + Crisp Horizon + Luminous Gold
    ══════════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg-canvas: #F4F7FA;
+  --bg-canvas: #ECF2F7;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #E9F0F6;
-  --border-subtle: #D6E2EC;
-  --border-strong: #A9C2D6;
+  --bg-elevated: #F2F6FA;
+  --bg-section-alt: #E4EDF5;
+  --border-subtle: #D2E0EC;
+  --border-strong: #9CB9CF;
 
-  --text-primary: #0F1F33;
-  --text-secondary: #334E68;
-  --text-muted: #627D98;
+  --text-primary: #0C1C30;
+  --text-secondary: #2B4560;
+  --text-muted: #5A748E;
 
-  --brand-ocean: #1E6B8C;
-  --brand-ocean-soft: rgba(30, 107, 140, 0.10);
-  --brand-gold: #B6891B;
-  --brand-gold-bg: #D4A942;
-  --brand-coral: #EA580C;
+  --brand-ocean: #0F5E7E;
+  --brand-ocean-soft: rgba(15, 94, 126, 0.10);
+  --brand-gold: #B38314;
+  --brand-gold-bg: #E0B546;
+  --brand-coral: #D94E08;
+
+  --shadow-surface: 0 12px 32px -14px rgba(12, 23, 38, 0.12), 0 2px 8px -2px rgba(12, 23, 38, 0.05);
+  --shadow-surface-hover: 0 20px 40px -16px rgba(15, 94, 126, 0.18), 0 4px 12px -2px rgba(12, 23, 38, 0.07);
+  --canvas-mesh:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(15, 94, 126, 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 65% 45% at 92% 18%, rgba(224, 181, 70, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 75% 55% at 50% 100%, rgba(15, 94, 126, 0.07) 0%, transparent 62%);
 
   /* Backward-compatible aliases */
   --talago-bg: var(--bg-canvas);
@@ -40,11 +49,12 @@
 }
 
 html.dark {
-  --bg-canvas: #0C1726;
-  --bg-surface: #132238;
-  --bg-elevated: #1B2F4A;
+  --bg-canvas: #0A1525;
+  --bg-surface: #112035;
+  --bg-elevated: #182C46;
+  --bg-section-alt: #0D1A2D;
   --border-subtle: rgba(227, 237, 244, 0.12);
-  --border-strong: rgba(126, 200, 227, 0.35);
+  --border-strong: rgba(126, 200, 227, 0.36);
 
   --text-primary: #F4F7FA;
   --text-secondary: #C2D1DF;
@@ -56,15 +66,45 @@ html.dark {
   --brand-gold-bg: #E8C15D;
   --brand-coral: #FF5B00;
 
+  --shadow-surface: 0 18px 42px -18px rgba(0, 0, 0, 0.55);
+  --shadow-surface-hover: 0 24px 48px -18px rgba(0, 0, 0, 0.65);
+  --canvas-mesh:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(74, 158, 192, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 88% 20%, rgba(232, 193, 93, 0.05) 0%, transparent 52%);
+
   color-scheme: dark;
 }
 
 html,
 body {
   background-color: var(--bg-canvas);
+  background-image: var(--canvas-mesh);
+  background-attachment: fixed;
   color: var(--text-primary);
   overflow-x: clip;
   transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Native Arabic / RTL typography & tracking fixes ─────────────────
+   Arabic is cursive: wide English letter-spacing disconnects letters. */
+html[dir="rtl"],
+html[dir="rtl"] body {
+  font-family: var(--font-arabic), system-ui, -apple-system, sans-serif;
+  text-align: start;
+}
+
+html[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Preserve clean Latin brand wordmark even inside RTL pages */
+html[dir="rtl"] [data-brand-wordmark="talago"] {
+  direction: ltr;
+  letter-spacing: 0.22em !important;
 }
 
 :focus-visible {
@@ -77,6 +117,19 @@ body {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     color: var(--text-primary);
+    box-shadow: var(--shadow-surface);
+    transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
+  }
+
+  .talago-surface-interactive:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-surface-hover);
+  }
+
+  .talago-section-band {
+    background-color: var(--bg-section-alt);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .talago-input {
@@ -85,14 +138,14 @@ body {
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-    padding-left: 0.875rem;
-    padding-right: 0.875rem;
+    padding-inline: 0.875rem;
     font-size: 0.875rem;
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   }
 
   .talago-input:focus {
     outline: none;
+    background-color: var(--bg-surface);
     border-color: var(--brand-ocean);
     box-shadow: 0 0 0 3px var(--brand-ocean-soft);
   }
@@ -104,17 +157,19 @@ body {
     gap: 0.5rem;
     height: 2.75rem;
     border-radius: 0.75rem;
-    background-color: var(--brand-gold-bg);
+    background: linear-gradient(135deg, #E8C15D 0%, #D4A330 100%);
     color: #0C1726;
     font-weight: 800;
     font-size: 0.8125rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    transition: transform 180ms ease, filter 180ms ease;
+    box-shadow: 0 8px 20px -8px rgba(179, 131, 20, 0.45);
+    transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
   }
 
   .talago-btn-gold:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 24px -8px rgba(179, 131, 20, 0.55);
   }
 
   .talago-btn-gold:active {

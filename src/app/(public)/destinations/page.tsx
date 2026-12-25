@@ -82,7 +82,7 @@ export default async function DestinationsPage({
   }
 
   return (
-    <main className="min-h-screen bg-[#070F1E] text-[#F8FAFC]">
+    <main className="min-h-screen bg-transparent text-ink">
       <PageHero
         badge="Explore Regions"
         title="Destinations"

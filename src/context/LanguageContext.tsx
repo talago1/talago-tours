@@ -92,6 +92,7 @@ export function LanguageProvider({
       }
       document.cookie = `${LANGUAGE_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
       document.documentElement.lang = lang;
+      document.documentElement.dir = getLanguageDirection(lang);
       setLanguageState(lang);
       // Re-render server components (metadata, headers, breadcrumbs, DB copy)
       // in the new language so the whole visible experience stays consistent.

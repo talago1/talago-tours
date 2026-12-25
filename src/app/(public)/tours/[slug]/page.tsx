@@ -597,7 +597,7 @@ export default async function TourDetailPage({ params }: Props) {
     : (tour.pickupTime ? String(tour.pickupTime).split('|').map((t: string) => t.trim()).filter(Boolean) : []);
 
   return (
-    <main className="min-h-screen bg-[#070F1E]">
+    <main className="min-h-screen bg-canvas text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

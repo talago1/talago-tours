@@ -33,7 +33,7 @@ export default async function StaysPage({
 }) {
   if (!(await isStaysModuleEnabled())) {
     return (
-      <main className="min-h-[60vh] bg-[#070F1E] px-4 py-24 text-center text-white">
+      <main className="min-h-[60vh] bg-transparent px-4 py-24 text-center text-ink">
         <h1 className="text-2xl font-black">Stays &amp; Properties are currently disabled</h1>
       </main>
     );
@@ -82,7 +82,7 @@ export default async function StaysPage({
     : DEFAULT_SYSTEM_SETTINGS.banners;
 
   return (
-    <main className="min-h-screen bg-[#070F1E] text-[#F8FAFC]">
+    <main className="min-h-screen bg-transparent text-ink">
       <PageHero
         badge="TALAGO Stays & Properties"
         title="Stays, Rentals & Properties"

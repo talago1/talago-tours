@@ -631,7 +631,7 @@ export default function AccountPage() {
   // Loading indicator — never flash unauthenticated view while session is being verified
   if (loading || authenticated === null) {
     return (
-      <div className="min-h-screen bg-[#070F1E] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-[#00E5FF]" />
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Loading Talago Account…</p>
@@ -643,8 +643,8 @@ export default function AccountPage() {
   // Not authenticated view -> Clean, localized member access prompt (only shown if definitively unauthenticated)
   if (authenticated === false) {
     return (
-      <div className="min-h-screen bg-[#070F1E] text-slate-100 flex items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#0B1528] p-7 sm:p-10 shadow-2xl shadow-black/80 text-center space-y-6">
+      <div className="min-h-screen bg-transparent text-ink flex items-center justify-center p-5 sm:p-8">
+        <div className="talago-surface w-full max-w-lg rounded-3xl p-7 sm:p-10 text-center space-y-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/25 shadow-lg shadow-[#00E5FF]/10">
             <User className="h-8 w-8" />
           </div>
@@ -686,9 +686,9 @@ export default function AccountPage() {
   const userInitial = displayName.charAt(0).toUpperCase() || 'T';
 
   return (
-    <div className="min-h-screen bg-[#070F1E] text-slate-100 font-sans pb-20">
+    <div className="min-h-screen bg-transparent text-ink font-sans pb-20">
       {/* ── Top Header Banner ── */}
-      <div className="relative border-b border-white/10 bg-[#0B1528] pt-12 pb-8 px-5 sm:px-8 lg:px-12">
+      <div className="relative border-b border-line bg-surface/90 backdrop-blur-md pt-12 pb-8 px-5 sm:px-8 lg:px-12">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-5">
             {userProfile?.telegramPhotoUrl ? (

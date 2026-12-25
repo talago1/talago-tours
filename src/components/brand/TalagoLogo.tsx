@@ -33,7 +33,10 @@ export default function TalagoLogo({
 
   const content = (
     <span className={`inline-flex flex-col items-start leading-none select-none ${className}`}>
-      <span className={`inline-flex items-center font-black uppercase ${s.text} ${colorClass}`}>
+      <span
+        data-brand-wordmark="talago"
+        className={`inline-flex items-center font-black uppercase ${s.text} ${colorClass}`}
+      >
         <span>TALAG</span>
         <span
           aria-hidden="true"

@@ -189,7 +189,7 @@ export default async function ToursPage({ searchParams }: CatalogPageProps) {
     : DEFAULT_SYSTEM_SETTINGS.banners;
 
   return (
-    <main className="min-h-screen bg-[#070F1E] text-[#F8FAFC]">
+    <main className="min-h-screen bg-transparent text-ink">
       <ToursHero totalCount={totalCount} banners={bannerData} />
 
       <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 lg:px-10 lg:pb-28">

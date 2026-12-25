@@ -51,44 +51,44 @@ export default function FAQSection() {
   };
 
   return (
-    <section className="bg-[#070F1E] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+    <section className="talago-section-band px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
-          <p className="mb-4 text-sm font-black uppercase tracking-[0.28em] text-[#06B6D4]">
+          <p className="mb-4 text-sm font-black uppercase tracking-[0.28em] text-ocean">
             {dict.faq.badge}
           </p>
-          <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h2 className="text-4xl font-black tracking-tight text-ink sm:text-5xl lg:text-6xl">
             {dict.faq.title}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-400">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-ink-muted">
             {dict.faq.description}
           </p>
         </div>
 
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <div
                 key={index}
-                className={`group border-b border-white/10 transition-all duration-300 ${
-                  isOpen ? 'border-[#06B6D4]/30' : ''
+                className={`talago-surface group overflow-hidden rounded-2xl transition-all duration-300 ${
+                  isOpen ? 'border-ocean/50' : 'hover:border-ocean/30'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggle(index)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start"
                 >
                   <div className="flex items-start gap-3">
                     <HelpCircle
                       className={`mt-0.5 h-5 w-5 shrink-0 transition-colors duration-300 ${
-                        isOpen ? 'text-[#06B6D4]' : 'text-slate-500 group-hover:text-[#06B6D4]'
+                        isOpen ? 'text-ocean' : 'text-ink-muted group-hover:text-ocean'
                       }`}
                     />
                     <span
                       className={`text-base font-bold leading-6 transition-colors duration-300 ${
-                        isOpen ? 'text-white' : 'text-slate-300 group-hover:text-white'
+                        isOpen ? 'text-ink' : 'text-ink-secondary group-hover:text-ink'
                       }`}
                     >
                       {faq.question}
@@ -96,7 +96,7 @@ export default function FAQSection() {
                   </div>
                   <ChevronDown
                     className={`h-5 w-5 shrink-0 transition-all duration-300 ${
-                      isOpen ? 'rotate-180 text-[#06B6D4]' : 'text-slate-500'
+                      isOpen ? 'rotate-180 text-ocean' : 'text-ink-muted'
                     }`}
                   />
                 </button>

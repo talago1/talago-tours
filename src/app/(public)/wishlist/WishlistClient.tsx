@@ -123,7 +123,7 @@ export default function WishlistClient() {
   }, [wishlist, normalizedWhatsAppNumber]);
 
   return (
-    <div className="relative min-h-screen bg-[#070F1E] pb-24 pt-28 text-white sm:pt-32">
+    <div className="relative min-h-screen bg-transparent pb-24 pt-28 text-ink sm:pt-32">
       {/* Background glow effects */}
       <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#00E5FF]/10 blur-[120px]" />
       <div className="pointer-events-none absolute top-1/3 right-10 h-80 w-80 rounded-full bg-rose-500/5 blur-[100px]" />
@@ -195,7 +195,7 @@ export default function WishlistClient() {
         {/* ── Clear Confirmation Modal ── */}
         {showClearConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#0B1528] p-6 shadow-2xl">
+            <div className="talago-surface w-full max-w-sm rounded-3xl p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
                 <Trash2 className="h-6 w-6" />
               </div>
@@ -234,7 +234,7 @@ export default function WishlistClient() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-96 animate-pulse rounded-[2rem] border border-white/10 bg-[#0B1528]/50 p-4"
+                className="h-96 animate-pulse rounded-[2rem] border border-line bg-elevated p-4"
               />
             ))}
           </div>
@@ -297,7 +297,7 @@ export default function WishlistClient() {
           // Populated Wishlist
           <div className="mt-10 space-y-8">
             {/* Filter & Sort Bar */}
-            <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0B1528]/80 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+            <div className="talago-surface flex flex-col gap-4 rounded-2xl p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
               {/* Search in saved */}
               <div className="relative flex-1 sm:max-w-xs">
                 <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -322,7 +322,7 @@ export default function WishlistClient() {
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as SortOption)}
-                    className="rounded-xl border border-white/10 bg-[#070F1E] px-3 py-1.5 text-xs font-bold text-slate-300 focus:border-[#00E5FF] focus:outline-none"
+                    className="rounded-xl border border-line bg-elevated px-3 py-1.5 text-xs font-bold text-ink focus:border-ocean focus:outline-none"
                   >
                     <option value="recent">Recently Added</option>
                     <option value="price_asc">Price: Low to High</option>
