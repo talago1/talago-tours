@@ -26,7 +26,12 @@ async function getBooking(token: string) {
   if (!isPlausibleAccessToken(token)) return null;
   return prisma.booking.findFirst({
     where: { accessToken: token },
-    include: { tour: true },
+    include: {
+      tour: true,
+      ticketLines: {
+        orderBy: { id: 'asc' },
+      },
+    },
   });
 }
 
@@ -58,6 +63,15 @@ export default async function VoucherPage({ params }: { params: { token: string 
       customerName={booking.customerName}
       hotelName={booking.hotelName || '—'}
       guestCount={booking.guestCount}
+      ticketLines={booking.ticketLines.map((l) => ({
+        id: l.id,
+        name: l.ticketNameSnapshot,
+        pricingMode: l.pricingModeSnapshot,
+        quantity: l.quantity,
+        peopleCount: l.peopleCount,
+        lineTotalUSD: Number(l.lineTotalMinor) / 100,
+        currency: l.currency,
+      }))}
       selectedPickupTime={booking.selectedPickupTime}
       isCheckedIn={isCheckedIn}
       checkedInAt={checkedInAt}

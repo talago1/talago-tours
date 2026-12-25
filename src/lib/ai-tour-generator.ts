@@ -10,11 +10,22 @@ export interface TourCompletenessReport {
   inapplicableFields: string[];
 }
 
+export interface SuggestedTicketTier {
+  name: string;
+  description?: string;
+  pricingMode: 'PER_PERSON' | 'PER_GROUP';
+  peoplePerTicket: number;
+  minAge?: number | null;
+  maxAge?: number | null;
+  price: number; // Always 0 — Pricing Integrity rule
+}
+
 export type GeneratedTourDraftData = Partial<TourEditorData> & {
   title?: string;
   shortTitle?: string;
   description?: string;
   cardExcerpt?: string;
+  suggestedTicketTiers?: SuggestedTicketTier[];
 };
 
 export interface GenerateTourDraftResult {
@@ -263,7 +274,7 @@ Your task is to take the user's brief or existing tour source material and const
 STRICT EDITORIAL & INTEGRITY RULES:
 1. WORLD-CLASS OTA STYLE: Write in the crisp, evocative, traveler-first style of top Viator / GetYourGuide / TripAdvisor listings. Preserve all factual itinerary stops and logistics from source text, while rewriting copy to be 100% original and compelling. Never copy image links.
 2. PRICING INTEGRITY: NEVER invent selling prices. Always set "adultPrice": 0 and "basePriceUSD": 0.
-3. COMPLETE EVERY OPTIONAL FIELD: Do not leave optional fields blank. Always populate "languages", "pickupDescription", "importantInfo", "dressCode", "healthRestrictions", "notSuitableFor", "dropOffLocation", "allowPayAtLocation", "allowDeposit", "depositPercentage", "tourType", "cardHighlights", "tourOptions" (1-2 realistic package options such as Standard Group vs Private VIP), "keyActivityDetails", "routePoints", "faqItems", and "bookingQuestions".
+3. COMPLETE EVERY OPTIONAL FIELD: Do not leave optional fields blank. Always populate "languages", "pickupDescription", "importantInfo", "dressCode", "healthRestrictions", "notSuitableFor", "dropOffLocation", "allowPayAtLocation", "allowDeposit", "depositPercentage", "tourType", "cardHighlights", "tourOptions" (1-2 realistic package options such as Standard Group vs Private VIP), "suggestedTicketTiers" (2-3 dynamic ticket tier structures like Standard, Private Group, or Youth — always with "price": 0), "keyActivityDetails", "routePoints", "faqItems", and "bookingQuestions".
 4. MULTILINE PRESERVATION: For "whatToBring" and "requirements", provide clear bullet points formatted with newlines (e.g. "- Sunglasses\\n- Sunscreen\\n- Comfortable footwear").
 5. ITINERARY: Create 3 to 7 structured milestone objects with "timeTag" (e.g. "08:30" or "Stop 1 - 45 mins"), "title", and detailed "description".
 6. ROUTE STOPS: If the tour visits distinct geographic waypoints/locations, generate 2 to 5 route stops with "name" and "durationMinutes".
@@ -328,7 +339,7 @@ Expected JSON Structure:
   "tourType": "SHARED" | "PRIVATE",
   "pickupDescription": "Complimentary hotel lobby pickup in air-conditioned comfort 20-30 mins before departure.",
   "dropOffLocation": "Same as pickup location / original hotel",
-  "importantInfo": "Please bring a valid passport or photo ID. Exact pickup time is sent via WhatsApp the evening prior.",
+  "importantInfo": "Please bring a valid passport or photo ID. Exact pickup time is sent via your TALAGO booking chat and email the evening prior.",
   "dressCode": "Comfortable breathable clothing, closed-toe shoes, and sun protection.",
   "healthRestrictions": "Not recommended for travelers with severe back problems or recent surgery.",
   "notSuitableFor": ["Pregnant travelers", "Travelers with severe mobility impairments"],
@@ -339,6 +350,11 @@ Expected JSON Structure:
   "tourOptions": [
     { "name": "Standard Shared Experience", "description": "Full guided itinerary with round-trip hotel transfers.", "badge": "Popular" },
     { "name": "Private VIP Option", "description": "Dedicated private vehicle/guide and flexible departure timing.", "badge": "Private" }
+  ],
+  "suggestedTicketTiers": [
+    { "name": "Standard", "description": "Individual traveler ticket with all standard inclusions.", "pricingMode": "PER_PERSON", "peoplePerTicket": 1, "minAge": 12, "maxAge": null, "price": 0 },
+    { "name": "Youth / Child", "description": "Discounted entry for younger travelers.", "pricingMode": "PER_PERSON", "peoplePerTicket": 1, "minAge": 4, "maxAge": 11, "price": 0 },
+    { "name": "Private Group (up to 4)", "description": "Exclusive private booking for up to 4 guests.", "pricingMode": "PER_GROUP", "peoplePerTicket": 4, "minAge": null, "maxAge": null, "price": 0 }
   ],
   "metaTitle": "SEO Page Title (50-60 characters)",
   "metaDescription": "SEO Meta Description (140-160 characters)",
@@ -450,9 +466,24 @@ Expected JSON Structure:
             type: 'text' as const,
             required: true,
             placeholder: 'e.g. Steigenberger ALDAU Resort, Room 412',
-            helpText: 'Our tour dispatch will confirm exact lobby departure time via WhatsApp.',
+            helpText: 'Our operations team will confirm the exact lobby departure time via your TALAGO booking chat and email.',
           },
         ]
+      : [];
+
+    const suggestedTicketTiers: SuggestedTicketTier[] = Array.isArray(parsed.suggestedTicketTiers)
+      ? parsed.suggestedTicketTiers
+          .filter((t: any) => t && typeof t.name === 'string' && t.name.trim())
+          .slice(0, 6)
+          .map((t: any) => ({
+            name: String(t.name).trim(),
+            description: t.description ? String(t.description).trim() : undefined,
+            pricingMode: t.pricingMode === 'PER_GROUP' ? 'PER_GROUP' : 'PER_PERSON',
+            peoplePerTicket: Math.max(1, Number(t.peoplePerTicket) || 1),
+            minAge: t.minAge !== null && t.minAge !== undefined && t.minAge !== '' ? Number(t.minAge) : null,
+            maxAge: t.maxAge !== null && t.maxAge !== undefined && t.maxAge !== '' ? Number(t.maxAge) : null,
+            price: 0, // Pricing Integrity rule: admin sets commercial price
+          }))
       : [];
 
     const generatedDraft: GeneratedTourDraftData = {
@@ -504,6 +535,7 @@ Expected JSON Structure:
       allowPayAtLocation: parsed.allowPayAtLocation !== false,
       allowDeposit: parsed.allowDeposit !== false,
       depositPercentage: Number(parsed.depositPercentage) || 25,
+      suggestedTicketTiers,
       bookingQuestions,
       translations,
       internalNotes: sourceUrl
@@ -538,6 +570,7 @@ Expected JSON Structure:
 
     if (routePoints.length > 0) completedFields.push('Route Stops');
     if (bookingQuestions.length > 0) completedFields.push('Booking Questions');
+    if (suggestedTicketTiers.length > 0) completedFields.push('Suggested Dynamic Ticket Tiers');
 
     const missingRequiredFields: string[] = [
       'adultPrice (Must set commercial ticket price in Step 4 — pricing integrity rule)',

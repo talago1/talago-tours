@@ -3,8 +3,18 @@
 import Link from 'next/link';
 import { MessageSquare, Printer } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { useContactSettings } from '@/hooks/useContactSettings';
 import QrGeneratorCard from '@/components/vouchers/QrGeneratorCard';
+import TalagoLogo from '@/components/brand/TalagoLogo';
+
+export interface VoucherTicketLine {
+  id: string;
+  name: string;
+  pricingMode: 'PER_PERSON' | 'PER_GROUP';
+  quantity: number;
+  peopleCount: number;
+  lineTotalUSD: number;
+  currency: string;
+}
 
 interface VoucherContentProps {
   bookingReference: string;
@@ -13,6 +23,7 @@ interface VoucherContentProps {
   customerName: string;
   hotelName: string;
   guestCount: number;
+  ticketLines?: VoucherTicketLine[];
   selectedPickupTime: string | null;
   isCheckedIn: boolean;
   checkedInAt: string | null;
@@ -26,16 +37,13 @@ export default function VoucherContent({
   customerName,
   hotelName,
   guestCount,
+  ticketLines = [],
   selectedPickupTime,
   isCheckedIn,
   checkedInAt,
   verifyUrl,
 }: VoucherContentProps) {
   const { dict } = useLanguage();
-  const { getWhatsAppUrl } = useContactSettings();
-
-  const whatsappMessage = `Hello Talago Concierge! I have a question regarding my booking reference: ${bookingReference} for ${tourTitle} (${travelDate}).`;
-  const whatsappHref = getWhatsAppUrl(whatsappMessage);
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') {
@@ -46,10 +54,9 @@ export default function VoucherContent({
   return (
     <main className="min-h-screen bg-gradient-to-b from-emerald-50 to-white p-4">
       <div className="mx-auto max-w-md">
-        <div className="mb-6 text-center">
-          <span className="text-2xl font-black uppercase tracking-[0.34em] text-emerald-900">TALAGO</span>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308] shadow-lg shadow-[#EAB308]/40 ml-1 inline-block" />
-          <p className="mt-1 text-sm text-emerald-700">{dict.voucherPage.badge}</p>
+        <div className="mb-6 flex flex-col items-center text-center">
+          <TalagoLogo size="md" showSubtitle={false} className="text-emerald-900" />
+          <p className="mt-1.5 text-sm text-emerald-700">{dict.voucherPage.badge}</p>
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
@@ -90,6 +97,26 @@ export default function VoucherContent({
               <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{dict.voucherPage.totalGuests}</p>
               <p className="text-sm font-semibold text-gray-900">{guestCount}</p>
             </div>
+            {ticketLines.length > 0 && (
+              <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">
+                  Tickets
+                </p>
+                <div className="space-y-1.5">
+                  {ticketLines.map((line) => (
+                    <div key={line.id} className="flex items-center justify-between text-xs text-gray-800">
+                      <span>
+                        <span className="font-bold">{line.quantity}×</span> {line.name}
+                        {line.pricingMode === 'PER_GROUP' ? ` (${line.peopleCount} guests)` : ''}
+                      </span>
+                      <span className="font-semibold tabular-nums">
+                        {line.currency} {line.lineTotalUSD.toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {selectedPickupTime && (
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{dict.voucherPage.pickupTime}</p>

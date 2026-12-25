@@ -3448,16 +3448,67 @@ export default function UnifiedTourEditor({ zones, destinations = [], initialDat
 
             {sectionId === 'cancellation' && (
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase text-slate-300">Quick Policy Templates</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      {
+                        label: 'Flexible (24h)',
+                        hours: 24,
+                        text: 'Free cancellation up to 24 hours before the experience starts for a full refund. Cancellations within 24 hours and no-shows are non-refundable.',
+                      },
+                      {
+                        label: 'Moderate (48h)',
+                        hours: 48,
+                        text: 'Free cancellation up to 48 hours before the experience starts for a full refund. Cancellations within 48 hours are non-refundable.',
+                      },
+                      {
+                        label: 'Strict (72h)',
+                        hours: 72,
+                        text: 'Free cancellation up to 72 hours before departure for a full refund. Changes or cancellations within 72 hours are non-refundable.',
+                      },
+                      {
+                        label: 'Non-refundable',
+                        hours: 0,
+                        text: 'This experience is non-refundable once confirmed. If the operator cancels due to weather or safety conditions, a full refund or free reschedule is provided.',
+                      },
+                    ].map((tpl) => {
+                      const isActive = data.freeCancellationHours === tpl.hours;
+                      return (
+                        <button
+                          key={tpl.label}
+                          type="button"
+                          onClick={() => {
+                            updateData({
+                              freeCancellationHours: tpl.hours,
+                              cancellationPolicy: tpl.text,
+                            });
+                            updateLocalized({ cancellationPolicy: tpl.text });
+                          }}
+                          className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                            isActive
+                              ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF]'
+                              : 'border-white/10 bg-[#070F1E] text-slate-300 hover:border-[#00E5FF]/40 hover:text-white'
+                          }`}
+                        >
+                          {tpl.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold uppercase text-slate-300 mb-1">Free Cancellation Window</label>
                     <select
                       value={data.freeCancellationHours}
-                      onChange={(e) => updateData({ freeCancellationHours: parseInt(e.target.value, 10) || 24 })}
+                      onChange={(e) => updateData({ freeCancellationHours: parseInt(e.target.value, 10) })}
                       className="w-full rounded-xl border border-white/10 bg-[#070F1E] px-4 py-3 text-sm text-white"
                     >
-                      <option value={24}>Up to 24 hours before (Standard)</option>
-                      <option value={48}>Up to 48 hours before (Strict)</option>
+                      <option value={24}>Up to 24 hours before (Flexible)</option>
+                      <option value={48}>Up to 48 hours before (Moderate)</option>
+                      <option value={72}>Up to 72 hours before (Strict)</option>
                       <option value={0}>Non-refundable</option>
                     </select>
                   </div>
