@@ -26,6 +26,9 @@ export async function GET(
               lastMessageAt: true,
             },
           },
+          ticketLines: {
+            orderBy: { id: 'asc' },
+          },
         },
       }),
       prisma.notificationLog.findMany({
@@ -46,7 +49,23 @@ export async function GET(
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ booking, activityLogs });
+    const serializedBooking = {
+      ...booking,
+      ticketLines: booking.ticketLines.map((line) => ({
+        id: line.id,
+        ticketTypeId: line.ticketTypeId,
+        name: line.ticketNameSnapshot,
+        pricingMode: line.pricingModeSnapshot,
+        quantity: line.quantity,
+        peopleCount: line.peopleCount,
+        seatsCount: line.seatsCount,
+        unitPriceMinor: line.unitPriceMinor.toString(),
+        lineTotalMinor: line.lineTotalMinor.toString(),
+        currency: line.currency,
+      })),
+    };
+
+    return NextResponse.json({ booking: serializedBooking, activityLogs });
   } catch (error) {
     console.error('GET /api/admin/bookings/[id] error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

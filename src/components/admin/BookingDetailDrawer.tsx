@@ -34,6 +34,18 @@ interface ChatMessage {
   createdAt: string;
 }
 
+interface TicketLineItem {
+  id: string;
+  name: string;
+  pricingMode: string;
+  quantity: number;
+  peopleCount: number;
+  seatsCount: number;
+  unitPriceMinor: string;
+  lineTotalMinor: string;
+  currency: string;
+}
+
 interface ActivityLogItem {
   id: string;
   channel: string;
@@ -69,6 +81,7 @@ export default function BookingDetailDrawer({
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
   const [activityLogs, setActivityLogs] = useState<ActivityLogItem[]>([]);
+  const [ticketLines, setTicketLines] = useState<TicketLineItem[]>([]);
   const [loadingActivity, setLoadingActivity] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -108,6 +121,7 @@ export default function BookingDetailDrawer({
       if (res.ok) {
         const data = await res.json();
         setActivityLogs(Array.isArray(data.activityLogs) ? data.activityLogs : []);
+        setTicketLines(Array.isArray(data.booking?.ticketLines) ? data.booking.ticketLines : []);
       }
     } catch {
       // non-fatal
@@ -324,13 +338,29 @@ export default function BookingDetailDrawer({
                     Party & Language
                   </span>
                   <p className="text-lg font-black text-white">{booking.guestCount} Guests</p>
-                  <div className="flex flex-wrap gap-3 text-xs text-slate-300">
-                    <span>Adults: <strong className="text-white">{booking.adultsCount ?? booking.guestCount}</strong></span>
-                    <span>Children: <strong className="text-white">{booking.childrenCount ?? 0}</strong></span>
-                    {!!booking.infantsCount && (
-                      <span>Infants: <strong className="text-white">{booking.infantsCount}</strong></span>
-                    )}
-                  </div>
+                  {ticketLines.length > 0 ? (
+                    <div className="space-y-1.5 pt-1">
+                      {ticketLines.map((line) => (
+                        <div key={line.id} className="flex items-center justify-between text-xs text-slate-300">
+                          <span>
+                            <strong className="text-white">{line.quantity}×</strong> {line.name}
+                            {line.pricingMode === 'PER_GROUP' ? ` (${line.peopleCount} guests)` : ''}
+                          </span>
+                          <span className="font-semibold tabular-nums text-white">
+                            {line.currency} {(Number(line.lineTotalMinor) / 100).toFixed(2)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-3 text-xs text-slate-300">
+                      <span>Adults: <strong className="text-white">{booking.adultsCount ?? booking.guestCount}</strong></span>
+                      <span>Children: <strong className="text-white">{booking.childrenCount ?? 0}</strong></span>
+                      {!!booking.infantsCount && (
+                        <span>Infants: <strong className="text-white">{booking.infantsCount}</strong></span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-white/5">
                     <span>Booking Language:</span>
                     <span className="uppercase font-bold text-white">{booking.language}</span>
